@@ -1373,18 +1373,17 @@ h += '<div style="display:flex;gap:8px;align-items:center;margin:10px 0 6px"><di
 '<em style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;color:#D8DCD9">修为 ' + g.cult + ' / ' + st.need + (cultFull? ' · 已至瓶颈': '') + '</em></div>' +
 (cultFull? '<button data-act="action" data-arg="breakthrough" style="flex:0 0 auto;background:' + (info.isMajor? '#6e2b23': '#7A5E35') + ';color:#F0E6D2;border:1px solid ' + (info.isMajor? '#c96a5a': '#C7A059') + ';border-radius:999px;padding:7px 18px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 0 14px ' + (info.isMajor? 'rgba(201,106,90,.55)': 'rgba(199,160,89,.5)') + '">' + (info.isMajor? '强行突破': '突破') + (info.ready? ' ' + info.rate + '%': '') + '</button>': '') +
 '</div>';
-h += '<div style="font-size:13px;line-height:1.7">寿元 <b style="color:#C7A059">' + lifeText(g) + '</b>　灵石 ' + g.stones + '　草药 ' + g.herbs + '　矿石 ' + (g.ore || 0) + '　聚气丹 ' + g.pills + '</div>';
+h += '<div style="font-size:13px;line-height:1.7;color:#8a948e">寿元 <b style="color:#C7A059;font-size:14px">' + lifeText(g) + '</b>　灵石 <b style="color:#C7A059;font-size:14px">' + g.stones + '</b>　草药 <b style="color:#D8DCD9;font-size:14px">' + g.herbs + '</b>　矿石 <b style="color:#D8DCD9;font-size:14px">' + (g.ore || 0) + '</b>　聚气丹 <b style="color:#D8DCD9;font-size:14px">' + g.pills + '</b></div>';
 h += '<div style="font-size:12px;color:' + C.muted + '">根骨' + g.root + ' 悟性' + g.insight + ' 气运' + g.luck + ' 道心' + g.dao + ' 因果' + g.karma + ' <span style="' + injuryStyle + '">' + injuryName + '</span>' +
  (g.foundationPill? ' 筑基丹×' + g.foundationPill: '') + (g.goldenItem? ' 结丹灵物×' + g.goldenItem: '') + '</div>';
 var techName = { changchun: '长春功', jian: '太玄剑典', danxin: '丹霞心经'}[app.extra.technique] || '引气诀·残';
-h += '<div data-act="guideTap" style="border:1px dashed rgba(94,156,118,.55);border-left:3px solid #5E9C76;background:rgba(46,70,54,.35);border-radius:12px;padding:9px 12px;margin-top:10px;font-size:13px;line-height:1.6;cursor:pointer">' +
+h += '<div data-act="guideTap" style="border:1px dashed rgba(94,156,118,.55);background:rgba(46,70,54,.35);border-radius:12px;padding:9px 12px;margin-top:10px;font-size:13px;line-height:1.6;cursor:pointer">' +
 '<span style="color:#a5d6a7;font-weight:700">✦ ' + guideText(g) + '</span>' +
 '<div style="color:' + C.muted + ';font-size:12px">功法 ' + techName + (app.extra.shentong? ' · 神通已悟': '') +
 '　弟子 ' + app.extra.disciples + '人　坊市行情 ×' + app.extra.trend + (app.extra.sectJoined? '　宗门·' + SECT_RANKS[app.extra.sectRank || 1] + ' 贡献' + (app.extra.contrib || 0): '') + '</div></div>';
 h += '<div style="font-size:11px;color:#5c665f;letter-spacing:3px;margin:12px 0 4px">[ 修仙随记 ]</div>' +
-'<div style="position:relative"><div id="wd-log" style="background:#141716;color:#D8DCD9;border:1px solid rgba(255,255,255,.05);border-radius:14px;padding:12px 14px 22px;height:104px;overflow-y:auto;font-size:13px;line-height:1.8;box-shadow:inset 0 2px 10px rgba(0,0,0,.55)">' +
-g.log.map(function (e) { return '<p style="margin:0 0 12px">' + colorizeLog(e) + '</p>';}).join('') + '</div>' +
-'<div style="position:absolute;left:1px;right:1px;bottom:1px;height:26px;border-radius:0 0 14px 14px;background:linear-gradient(transparent,#141716);pointer-events:none"></div></div>';
+'<div id="wd-log" style="background:rgba(20,23,22,.6);color:#D8DCD9;border-radius:14px;padding:12px 14px 22px;height:104px;overflow-y:auto;font-size:13px;line-height:1.8;-webkit-mask-image:linear-gradient(to bottom,black 78%,transparent 100%);mask-image:linear-gradient(to bottom,black 78%,transparent 100%)">' +
+g.log.map(function (e) { return '<p style="margin:0 0 14px">' + colorizeLog(e) + '</p>';}).join('') + '</div>';
 
 if (app.tab === 'action') {
 var acts = [

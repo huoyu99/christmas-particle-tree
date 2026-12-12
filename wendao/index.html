@@ -1654,7 +1654,7 @@ else if (app.phase === 'intro') h = renderIntro();
 else if (!g) h = renderStart();
 else if (g.over) h = renderOver(g);
 else h = renderMain(g);
-if (app.toast) h += '<div style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,24,20,.92);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;line-height:1.5;z-index:999;max-width:78%;width:max-content;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35)">' + app.toast.split('\n').map(esc).join('<br>') + '</div>';
+if (app.toast) h += '<div style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#f3ead8;color:#2b2620;border:1px solid #b7791f;padding:10px 16px;border-radius:12px;font-size:14px;line-height:1.5;z-index:999;max-width:78%;width:max-content;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35)">' + app.toast.split('\n').map(esc).join('<br>') + '</div>';
 root.innerHTML = h;
 var log = document.getElementById('wd-log');
 if (log) log.scrollTop = log.scrollHeight;

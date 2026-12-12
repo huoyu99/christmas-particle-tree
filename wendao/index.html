@@ -471,7 +471,7 @@ g.karma = Math.max(-100, Math.min(100, g.karma + (fx.karma || 0)));
 g.lifeMonths += (fx.life || 0);
 g.injury = Math.max(0, Math.min(3, g.injury + (fx.injury || 0)));
 }
-function logWeb(g, text) { g.log.push(text); if (g.log.length > 60) g.log = g.log.slice(g.log.length - 60);}
+function logWeb(g, text) { if (!/^【第\d+月】/.test(text)) text = '【第' + (g.month % 12 + 1) + '月】' + text; g.log.push(text); if (g.log.length > 60) g.log = g.log.slice(g.log.length - 60);}
 
 var GENDER_EVENTS = {
 '女': [
@@ -1383,8 +1383,8 @@ h += '<div data-act="guideTap" style="border:1px dashed rgba(94,156,118,.55);bac
 '<div style="color:' + C.muted + ';font-size:12px">功法 ' + techName + (app.extra.shentong? ' · 神通已悟': '') +
 '　弟子 ' + app.extra.disciples + '人　坊市行情 ×' + app.extra.trend + (app.extra.sectJoined? '　宗门·' + SECT_RANKS[app.extra.sectRank || 1] + ' 贡献' + (app.extra.contrib || 0): '') + '</div></div>';
 h += '<div style="font-size:11px;color:#5c665f;letter-spacing:3px;margin:12px 0 4px">[ 修仙随记 ]</div>' +
-'<div id="wd-log" style="background:rgba(20,23,22,.6);color:#D8DCD9;border-radius:14px;padding:12px 14px 22px;height:104px;overflow-y:auto;font-size:13px;line-height:1.8;-webkit-mask-image:linear-gradient(to bottom,black 78%,transparent 100%);mask-image:linear-gradient(to bottom,black 78%,transparent 100%)">' +
-g.log.map(function (e) { return '<p style="margin:0 0 14px">' + colorizeLog(e) + '</p>';}).join('') + '</div>';
+'<div id="wd-log" style="background:#141716;color:#D8DCD9;border:1px solid rgba(199,160,89,.14);border-radius:14px;padding:12px 14px 22px;height:104px;overflow-y:auto;font-size:13px;line-height:1.8;box-shadow:inset 0 2px 12px rgba(0,0,0,.65);-webkit-mask-image:linear-gradient(to bottom,black 78%,transparent 100%);mask-image:linear-gradient(to bottom,black 78%,transparent 100%)">' +
+g.log.map(function (e, i) { var last = i === g.log.length - 1; return '<p style="margin:0 0 14px' + (last? ';background:rgba(199,160,89,.07);border-left:2px solid #C7A059;padding:4px 8px;border-radius:0 8px 8px 0': '') + '">' + colorizeLog(e) + '</p>';}).join('') + '</div>';
 
 if (app.tab === 'action') {
 var acts = [

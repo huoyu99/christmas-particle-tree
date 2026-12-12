@@ -3,7 +3,7 @@
 <style>html,body{height:100%;overflow:hidden}.wd-page{background:rgba(8,10,8,.62)!important;padding:20px 12px!important;display:flex;align-items:center;justify-content:center}
 .wd-page>div{width:min(92vw,540px);box-sizing:border-box;background:#1E2220;border:1px solid rgba(199,160,89,.3);border-radius:18px;padding:14px 14px 6px;height:min(86dvh,780px)!important;max-height:100%;box-shadow:0 12px 40px rgba(0,0,0,.5);color:#D8DCD9}
 .wd-page b{color:#D8DCD9}
-#wd-root{display:flex;flex-direction:column;height:calc(100dvh - 28px);overflow-y:auto}#wd-root>*{flex-shrink:0}#wd-scroll{flex:1;overflow-y:auto;min-height:0}@keyframes wd-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}@keyframes wd-slide-down{from{transform:translateY(-100%);opacity:0}to{transform:translateY(0);opacity:1}}@keyframes wd-flash{0%,100%{box-shadow:0 0 0 rgba(199,160,89,0)}50%{box-shadow:0 0 18px rgba(199,160,89,.85);border-color:#e8cf8f}}.wd-flash{animation:wd-flash .7s ease-in-out 3}.wd-ring-spin{animation:wd-spin 14s linear infinite}.wd-ring-spin-r{animation:wd-spin 20s linear infinite reverse}</style><div id="wd-root" style="box-sizing:border-box;max-width:540px;margin:0 auto;position:relative;background:#121514;color:#D8DCD9;border-radius:16px;padding:18px 16px;font-family:inherit"></div>
+#wd-root{display:flex;flex-direction:column;height:calc(100dvh - 28px);overflow-y:auto}#wd-root>*{flex-shrink:0}#wd-scroll{flex:1;overflow-y:auto;min-height:0}@keyframes wd-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}@keyframes wd-slide-down{from{transform:translateY(-100%);opacity:0}to{transform:translateY(0);opacity:1}}@keyframes wd-flash{0%,100%{box-shadow:0 0 0 rgba(199,160,89,0)}50%{box-shadow:0 0 18px rgba(199,160,89,.85);border-color:#e8cf8f}}.wd-flash{animation:wd-flash .7s ease-in-out 3}.wd-breathe{animation:wd-flash 1.6s ease-in-out infinite}.wd-ring-spin{animation:wd-spin 14s linear infinite}.wd-ring-spin-r{animation:wd-spin 20s linear infinite reverse}</style><div id="wd-root" style="box-sizing:border-box;max-width:540px;margin:0 auto;position:relative;background:#121514;color:#D8DCD9;border-radius:16px;padding:18px 16px;font-family:inherit"></div>
 <script>
 var Logic = (function () {
 // 《问道长生》核心逻辑：纯函数式状态推进，可在 Node 下跑模拟测试。
@@ -1438,7 +1438,7 @@ h += '<div style="min-height:100dvh;background:#121514;margin:-14px;padding:16px
 '<div style="display:flex;gap:14px;align-items:center;background:#1E2220;border:1px solid rgba(199,160,89,.3);border-radius:16px;padding:16px">' +
 '<div style="flex:0 0 64px;width:64px;height:64px;border-radius:50%;border:2px solid #C7A059;display:flex;align-items:center;justify-content:center;font-family:serif;font-size:26px;color:#C7A059;background:radial-gradient(circle,rgba(199,160,89,.18),transparent 70%)">剑</div>' +
 '<div><b style="font-size:20px;font-family:serif;color:#C7A059">【太玄剑宗】</b><b style="font-size:18px;font-family:serif"> ' + SECT_RANKS[app.extra.sectRank] + '</b>' +
-'<span style="display:block;font-size:13px;color:' + C.subInk + ';margin-top:6px">当前身份：' + SECT_RANKS[app.extra.sectRank] + ' ｜ 月俸灵石 ' + [0,5,10,20,35][app.extra.sectRank] + ' ｜ 已完成委托 ' + app.extra.commDone + ' 项</span></div></div>' +
+'<span style="display:block;font-size:13px;color:' + C.subInk + ';margin-top:6px">月俸：灵石 ' + [0,5,10,20,35][app.extra.sectRank] + ' ｜ 已结委托：' + app.extra.commDone + ' 项</span></div></div>' +
 '<b style="display:block;font-size:15px;margin:18px 0 8px;font-family:serif;color:#C7A059">【年度委托 · 告示栏】</b>';
 (app.extra.commissions || []).forEach(function (c, i) {
 h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;background:#1E2220;border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:' + (c.done? '8px 14px;opacity:.5': '14px') + '"><div style="font-size:14px;line-height:1.7"><b>' + c.name + '</b>' +
@@ -1447,9 +1447,9 @@ h += '<div style="display:flex;justify-content:space-between;align-items:center;
 : '<button data-act="commission" data-arg="' + i + '" style="' + C.btn + ';width:96px;flex:0 0 96px;padding:10px 0;font-size:14px;white-space:nowrap;background:none;border:1px solid #C7A059;color:#e8cf8f;box-shadow:0 0 10px rgba(199,160,89,.35)">[ 前往交付 ]</button>') + '</div>';
 });
 if (app.extra.sectExConfirm) {
-var exNames = {ore: ['矿石 ×3', 10], tech: ['功法线索', 15], clue: ['机缘线索', 20], dao: ['传承感悟', 25], foundation: ['筑基丹', 60], golden: ['结丹灵物', 150]};
+var exNames = {ore: ['矿石 ×3', 10, '矿石入储物袋，可炼制强化法宝'], tech: ['功法线索', 15, '线索将指引你参悟功法，熟练大增'], clue: ['机缘线索', 20, '线索将指引你前往秘境寻找机缘'], dao: ['传承感悟', 25, '前辈感悟入心，道心提升'], foundation: ['筑基丹', 60, '突破筑基的必备丹药'], golden: ['结丹灵物', 150, '凝结金丹的必备灵物']};
 var exn = exNames[app.extra.sectExConfirm];
-h += '<div style="position:sticky;bottom:12px;z-index:5;margin-top:12px;background:#232a27;border:1px solid #C7A059;border-radius:14px;padding:14px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.55)"><span style="font-size:14px">消耗 <b style="color:#C7A059">' + exn[1] + ' 贡献</b>，换取 <b>' + exn[0] + '</b>？</span>' +
+h += '<div style="position:sticky;bottom:12px;z-index:5;margin-top:12px;background:#232a27;border:1px solid #C7A059;border-radius:14px;padding:14px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.55)"><span style="font-size:14px">消耗 <b style="color:#C7A059">' + exn[1] + ' 贡献</b>，换取【<b>' + exn[0] + '</b>】？</span><span style="display:block;font-size:12px;color:' + C.subInk + ';margin-top:4px">（' + exn[2] + '）</span>' +
 '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button data-act="sectExchangeCancel" style="' + C.btn + ';padding:10px">取消</button>' +
 '<button data-act="sectExchange" data-arg="' + app.extra.sectExConfirm + '" style="' + C.btn + ';padding:10px;background:rgba(199,160,89,.2);border:1px solid #C7A059;color:#ffe9b8;font-weight:700">确认兑换</button></div></div>';
 }
@@ -1469,11 +1469,11 @@ var valPct = Math.min(100, Math.round(req.val / req.need * 100));
 h += '<b style="display:block;font-size:15px;margin:18px 0 8px;font-family:serif;color:#C7A059">【晋升' + nextRank + '】</b>' +
 '<div style="font-size:13px;line-height:2">境界要求：' + req.stageName + '（当前 ' + Logic.stageOf(g).name + '）' + (g.stage >= req.stage? ' <span style="color:#5E9C76">✓ 已满足</span>': ' <span style="color:#c96a6a">（未满足）</span>') +
 '<div style="height:8px;background:#232a27;border-radius:99px;overflow:hidden"><div style="height:100%;width:' + stagePct + '%;background:' + (g.stage >= req.stage? '#5E9C76': '#C7A059') + '"></div></div>' +
-req.valName + '：' + req.val + ' → ' + req.need +
+req.valName + '：' + req.val + ' / ' + req.need + (req.val >= req.need? ' <span style="color:#5E9C76">✓ 已达成</span>': '') +
 '<div style="height:8px;background:#232a27;border-radius:99px;overflow:hidden"><div style="height:100%;width:' + valPct + '%;background:' + (req.val >= req.need? '#5E9C76': 'linear-gradient(90deg,#8a6d35,#e8cf8f)') + '"></div></div></div>' +
 (!rankBlock? '<div style="text-align:center;color:#8fcea6;font-size:14px;margin-top:10px">道心稳固，已满足晋升条件。</div>'
 : '<div style="text-align:center;color:#e8cf8f;font-size:13px;margin-top:10px">[ ' + (g.stage >= req.stage && req.val < req.need? '境界已达标，还需' + req.valName + ' ' + (req.need - req.val) + ' 即可晋升': req.val >= req.need && g.stage < req.stage? req.valName + '已达标，还需突破至' + req.stageName + '即可晋升': '境界与' + req.valName + '均未达标') + ' ]</div>') +
-'<button data-act="sectRankUp"' + (rankBlock? ' disabled': '') + ' style="' + C.btn + ';width:100%;padding:14px;font-size:16px;margin-top:12px' + (!rankBlock? ';background:linear-gradient(180deg,#8a6d35,#6b5326);border:1px solid #C7A059;color:#ffe9b8;box-shadow:0 0 16px rgba(199,160,89,.5);font-weight:700': ';opacity:.4;filter:grayscale(.6)') + '">申请晋升' + (rankBlock? '（条件未满足）': '') + '</button>';
+'<button data-act="sectRankUp"' + (rankBlock? ' disabled': ' class="wd-breathe"') + ' style="' + C.btn + ';width:100%;padding:14px;font-size:16px;margin-top:12px' + (!rankBlock? ';background:linear-gradient(180deg,#8a6d35,#6b5326);border:1px solid #C7A059;color:#ffe9b8;box-shadow:0 0 16px rgba(199,160,89,.5);font-weight:700': ';opacity:.4;filter:grayscale(.6)') + '">申请晋升' + (rankBlock? '（条件未满足）': '') + '</button>';
 }
 h += '<div style="font-size:12px;color:' + C.subInk + ';margin-top:16px;line-height:1.9">【' + SECT_RANKS[app.extra.sectRank] + '待遇】<br>· 每月领取月俸灵石 ' + [0,5,10,20,35][app.extra.sectRank] + (app.extra.sectRank >= 3? '、草药 1 株': '') + '<br>' +
 (app.extra.sectRank >= 2? '· 突破时有师兄护法，成功率 +' + (app.extra.sectRank - 1) * 4 + '%<br>· 委托报酬随身份上浮' : '· 委托报酬按基础计算<br>· 晋升外门弟子，可解锁护法加成，月俸与报酬提升') + '</div>' +

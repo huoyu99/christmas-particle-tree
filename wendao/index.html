@@ -925,7 +925,7 @@ var pool = [
 { name: '灵气潮汐', text: '灵气潮汐如期而至，灵脉喷涌。', choices: [
 { label: '闭关冲刺', fx: { cult: 120}, out: '借潮汐之力，修为大涨。'},
 { label: '扩种灵田', fx: { herbs: 15}, out: '草药疯长，收获颇丰。'}]},
-{ name: '宗门大比', text: '各宗门年轻一辈大比，散修亦可观礼甚至下场。', choices: [
+{ name: app.extra.sectJoined? '宗门大比': '散修论道', text: app.extra.sectJoined? '宗门年轻一辈大比，师兄师姐皆已下场。': '山下坊市摆起论道台，散修们切磋斗法、交流心得。', choices: [
 { label: '下场切磋', fx: { cult: 60, stones: 60, injury: 1}, out: '胜负各半，名声倒是传开了。'},
 { label: '观礼悟道', fx: { dao: 5, cult: 30}, out: '看他人斗法，颇有所悟。'}]},
 { name: '丰年', text: '风调雨顺，草药价格却跌了，丹药需求大涨。', choices: [

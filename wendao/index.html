@@ -1606,10 +1606,13 @@ var rateCap = info.isMajor? 85: 90;
 var rSteady = Math.min(rateCap, info.rate + 10 + sectBonus);
 var rRisky = Math.max(5, info.rate - 10 + sectBonus);
 var rPill = Math.min(rateCap, info.rate + 16 + sectBonus);
-function breakOpt(mode, title, sub, color, bg, border, dis) {
-return '<button data-act="breakMode" data-arg="' + mode + '"' + (dis? ' disabled': '') + ' style="width:100%;box-sizing:border-box;background:' + bg + ';border:1px solid ' + border + ';border-radius:12px;padding:12px;margin-top:9px;font:inherit;cursor:pointer;text-align:center' + (dis? ';opacity:.45': '') + '">' +
-'<b style="display:block;font-size:16px;color:' + color + '">' + title + '</b>' +
-'<span style="display:block;font-size:12px;color:#8a948e;margin-top:3px">' + sub + '</span></button>';
+function breakOpt(mode, title, sub, rate, delta, bg, border, dis) {
+var numColor = dis? '#5c665f': (delta >= 0? '#67C23A': '#F56C6C');
+return '<button data-act="breakMode" data-arg="' + mode + '"' + (dis? ' disabled': '') + ' style="width:100%;box-sizing:border-box;background:' + bg + ';border:1px solid ' + border + ';border-radius:12px;padding:12px 14px;margin-top:9px;font:inherit;cursor:pointer;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px' + (dis? ';opacity:.55': '') + '">' +
+'<span><b style="display:block;font-size:16px;color:' + (dis? '#7A8580': '#FFFFFF') + '">' + title + '</b>' +
+'<span style="display:block;font-size:12px;color:' + (dis? '#c96a6a': '#A3A3A3') + ';margin-top:3px">' + sub + '</span></span>' +
+'<span style="text-align:right;flex:0 0 auto"><b style="display:block;font-size:22px;color:' + numColor + '">' + rate + '%</b>' +
+'<span style="display:block;font-size:12px;color:' + numColor + ';opacity:.75">(' + (delta >= 0? '+': '') + delta + '%)</span></span></button>';
 }
 h += '<div style="position:absolute;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:5;border-radius:16px">' +
 '<div style="position:relative;background:#1E2220;color:#D8DCD9;border:1px solid ' + (info.rate < 20? 'rgba(168,75,75,.7)': (info.rate + 16 + sectBonus >= 95? '#e8cf8f': 'rgba(199,160,89,.45)')) + ';border-radius:18px;padding:20px;width:100%;max-width:430px;box-sizing:border-box;box-shadow:0 0 24px ' + (info.rate < 20? 'rgba(168,75,75,.35)': (info.rate + 16 + sectBonus >= 95? 'rgba(232,207,143,.45)': 'rgba(199,160,89,.18)')) + ',0 12px 40px rgba(0,0,0,.5);overflow:hidden">' +
@@ -1620,13 +1623,14 @@ h += '<div style="position:absolute;inset:0;background:rgba(0,0,0,.7);backdrop-f
 '<div style="position:relative;font-family:\'Songti SC\',STSong,serif;font-size:20px;font-weight:700;text-align:center;color:' + (info.rate < 20? '#e08a7a': (info.isMajor? '#c9a0e8': '#C7A059')) + ';letter-spacing:2px' + (info.isMajor && info.rate >= 20? ';text-shadow:0 0 14px rgba(160,110,220,.55)': '') + '">' + (info.rate < 20? '【强闯死关 · ' + st.name + '】': (info.rate + 16 + sectBonus >= 95? '【水到渠成 · ' + st.name + '】': '【突破关头 · ' + st.name + '】')) + '</div>' +
 '<p style="font-size:13px;text-align:center;color:#8a948e;margin:6px 0 12px">真气已至瓶颈，气海翻涌，抉择在此一举。</p>' +
 (info.isMajor? '<p style="font-size:12px;text-align:center;color:rgba(201,106,90,.75);letter-spacing:3px;margin:-6px 0 12px">[ 天道无情，此举九死一生 ]</p>': '') +
-'<div style="height:14px;border-radius:999px;background:rgba(0,0,0,.55);border:1px solid rgba(199,160,89,.3);overflow:hidden;position:relative">' +
-'<i style="display:block;height:100%;width:' + info.rate + '%;background:' + (info.rate < 40? 'linear-gradient(90deg,#8a3324,#c96a5a)': (info.rate <= 70? 'linear-gradient(90deg,#a8842f,#d9a441)': 'linear-gradient(90deg,#3f7d5c,#5E9C76)')) + ';border-radius:999px"></i>' +
-'<em style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;color:#F0E6D2;text-shadow:0 1px 2px rgba(0,0,0,.8)">当前胜率 ' + info.rate + '%' + (sectBonus? '（含宗门护法 +' + sectBonus + '%）': '') + '</em></div>' +
+'<div style="text-align:center;font-size:12px;color:#8a948e;letter-spacing:2px">当前基础胜率' + (sectBonus? '（含宗门护法 +' + sectBonus + '%）': '') + '</div>' +
+'<div style="text-align:center;font-size:40px;font-weight:800;line-height:1.15;color:' + (info.rate < 30? '#F56C6C': (info.rate > 70? '#5E9C76': '#C7A059')) + '">' + info.rate + '%</div>' +
+'<div style="height:6px;border-radius:999px;background:rgba(0,0,0,.55);overflow:hidden;margin:4px 0 6px">' +
+'<i style="display:block;height:100%;width:' + info.rate + '%;background:' + (info.rate < 40? 'linear-gradient(90deg,#8a3324,#c96a5a)': (info.rate <= 70? 'linear-gradient(90deg,#a8842f,#d9a441)': 'linear-gradient(90deg,#3f7d5c,#5E9C76)')) + ';border-radius:999px"></i></div>' +
 (g.injury >= 2? '<p style="font-size:13px;text-align:center;color:#e08a7a;font-weight:700;margin:10px 0 0">重伤之躯，强行冲关恐有性命之危！</p>': '') +
-breakOpt('steady', '稳扎稳打', '成功率提升至 ' + rSteady + '%', '#7fb894', '#2A2F2D', 'rgba(94,156,118,.5)', false) +
-breakOpt('pill', '服丹辅助', g.pills > 0? '消耗【聚气丹】×1 · 成功率提升至 ' + rPill + '%': '缺少【聚气丹】 · 成功率提升至 ' + rPill + '%', g.pills > 0? '#F0E6D2': '#7A8580', g.pills > 0? '#7A5E35': '#232826', g.pills > 0? '#C7A059': 'rgba(255,255,255,.08)', g.pills < 1) +
-breakOpt('risky', '冒险冲关', '成功率降至 ' + rRisky + '% · 破釜沉舟，成功额外得灵石80', '#e08a7a', '#2A2F2D', 'rgba(168,75,75,.55)', false) +
+breakOpt('steady', '稳扎稳打', '根基稳固，步步为营', rSteady, 10 + sectBonus, 'rgba(46,70,54,.55)', 'rgba(76,175,80,.35)', false) +
+breakOpt('pill', '服丹辅助', g.pills > 0? '消耗【聚气丹】×1': '缺少聚气丹', rPill, 16 + sectBonus, g.pills > 0? '#7A5E35': '#232826', g.pills > 0? '#C7A059': 'rgba(255,255,255,.08)', g.pills < 1) +
+breakOpt('risky', '冒险冲关', '破釜沉舟，成功额外得灵石80', rRisky, -10 + sectBonus, 'rgba(74,40,36,.55)', 'rgba(245,108,108,.35)', false) +
 '<button data-act="breakCancel" style="width:100%;background:none;border:none;color:#8a948e;font:inherit;font-size:13px;padding:12px 0 2px;cursor:pointer">[ 暂不突破 ]</button>' +
 '</div></div>';
 } else if (app.extra.secret) {

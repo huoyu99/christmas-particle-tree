@@ -433,6 +433,7 @@ function colorizeLog(e) {
 var t = esc(e);
 t = t.replace(/【([^】]+)】/g, '<b style="color:#C7A059">【$1】</b>');
 t = t.replace(/(道心印记)/g, '<b style="color:#e3c98f">$1</b>');
+t = t.replace(/(晋升为[^，。]+)/g, '<b style="color:#C7A059">$1</b>');
 t = t.replace(/(突破成功|晋入|机缘|大机缘)/g, '<b style="color:#C7A059">$1</b>');
 t = t.replace(/\+\s?(\d+)/g, '<b style="color:#5E9C76">+$1</b>');
 t = t.replace(/-\s?(\d+)/g, '<b style="color:#c96a6a">-$1</b>');
@@ -1442,21 +1443,28 @@ h += '<div style="display:flex;justify-content:space-between;align-items:center;
 : '<button data-act="commission" data-arg="' + i + '" style="' + C.btn + ';width:78px;flex:0 0 78px;padding:8px 0;font-size:13px;white-space:nowrap">交付</button>') + '</div>';
 });
 if (!rankBlock && nextRank) h += '<div style="text-align:center;color:#8fceA6;font-size:14px;margin-top:14px">道心稳固，已满足晋升【' + nextRank + '】条件。</div>';
-else if (rankBlock) h += '<div style="text-align:center;color:' + C.subInk + ';font-size:12px;margin-top:14px">' + rankBlock + '。</div>';
+else if (nextRank) {
+var req = app.extra.sectRank === 1? {stage: 2, stageName: '炼气三层', val: app.extra.commDone, need: 1, valName: '完成委托'}: app.extra.sectRank === 2? {stage: 9, stageName: '筑基初期', val: app.extra.contrib, need: 60, valName: '贡献'}: {stage: 12, stageName: '筑基圆满', val: app.extra.contrib, need: 150, valName: '贡献'};
+var okStage = g.stage >= req.stage, okVal = req.val >= req.need;
+h += '<div style="margin-top:12px;background:#232a27;border:1px solid rgba(255,255,255,.05);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.9"><b>晋升' + nextRank + '条件</b>' +
+'<span style="display:block;color:' + (okStage? '#5E9C76': '#c96a6a') + '">境界：' + Logic.stageOf(g).name + ' → ' + req.stageName + (okStage? '（已满足）': '（未满足）') + '</span>' +
+'<span style="display:block;color:' + (okVal? '#5E9C76': '#c96a6a') + '">' + req.valName + '：' + req.val + ' / ' + req.need + (okVal? '（已满足）': '（未满足）') + '</span></div>';
+}
 if (app.extra.sectExchangeView) {
 h += '<div style="margin-top:12px;border-top:1px solid rgba(199,160,89,.2);padding-top:10px"><b style="font-size:15px">贡献兑换</b>' +
 '<span style="font-size:12px;color:' + C.subInk + '">　现有贡献 ' + app.extra.contrib + '</span>' +
-'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">' +
-'<button data-act="sectExchange" data-arg="ore" style="' + C.btn + ';padding:8px 6px;font-size:13px">贡献10换矿石×3</button>' +
-'<button data-act="sectExchange" data-arg="tech" style="' + C.btn + ';padding:8px 6px;font-size:13px">贡献15换功法线索</button>' +
-'<button data-act="sectExchange" data-arg="clue" style="' + C.btn + ';padding:8px 6px;font-size:13px">贡献20换机缘线索</button>' +
-'<button data-act="sectExchange" data-arg="dao" style="' + C.btn + ';padding:8px 6px;font-size:13px">贡献25换传承感悟</button>' +
-'<button data-act="sectExchange" data-arg="foundation" style="' + C.btn + ';padding:8px 6px;font-size:13px">贡献60换筑基丹（内门）</button>' +
-'<button data-act="sectExchange" data-arg="golden" style="' + C.btn + ';padding:8px 6px;font-size:13px">贡献150换结丹灵物（真传）</button></div>' +
+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">' +
+[['ore','矿石 ×3',10,0],['tech','功法线索',15,0],['clue','机缘线索',20,0],['dao','传承感悟',25,0],['foundation','筑基丹',60,3],['golden','结丹灵物',150,4]].map(function (it) {
+var afford = app.extra.contrib >= it[2] && app.extra.sectRank >= it[3];
+return '<button data-act="sectExchange" data-arg="' + it[0] + '" style="' + C.btn + ';padding:12px 6px;text-align:center' + (afford? ';background:rgba(199,160,89,.14);border:1px solid #C7A059': ';opacity:.45;filter:grayscale(.5)') + '">' +
+'<b style="font-size:16px">' + it[1] + '</b>' +
+(it[3]? '<span style="display:inline-block;margin-left:6px;color:#c96a6a;border:1px solid rgba(201,106,106,.6);border-radius:999px;padding:1px 8px;font-size:11px">需' + SECT_RANKS[it[3]] + '</span>': '') +
+'<span style="display:block;font-size:12px;color:' + C.subInk + ';margin-top:4px">' + (afford? '消耗 ' + it[2] + ' 贡献': '🔒 消耗 ' + it[2] + ' 贡献') + '</span></button>';
+}).join('') + '</div>' +
 '<div style="text-align:center;margin-top:10px"><button data-act="sectExchangeClose" style="background:none;border:0;color:' + C.subInk + ';font-size:13px;cursor:pointer">[ 收起兑换 ]</button></div></div>';
 } else {
 h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">' +
-'<button data-act="sectRankUp" style="' + C.btn + ';padding:12px 6px;font-size:15px' + (!rankBlock && nextRank? ';background:linear-gradient(180deg,#8a6d35,#6b5326);border:1px solid #C7A059;color:#ffe9b8;box-shadow:0 0 14px rgba(199,160,89,.45);font-weight:700': ';opacity:.55') + '">申请晋升</button>' +
+'<button data-act="sectRankUp"' + (rankBlock? ' disabled': '') + ' style="' + C.btn + ';padding:12px 6px;font-size:15px' + (!rankBlock && nextRank? ';background:linear-gradient(180deg,#8a6d35,#6b5326);border:1px solid #C7A059;color:#ffe9b8;box-shadow:0 0 14px rgba(199,160,89,.45);font-weight:700': ';opacity:.4;filter:grayscale(.6)') + '">申请晋升' + (rankBlock && nextRank? '<br><small style="color:#c96a6a;font-size:11px">条件未满足</small>': '') + '</button>' +
 '<button data-act="sectExchangeOpen" style="' + C.btn + ';padding:12px 6px;font-size:14px">贡献兑换</button></div>';
 }
 h += '<div style="font-size:12px;color:' + C.subInk + ';margin-top:12px;line-height:1.9">【' + SECT_RANKS[app.extra.sectRank] + '待遇】<br>· 每月领取月俸灵石 ' + [0,5,10,20,35][app.extra.sectRank] + (app.extra.sectRank >= 3? '、草药 1 株': '') + '<br>' +

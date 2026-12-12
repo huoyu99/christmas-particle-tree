@@ -33,11 +33,16 @@
   .brand { display: flex; align-items: center; gap: 8px; color: #bfe3ff; font-family: "Playfair Display", serif; letter-spacing: .22em; font-size: 13px; text-transform: uppercase; }
   .brand > svg { width: 20px; height: 20px; stroke: #cfeaff; filter: drop-shadow(0 0 6px rgba(140,210,255,.8)); }
 
-  /* ---------- music control (top-left, beside the brand) ---------- */
+  /* ---------- music control (top-right corner) ---------- */
+  /* Fixed to the top-right, right edge aligned with the side button
+     column below it; row-reverse keeps the button pinned in the corner
+     while the volume slider expands to its left. */
   .music-ctl {
-    display: flex; align-items: center; gap: 8px; margin-left: 12px;
-    pointer-events: auto; font-family: "Noto Serif SC", "Songti SC", serif;
-    letter-spacing: .08em; text-transform: none;
+    position: fixed; z-index: 30;
+    top: calc(14px + env(safe-area-inset-top, 0px)); right: 14px;
+    display: flex; flex-direction: row-reverse; align-items: center; gap: 8px;
+    font-family: "Noto Serif SC", "Songti SC", serif;
+    letter-spacing: .08em;
   }
   #musicBtn {
     display: flex; align-items: center; gap: 7px; min-height: 40px;
@@ -72,7 +77,7 @@
   .music-ctl.started #musicVol { width: 68px; opacity: 1; pointer-events: auto; }
   @media (max-width: 420px) {
     .brand { font-size: 11px; letter-spacing: .14em; }
-    .music-ctl { margin-left: 8px; gap: 6px; }
+    .music-ctl { gap: 6px; }
     #musicBtn { padding: 0 11px; font-size: 12px; }
     .music-ctl.started #musicVol { width: 46px; }
   }
@@ -159,6 +164,15 @@
   .side-btn:active { transform: scale(.93); }
   .side-btn.off { opacity: .45; }
   .side-btn.active { border-color: rgba(255,214,140,.8); color: #ffe3a3; box-shadow: 0 0 16px rgba(255,205,110,.35); }
+  @media (max-height: 560px) {
+    .side-btns {
+      top: auto; transform: none; gap: 4px;
+      bottom: calc(70px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    }
+    .side-btn { width: 40px; min-height: 38px; }
+    .side-btn svg { width: 16px; height: 16px; }
+    .side-btn span { font-size: 8px; }
+  }
 
   /* ---------- bottom ---------- */
   .hint {
@@ -253,6 +267,7 @@
     header.ui { padding-left: 36px; }
     .hint { left: 36px; }
     .side-btns { right: 26px; }
+    .music-ctl { right: 26px; }
     #handPreview { left: 36px; width: 150px; }
   }
 </style>
@@ -266,14 +281,6 @@
   <div class="brand">
     <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round"><path d="M12 2v20M4 6l16 12M20 6L4 18M12 2l-2.5 3M12 2l2.5 3M12 22l-2.5-3M12 22l2.5-3M4 6l3.8.6M4 6l.6 3.8M20 18l-3.8-.6M20 18l-.6-3.8M20 6l-3.8.6M20 6l-.6 3.8M4 18l3.8-.6M4 18l.6-3.8"/></svg>
     <span>Aurora Noël</span>
-    <div class="music-ctl" id="musicCtl">
-      <button id="musicBtn" aria-label="播放圣诞背景音乐" aria-pressed="false">
-        <svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>
-        <span id="musicLabel">音乐</span>
-        <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
-      </button>
-      <input type="range" id="musicVol" min="0" max="100" value="70" aria-label="音乐音量" />
-    </div>
   </div>
   <h1>Merry Christmas</h1>
   <div class="count-label" id="countLabel">距圣诞节还有</div>
@@ -288,6 +295,15 @@
     <div class="blessing-hint">点这里改祝福语</div>
   </div>
 </header>
+
+<div class="music-ctl ui" id="musicCtl">
+  <button id="musicBtn" aria-label="播放圣诞背景音乐" aria-pressed="false">
+    <svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>
+    <span id="musicLabel">音乐</span>
+    <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+  </button>
+  <input type="range" id="musicVol" min="0" max="100" value="70" aria-label="音乐音量" />
+</div>
 
 <nav class="side-btns ui" aria-label="操作按钮">
   <button class="side-btn" id="burstBtn" aria-label="爆散或聚合">
@@ -2037,11 +2053,11 @@
      WebAudio — music-box lead, soft chord arpeggio, warm bass and
      sleigh bells through a generated hall reverb — so the single
      file needs no audio asset and works offline. Browsers block
-     autoplay, so nothing sounds until the top-left music button is
+     autoplay, so nothing sounds until the top-right music button is
      tapped; tapping again pauses (the audio clock freezes, so
      resuming continues mid-phrase), and the slider that appears
-     beside the button sets the volume. The control lives in the
-     header .ui, so hiding the interface for recording hides it too. */
+     beside the button sets the volume. The control carries .ui, so
+     hiding the interface for recording hides it too. */
   var musicBtn = document.getElementById("musicBtn");
   var musicLabel = document.getElementById("musicLabel");
   var musicCtl = document.getElementById("musicCtl");

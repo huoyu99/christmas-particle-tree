@@ -1565,16 +1565,16 @@ h += modal('【' + (side === 'sell' ? '出售' : '购买') + ' · ' + mi.name + 
 '<span style="color:#8a948e;font-size:12px">' + mi.desc + '</span>' +
 '<span style="display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:10px;font-size:13px;text-align:left">' +
 '<span>持有：<b>' + mi.get(g) + ' ' + mi.unit + '</b></span>' +
-'<span>行情：<b style="color:' + trendColor + '">×' + app.extra.trend + '</b></span>' +
-'<span>买入价：<b>' + marketPrice(mi, 'buy') + ' 灵石</b></span>' +
-'<span>卖出价：<b>' + (mi.sell ? marketPrice(mi, 'sell') + ' 灵石' : '不可出售') + '</b></span></span>',
+'<span>行情：<b style="color:' + trendColor + '">×' + app.extra.trend + (app.extra.trend > 1? ' ↗': (app.extra.trend < 1? ' ↘': '')) + '</b></span>' +
+'<span>买入价：<b' + (side === 'buy'? ' style="color:#e8cf8f;font-size:15px"': '') + '>' + marketPrice(mi, 'buy') + ' 灵石</b></span>' +
+'<span>卖出价：<b' + (side === 'sell'? ' style="color:#e8cf8f;font-size:15px"': '') + '>' + (mi.sell ? marketPrice(mi, 'sell') + ' 灵石' : '不可出售') + '</b></span></span>',
 '<div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 2px">' +
-'<button data-act="marketQty" data-arg="-1" style="' + C.btn + ';width:44px;padding:8px 0;font-size:18px">-</button>' +
+'<button data-act="marketQty" data-arg="-1"' + (md3.qty <= 1? ' disabled': '') + ' style="' + C.btn + ';width:44px;padding:8px 0;font-size:18px' + (md3.qty <= 1? ';opacity:.35;color:#5c665f': '') + '">-</button>' +
 '<b style="font-size:20px;min-width:76px;text-align:center">' + md3.qty + ' ' + mi.unit + '</b>' +
-'<button data-act="marketQty" data-arg="1" style="' + C.btn + ';width:44px;padding:8px 0;font-size:18px">+</button>' +
-'<button data-act="marketQty" data-arg="max" style="background:none;border:none;color:#C7A059;font:inherit;font-size:13px;cursor:pointer;padding:6px 2px">最大化</button></div>' +
-modalBtn('marketDeal', null, '确认' + (side === 'sell' ? '出售' : '购买') + '（<b style="color:#e8cf8f">' + mprice * md3.qty + ' 灵石</b>）' + (app.extra.marketTrip? '': ' <span style="font-size:11px;opacity:.75">耗时1月</span>'), true) +
-modalBtn('marketClose', null, '取消', false));
+'<button data-act="marketQty" data-arg="1"' + (md3.qty >= marketMaxQty(g, mi.id)? ' disabled': '') + ' style="' + C.btn + ';width:44px;padding:8px 0;font-size:18px' + (md3.qty >= marketMaxQty(g, mi.id)? ';opacity:.35;color:#5c665f': '') + '">+</button>' +
+'<button data-act="marketQty" data-arg="max"' + (md3.qty >= marketMaxQty(g, mi.id)? ' disabled': '') + ' style="background:none;border:none;color:' + (md3.qty >= marketMaxQty(g, mi.id)? '#5c665f': '#C7A059') + ';font:inherit;font-size:13px;cursor:pointer;padding:6px 2px">最大化</button></div>' +
+modalBtn('marketDeal', null, '确认' + (side === 'sell' ? '出售' : '购买') + '（<b style="color:#e8cf8f">' + mprice * md3.qty + ' 灵石</b>）', true) +
+'<button data-act="marketClose" style="width:100%;background:none;border:none;color:#8a948e;font:inherit;font-size:13px;padding:11px 0 2px;cursor:pointer">[ 取消 ]' + (app.extra.marketTrip? '': ' <span style="font-size:11px;color:#5c665f">（耗时：1月）</span>') + '</button>');
 }
 }
 
@@ -1947,7 +1947,7 @@ else {
 var wantQ = md.qty + parseInt(arg, 10);
 if (wantQ > maxQ) {
 md.qty = maxQ;
-toast(app.extra.marketSide === 'sell' ? '物品数量不足' : '灵石不足，买不了这么多');
+var qItem2 = marketItem(md.item); toast(app.extra.marketSide === 'sell' ? '储物袋中仅余 ' + qItem2.get(g) + ' ' + qItem2.unit + qItem2.name : '囊中羞涩，灵石不足以买下更多');
 return;
 }
 md.qty = Math.max(1, wantQ);

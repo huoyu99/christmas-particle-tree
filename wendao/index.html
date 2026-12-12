@@ -415,7 +415,7 @@ lastSeen: 0, offline: null, morning: null, lastMorning: '', legacySel: [], disci
 marketSide: 'sell', marketDetail: null, marketTrip: false, techEvent: null, techBuff: false,
 petDex: {}, petPity: 0, dexReward: 0, exploreView: false, regionProg: {}, regionPity: {}, chains: {}, chainEvent: null, sectRank: 0, contrib: 0, commissions: [], commYear: -1, commDone: 0, clues: 0, specialEggs: 0, lastAlchemyMonth: -1, breakNotified: -1, sectView: false, sectExchangeView: false};
 }
-var defaults = { game: null, tab: 'action', legacy: null, carry: null, confirmRestart: false, toast: '', phase: 'origin', extra: defaultExtra()};
+var defaults = { game: null, tab: 'main', legacy: null, carry: null, confirmRestart: false, toast: '', phase: 'origin', extra: defaultExtra()};
 var app = window.hatchWidget.getState(defaults);
 if (!app.extra) app.extra = defaultExtra();
 app.toast = '';
@@ -1369,7 +1369,7 @@ h += '<div style="font-family:\'Songti SC\',STSong,serif;font-size:22px;font-wei
 h += '<div style="font-size:12px;color:' + C.muted + ';margin-top:2px">天元历' + year + '年 · 第' + (g.month % 12 + 1) + '月' + (g.rebirths? ' · 第' + (g.rebirths + 1) + '世': '') + '</div></div>';
 h += '<div style="position:relative;flex:0 0 auto"><button data-act="menuToggle" style="' + C.btn + ';width:auto;padding:6px 14px;font-size:14px;border-radius:999px">≡ 菜单</button>' +
 (app.extra.menuView? '<div style="position:absolute;right:0;top:42px;z-index:40;background:#1E2220;border:1px solid rgba(199,160,89,.4);border-radius:12px;padding:6px;min-width:140px;box-shadow:0 12px 32px rgba(0,0,0,.6)">' +
-'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.3</button>' +
+'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.4</button>' +
 '<button data-act="help" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">玩法说明</button>' +
 '<button data-act="restart" style="display:block;width:100%;background:none;border:0;color:#c96a6a;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">重开</button></div>': '') + '</div></div>';
 var ratio = Math.min(100, Math.round(g.cult / st.need * 100));
@@ -1391,7 +1391,7 @@ h += '<div style="font-size:11px;color:#5c665f;letter-spacing:3px;margin:12px 0 
 '<div id="wd-log" style="background:#141716;color:#D8DCD9;border:1px solid rgba(199,160,89,.14);border-radius:14px;padding:12px 14px 22px;flex:1;min-height:140px;overflow-y:auto;font-size:13px;line-height:1.8;box-shadow:inset 0 2px 12px rgba(0,0,0,.65);-webkit-mask-image:linear-gradient(to bottom,transparent 0,black 14%,black 78%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,black 14%,black 78%,transparent 100%)">' +
 g.log.map(function (e, i) { var last = i === g.log.length - 1; return '<p style="margin:0 0 14px' + (last? ';background:rgba(199,160,89,.07);border-left:2px solid #C7A059;padding:4px 8px;border-radius:0 8px 8px 0': '') + '">' + colorizeLog(e) + '</p>';}).join('') + '</div>';
 
-if (app.tab === 'action' && app.extra.actionSheet) {
+if (app.tab === 'main' && app.extra.actionSheet) {
 var groups = [
 ['修炼', [['meditate', '打坐', '1月 · 修为约+' + Logic.meditateGain(g)], ['retreat', '闭关', '6月 · 修为×1.5'], ['pill', '服聚气丹', '拥有' + g.pills + '枚 · 瞬间涨修为']]],
 ['探索与经营', [['exploreView', '山河探索', '四区域 · 机缘与危险'], ['farm', '打理灵田', '1月 · 收草药'], ['alchemy', '炼丹', '1月 · 耗草药3']]],
@@ -1607,10 +1607,10 @@ modalBtn('marketDeal', null, '确认' + (side === 'sell' ? '出售' : '购买') 
 }
 }
 
-if (app.tab !== 'action') h += '<button data-act="goHome" style="width:100%;background:none;border:none;color:#8a948e;font:inherit;font-size:13px;padding:12px 0 6px;cursor:pointer">[ 返回行动 ]</button></div></div></div>';
+if (app.tab !== 'main') h += '<button data-act="goHome" style="width:100%;background:none;border:none;color:#8a948e;font:inherit;font-size:13px;padding:12px 0 6px;cursor:pointer">[ 返回主界面 ]</button></div></div></div>';
 if (!app.extra.sectView) {
-h += '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-top:12px">';
-[['action', '行动'], ['build', '洞府'], ['market', '坊市'], ['bag', '功法']].forEach(function (t) {
+h += '<div style="display:grid;grid-template-columns:1fr 1fr 1.2fr 1fr 1fr;gap:6px;margin-top:12px">';
+[['action', '行动'], ['build', '洞府'], ['main', '主界面'], ['market', '坊市'], ['bag', '功法']].forEach(function (t) {
 h += '<button data-act="tab" data-arg="' + t[0] + '" style="' + C.btn + (app.tab === t[0]? ';background:#3f7d6b;border-color:#3f7d6b;color:#fff': '') + '">' + t[1] + '</button>';
 });
 h += '</div>';
@@ -2005,10 +2005,10 @@ logWeb(g, '本次坊市之行耗时1月，后续交易不再耗时，离开坊�
 afterAction(g, bmM, bcM, bpM, 'market');
 save(); toast(r.msg);
 }
-else if (act === 'goHome') { app.tab = 'action'; app.extra.actionSheet = false; save(); }
+else if (act === 'goHome') { app.tab = 'main'; app.extra.actionSheet = false; save(); }
 else if (act === 'menuToggle') { ensureExtra(); app.extra.menuView = !app.extra.menuView; save(); }
 else if (act === 'sheetClose') { app.extra.actionSheet = false; save(); }
-else if (act === 'tab') { ensureExtra(); if (arg === 'action') { app.tab = 'action'; app.extra.actionSheet = !app.extra.actionSheet; } else { if (arg!== 'market') app.extra.marketTrip = false; app.tab = arg; app.extra.actionSheet = false; } save();}
+else if (act === 'tab') { ensureExtra(); if (arg === 'action') { app.tab = 'main'; app.extra.actionSheet = !app.extra.actionSheet; } else if (arg === 'main') { app.tab = 'main'; app.extra.actionSheet = false; } else { if (arg!== 'market') app.extra.marketTrip = false; app.tab = arg; app.extra.actionSheet = false; } save();}
  else if (act === 'action') {
 app.extra.actionSheet = false;
 if (arg === 'exploreView') { ensureExtra(); app.extra.exploreView =!app.extra.exploreView; save();}

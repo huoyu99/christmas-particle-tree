@@ -1601,11 +1601,29 @@ else h += modal('', '耳边似有低语，扰你心神。',
 modalBtn('techEvent', 'push', '守心硬撑（熟练度+20，道心-3）', false) +
 modalBtn('techEvent', 'stop', '停功静心（道心+2）', true));
 } else if (app.extra.breakChoice) {
-h += modal('【突破关头 · ' + st.name + '】', '真气已至瓶颈。如何冲关？成功率 ' + info.rate + '%。',
-modalBtn('breakMode', 'steady', '稳扎稳打（成功率+10%）', false) +
-modalBtn('breakMode', 'risky', '冒险冲关（成功率-10%，成功得灵石80）', false) +
-modalBtn('breakMode', 'pill', '服丹辅助（耗聚气丹1，成功率+16%）', true) +
-modalBtn('breakCancel', null, '暂不突破', false));
+var sectBonus = app.extra.sectJoined? Math.max(0, (app.extra.sectRank || 1) - 1) * 4: 0;
+var rateCap = info.isMajor? 85: 90;
+var rSteady = Math.min(rateCap, info.rate + 10 + sectBonus);
+var rRisky = Math.max(5, info.rate - 10 + sectBonus);
+var rPill = Math.min(rateCap, info.rate + 16 + sectBonus);
+function breakOpt(mode, title, sub, color, bg, border, dis) {
+return '<button data-act="breakMode" data-arg="' + mode + '"' + (dis? ' disabled': '') + ' style="width:100%;box-sizing:border-box;background:' + bg + ';border:1px solid ' + border + ';border-radius:12px;padding:12px;margin-top:9px;font:inherit;cursor:pointer;text-align:center' + (dis? ';opacity:.45': '') + '">' +
+'<b style="display:block;font-size:16px;color:' + color + '">' + title + '</b>' +
+'<span style="display:block;font-size:12px;color:#8a948e;margin-top:3px">' + sub + '</span></button>';
+}
+h += '<div style="position:absolute;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:5;border-radius:16px">' +
+'<div style="background:#1E2220;color:#D8DCD9;border:1px solid rgba(199,160,89,.45);border-radius:18px;padding:20px;width:100%;max-width:430px;box-sizing:border-box;box-shadow:0 0 24px rgba(199,160,89,.18),0 12px 40px rgba(0,0,0,.5)">' +
+'<div style="font-family:\'Songti SC\',STSong,serif;font-size:20px;font-weight:700;text-align:center;color:#C7A059;letter-spacing:2px">【突破关头 · ' + st.name + '】</div>' +
+'<p style="font-size:13px;text-align:center;color:#8a948e;margin:6px 0 12px">真气已至瓶颈，气海翻涌，抉择在此一举。</p>' +
+'<div style="height:14px;border-radius:999px;background:#121514;border:1px solid rgba(199,160,89,.3);overflow:hidden;position:relative">' +
+'<i style="display:block;height:100%;width:' + info.rate + '%;background:linear-gradient(90deg,#a8842f,#C7A059);border-radius:999px"></i>' +
+'<em style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;color:#F0E6D2">当前胜率 ' + info.rate + '%' + (sectBonus? '（含宗门护法 +' + sectBonus + '%）': '') + '</em></div>' +
+(g.injury >= 2? '<p style="font-size:13px;text-align:center;color:#e08a7a;font-weight:700;margin:10px 0 0">重伤之躯，强行冲关恐有性命之危！</p>': '') +
+breakOpt('steady', '稳扎稳打', '成功率提升至 ' + rSteady + '% · 不耗寿元', '#7fb894', '#2A2F2D', 'rgba(94,156,118,.5)', false) +
+breakOpt('pill', '服丹辅助', g.pills > 0? '消耗【聚气丹】1枚（现有' + g.pills + '） · 成功率提升至 ' + rPill + '%': '缺少聚气丹', '#F0E6D2', '#7A5E35', '#C7A059', g.pills < 1) +
+breakOpt('risky', '冒险冲关', '成功率降至 ' + rRisky + '% · 破釜沉舟，成功额外得灵石80', '#e08a7a', '#2A2F2D', 'rgba(168,75,75,.55)', false) +
+'<button data-act="breakCancel" style="width:100%;background:none;border:none;color:#8a948e;font:inherit;font-size:13px;padding:12px 0 2px;cursor:pointer">[ 暂不突破，再作打算 ]</button>' +
+'</div></div>';
 } else if (app.extra.secret) {
 var sec = app.extra.secret;
 var secTexts = [

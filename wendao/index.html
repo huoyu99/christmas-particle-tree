@@ -1165,6 +1165,9 @@ msg = '偶有所得。（修为 +' + cg + '，草药 +' + hb2 + '，寿元 -' + 
 var st2 = Math.round(30 * m);
 g.stones += st2;
 msg = '探索平平，采了些山货换灵石。（灵石 +' + st2 + '，寿元 -' + months + '月）';
+} else if (mode === 'normal') {
+var hb3 = Math.round(3 * m); g.herbs += hb3; got = true;
+msg = '外围谨慎搜寻，平安无事。（草药 +' + hb3 + '，寿元 -' + months + '月）';
 } else {
 g.injury = 1;
 msg = '带伤而归。（进入[气息紊乱]，寿元 -' + months + '月）';
@@ -1172,11 +1175,12 @@ msg = '带伤而归。（进入[气息紊乱]，寿元 -' + months + '月）';
 if (regionId === 'hantan' && g.injury > 0 && Math.random() < 0.4) { g.injury = 0; msg += ' 寒潭灵泉洗去伤势，气息平复。';}
 logWeb(g, reg.name + "探索：" + msg);
 if (Math.random() < reg.oreRate) { g.ore = (g.ore || 0) + 2; logWeb(g, '探索途中采得矿石。（矿石 +2）');}
+if (mode === 'deep' && Math.random() < 0.25) { x.clues += 1; logWeb(g, '你意外拾得一枚残缺的地图。（线索 +1）');}
 g.month += months; g.lifeMonths -= months;
 if (g.lifeMonths <= 0 &&!g.over) { g.over = true; g.ending = '寿元耗尽，身死道消。长生之路，止步于' + Logic.stageOf(g).name + '。';}
 var evRate = 0.30 + g.luck * 0.03 + 0.25;
 var evHit = false;
-if (mode !== 'ruin' && !g.over && Math.random() < evRate) {
+if (mode === 'deep' && !g.over && Math.random() < evRate) {
 g.pendingEvent = pickPoolEvent(g, 'explore');
 sanitizeEvent(g);
 evHit = g.pendingEvent!== null && g.pendingEvent!== undefined;
@@ -1411,7 +1415,7 @@ h += '<div style="font-family:\'Songti SC\',STSong,serif;font-size:22px;font-wei
 h += '<div style="font-size:12px;color:' + C.muted + ';margin-top:2px">天元历' + year + '年 · ' + (g.month % 12 + 1) + '月' + (app.extra.yearTag? ' <span style="color:' + (/旱|兽潮/.test(app.extra.yearTag)? '#e08a8a;border:1px solid rgba(201,106,106,.6)': /丰|潮汐/.test(app.extra.yearTag)? '#8fceA6;border:1px solid rgba(94,156,118,.6)': '#e3c98f;border:1px solid rgba(199,160,89,.6)') + ';border-radius:999px;padding:0 8px;font-size:11px">' + app.extra.yearTag + '</span>': '') + (g.rebirths? ' · 第' + (g.rebirths + 1) + '世': '') + '</div></div>';
 h += '<div style="position:relative;flex:0 0 auto"><button data-act="menuToggle" style="' + C.btn + ';width:auto;padding:6px 14px;font-size:14px;border-radius:999px">≡ 菜单</button>' +
 (app.extra.menuView? '<div style="position:absolute;right:0;top:42px;z-index:40;background:#1E2220;border:1px solid rgba(199,160,89,.4);border-radius:12px;padding:6px;min-width:140px;box-shadow:0 12px 32px rgba(0,0,0,.6)">' +
-'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.24</button>' +
+'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.25</button>' +
 '<button data-act="help" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">玩法说明</button>' +
 '<button data-act="restart" style="display:block;width:100%;background:none;border:0;color:#c96a6a;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">重开</button></div>': '') + '</div></div>';
 var ratio = Math.min(100, Math.round(g.cult / st.need * 100));
@@ -1491,11 +1495,13 @@ var emode = { normal: ['稳妥探索', 1], deep: ['深入险地', 2], ruin: ['�
 h += '<div class="wd-backdrop" data-close="exploreConfirm" style="position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(3px);z-index:90;display:flex;align-items:center;justify-content:center;padding:20px"><div style="width:min(92vw,420px);background:#1E2220;border:1px solid rgba(199,160,89,.45);border-radius:16px;padding:20px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.6)">' +
 '<div style="font-family:Songti SC,serif;font-size:19px;color:#C7A059;letter-spacing:2px">【' + ereg.name + (ec.mode === 'ruin'? ' · 地下遗迹': '') + '】</div>' +
 (ec.mode === 'ruin'
-? '<p style="color:#D8DCD9;font-size:14px;line-height:1.9;text-align:left">传闻此处曾是古修斗法之地，危机四伏，但也藏有惊世机缘。探查将耗时 <b style="color:#e3c98f">3个月</b>，随时可能遭遇未知的凶险。</p>'
-: '<p style="color:#D8DCD9;font-size:14px;line-height:1.8">确定进行' + emode[0] + '吗？（耗时：' + emode[1] + ' 个月）</p>') +
+? '<p style="color:#D8DCD9;font-size:14px;line-height:1.9;text-align:left">你将消耗 1 条线索，开启' + ereg.name + '深处沉封的遗迹。此行耗时 <b style="color:#e3c98f">3个月</b>，九死一生，但机缘逆天。</p>'
+: ec.mode === 'deep'
+? '<p style="color:#D8DCD9;font-size:14px;line-height:1.9;text-align:left">你将深入' + ereg.name + '腹地，耗时 <b style="color:#e3c98f">2个月</b>。此地危机四伏，极可能负伤，但也可能寻得遗迹线索与稀有材料。</p>'
+: '<p style="color:#D8DCD9;font-size:14px;line-height:1.9;text-align:left">你将花费 <b style="color:#e3c98f">1个月</b>在' + ereg.name + '外围搜寻。虽无大造化，但保底有所收获。</p>') +
 (ec.mode === 'deep'? '<p style="color:#e08a8a;font-size:13px">此地危机四伏，强行深入恐致气血受损，是否前往？</p>': '') +
-'<div style="display:flex;gap:8px;margin-top:14px"><button data-act="exploreConfirmYes" style="' + C.btn + ';background:rgba(199,160,89,.2);border:1px solid #C7A059;color:#e3c98f"' + (ec.mode === 'ruin'? '确定踏入遗迹': '确定前往') + '</button>' +
-'<button data-act="exploreConfirmNo" style="' + C.btn + '"' + (ec.mode === 'ruin'? '再作准备': '取消') + '</button></div></div></div>';
+'<div style="display:flex;gap:8px;margin-top:14px"><button data-act="exploreConfirmYes" style="' + C.btn + ';background:rgba(199,160,89,.2);border:1px solid #C7A059;color:#e3c98f"' + (ec.mode === 'ruin'? '开启遗迹': ec.mode === 'deep'? '确定深入': '确定前往') + '</button>' +
+'<button data-act="exploreConfirmNo" style="' + C.btn + '"' + (ec.mode === 'ruin'? '暂不探查': ec.mode === 'deep'? '从长计议': '取消') + '</button></div></div></div>';
 }
 if (app.extra.ruinEvent) {
 var rev = app.extra.ruinEvent;
@@ -1509,7 +1515,8 @@ if (app.extra.exploreResult) {
 h += '<div class="wd-backdrop" data-close="exploreResult" style="position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(3px);z-index:90;display:flex;align-items:center;justify-content:center;padding:20px"><div style="width:min(92vw,440px);background:#1E2220;border:1px solid rgba(199,160,89,.45);border-radius:16px;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.6)">' +
 '<div style="font-family:Songti SC,serif;font-size:18px;color:#C7A059;letter-spacing:2px;text-align:center">' + (app.extra.exploreResultTitle || '探 索 所 获') + '</div>' +
 app.extra.exploreResult.split('\n').map(function (e) { var hl = e.indexOf('线索 +1') >= 0; return '<p style="color:' + (hl? '#67C23A;font-weight:700': '#E0E0E0') + ';font-size:14px;line-height:1.8;margin:10px 0;padding-left:1.2em;text-indent:-1.2em"><span style="color:#C7A059;font-size:16px">·</span> ' + colorizeLog(e) + '</p>';}).join('') +
-'<button data-act="exploreResultClose" style="' + C.btn + ';margin-top:12px;background:rgba(199,160,89,.2);border:1px solid #C7A059;color:#e3c98f">收下机缘，退出</button></div></div>';
+'<div style="display:flex;gap:8px;margin-top:12px"><button data-act="exploreAgain" style="' + C.btn + ';background:rgba(199,160,89,.2);border:1px solid #C7A059;color:#e3c98f">再次探索</button>' +
+'<button data-act="exploreResultClose" style="' + C.btn + '">返回山河</button></div></div></div>';
 }
 ensureExtra();
 if (app.extra.sectJoined && !app.extra.sectView) {
@@ -2327,6 +2334,7 @@ app.extra.exploreResultTitle = '遗迹探查 · 结算';
 app.extra.ruinEvent = null; app.extra.ruinPending = null;
 checkProgress(g); save();
 }
+else if (act === 'exploreAgain') { app.extra.exploreResult = null; app.extra.exploreResultTitle = null; app.extra.exploreView = true; save();}
 else if (act === 'exploreResultClose') { app.extra.exploreResult = null; app.extra.exploreResultTitle = null; app.extra.exploreView = false; save();}
 else if (act === 'chain') {
 ensureExtra();
@@ -2424,7 +2432,7 @@ if (e.detail && e.detail.state) { app = e.detail.state; render();}
 checkOffline();
 maybeMorning();
 render();
-try { var lastV = localStorage.getItem('wendao-version'); if (lastV !== 'v0.24') { localStorage.setItem('wendao-version', 'v0.24'); toast('已更新至 v0.24'); } } catch (e) {}
+try { var lastV = localStorage.getItem('wendao-version'); if (lastV !== 'v0.25') { localStorage.setItem('wendao-version', 'v0.25'); toast('已更新至 v0.25'); } } catch (e) {}
 })();
 </script>
 

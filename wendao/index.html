@@ -1781,9 +1781,9 @@ var secTexts = [
 h += modal('【秘境 · 剑冢】第' + (sec.step + 1) + '重', secTexts[sec.step] +
 '<span style="display:block;margin-top:10px;font-size:15px">当前已得机缘：<b style="color:#C7A059;font-size:22px">' + sec.loot + '</b></span>' +
 (sec.step >= 2? '<span style="display:block;margin-top:6px;color:#e0a458;font-size:12px">已至剑冢核心，谨慎探寻收益已大减，建议强行探秘。</span>': ''),
-modalBtn('secret', 'safe', '谨慎探寻<br><small style="color:#8a948e">耗时1月 · 必定获得少量机缘</small>', false) +
-'<button data-act="secret" data-arg="risky" style="' + C.btn + ';margin-top:9px;padding:13px;background:rgba(110,43,35,.55);border:1px solid #c96a5a;color:#f0d8d0">强行探秘<br><small style="color:#e0a8a0">耗时1月 · 大概率得大机缘，失败将气血受损</small></button>' +
-modalBtn('secret', 'leave', sec.loot > 0? '见好就收，离开秘境': '<span style="color:#e08a8a">放弃机缘，空手而归</span>', false));
+modalBtn('secret', 'safe', '谨慎探寻<br><small style="color:#8a948e">耗时1月 · 必定获得机缘 +' + (20 + sec.step * 15) + '</small>', false) +
+'<button data-act="secret" data-arg="risky" style="' + C.btn + ';margin-top:9px;padding:13px;background:rgba(110,43,35,.55);border:1px solid #c96a5a;color:#f0d8d0">强行探秘<br><small style="color:#e0a8a0">耗时1月 · 65%得机缘 +' + (60 + sec.step * 40) + '，失败进入[气息紊乱]</small></button>' +
+modalBtn('secret', 'leave', sec.loot > 0? '见好就收，离开秘境<br><small style="color:#8a948e">带走机缘 ' + sec.loot + '（灵石 +' + sec.loot + '，修为 +' + sec.loot + '）</small>': '<span style="color:#e08a8a">放弃机缘，空手而归</span>', false));
 } else if (app.extra.yearEvent) {
 var ye = app.extra.yearEvent;
 var ybtns = '';

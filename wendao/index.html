@@ -3,7 +3,7 @@
 <style>html,body{height:100%;overflow:hidden}.wd-page{background:rgba(8,10,8,.62)!important;padding:20px 12px!important;display:flex;align-items:center;justify-content:center}
 .wd-page>div{background:#efe3c8;border-radius:18px;padding:14px 14px 6px;height:auto!important;max-height:100%;box-shadow:0 12px 40px rgba(0,0,0,.5);color:#2b2620}
 .wd-page b{color:#2b2620}
-#wd-root{display:flex;flex-direction:column;height:calc(100dvh - 28px);overflow-y:auto}#wd-root>*{flex-shrink:0}#wd-scroll{flex:1;overflow-y:auto;min-height:0}</style><div id="wd-root" style="box-sizing:border-box;max-width:540px;margin:0 auto;position:relative;background:#191d1a;color:#f3ead8;border-radius:16px;padding:18px 16px;font-family:inherit"></div>
+#wd-root{display:flex;flex-direction:column;height:calc(100dvh - 28px);overflow-y:auto}#wd-root>*{flex-shrink:0}#wd-scroll{flex:1;overflow-y:auto;min-height:0}</style><div id="wd-root" style="box-sizing:border-box;max-width:540px;margin:0 auto;position:relative;background:#121514;color:#D8DCD9;border-radius:16px;padding:18px 16px;font-family:inherit"></div>
 <script>
 var Logic = (function () {
 // 《问道长生》核心逻辑：纯函数式状态推进，可在 Node 下跑模拟测试。
@@ -426,11 +426,19 @@ var root = document.getElementById('wd-root');
 var toastTimer = null;
 
 var C = {
-paper: '#f3ead8', muted: '#b3a98f', ink: '#2b2620', subInk: '#5a5344',
-btn: 'background:#2e3a33;color:#f3ead8;border:1px solid #46524a;border-radius:12px;padding:12px 10px;font:inherit;cursor:pointer;width:100%;box-sizing:border-box',
+paper: '#f3ead8', muted: '#8a948e', ink: '#2b2620', subInk: '#5a5344',
+btn: 'background:#2A2F2D;color:#D8DCD9;border:1px solid rgba(199,160,89,.25);border-radius:12px;padding:12px 10px;font:inherit;cursor:pointer;width:100%;box-sizing:border-box',
 card: 'background:#f3ead8;color:#2b2620;border:1px solid #d8cbae;border-radius:12px;padding:12px;font:inherit;cursor:pointer;width:100%;box-sizing:border-box;text-align:left'
 };
 
+function colorizeLog(e) {
+var t = esc(e);
+t = t.replace(/【([^】]+)】/g, '<b style="color:#C7A059">【$1】</b>');
+t = t.replace(/(突破成功|晋入|机缘|大机缘)/g, '<b style="color:#C7A059">$1</b>');
+t = t.replace(/\+\s?(\d+)/g, '<b style="color:#5E9C76">+$1</b>');
+t = t.replace(/-\s?(\d+)/g, '<b style="color:#c96a6a">-$1</b>');
+return t;
+}
 function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');}
 function save() { if (app.extra) app.extra.lastSeen = Date.now(); window.hatchWidget.setState(app); render();}
 function toast(msg) {
@@ -1353,26 +1361,26 @@ var injuryStyle = [
 'color:#e5484d;font-weight:700;font-size:15px;letter-spacing:2px;text-decoration:underline'
 ][g.injury];
 var h = '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div>';
-h += '<div style="font-size:20px;font-weight:700">' + esc(g.playerName || '沈青') + '（' + (g.playerGender || '男') + '）</div>' +
-'<div style="font-size:16px;font-weight:700;color:#d9a441;margin-top:1px">' + st.name + '</div>';
+h += '<div style="font-family:\'Songti SC\',STSong,serif;font-size:22px;font-weight:700;letter-spacing:2px">' + esc(g.playerName || '沈青') + '<span style="font-size:13px;color:' + C.muted + '">（' + (g.playerGender || '男') + '）</span></div>' +
+'<div style="font-family:\'Songti SC\',STSong,serif;font-size:17px;font-weight:700;color:#C7A059;margin-top:1px;letter-spacing:3px">' + st.name + '</div>';
 h += '<div style="font-size:12px;color:' + C.muted + ';margin-top:2px">天元历' + year + '年 · 第' + (g.month % 12 + 1) + '月' + (g.rebirths? ' · 第' + (g.rebirths + 1) + '世': '') + '</div></div>';
 h += '<div style="display:flex;gap:6px;flex:0 0 auto">' +
 '<button data-act="help" style="' + C.btn + ';width:auto;padding:6px 14px;font-size:13px;border-radius:999px">玩法说明</button>' +
 '<button data-act="restart" style="' + C.btn + ';width:auto;padding:6px 14px;font-size:13px;border-radius:999px">重开</button></div></div>';
 var ratio = Math.min(100, Math.round(g.cult / st.need * 100));
-h += '<div style="height:16px;border-radius:999px;background:#333a34;overflow:hidden;margin:10px 0 6px;position:relative">' +
-'<i style="display:block;height:100%;width:' + ratio + '%;background:#3f7d6b;border-radius:999px"></i>' +
-'<em style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;color:#f3ead8">修为 ' + g.cult + ' / ' + st.need + '</em></div>';
-h += '<div style="font-size:13px;line-height:1.7">寿元 <b>' + lifeText(g) + '</b>　灵石 ' + g.stones + '　草药 ' + g.herbs + '　矿石 ' + (g.ore || 0) + '　聚气丹 ' + g.pills + '</div>';
+h += '<div style="height:16px;border-radius:999px;background:#1E2220;border:1px solid rgba(199,160,89,.25);overflow:hidden;margin:10px 0 6px;position:relative">' +
+'<i style="display:block;height:100%;width:' + ratio + '%;background:linear-gradient(90deg,#3f7d5c,#5E9C76);border-radius:999px"></i>' +
+'<em style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;color:#D8DCD9">修为 ' + g.cult + ' / ' + st.need + '</em></div>';
+h += '<div style="font-size:13px;line-height:1.7">寿元 <b style="color:#C7A059">' + lifeText(g) + '</b>　灵石 ' + g.stones + '　草药 ' + g.herbs + '　矿石 ' + (g.ore || 0) + '　聚气丹 ' + g.pills + '</div>';
 h += '<div style="font-size:12px;color:' + C.muted + '">根骨' + g.root + ' 悟性' + g.insight + ' 气运' + g.luck + ' 道心' + g.dao + ' 因果' + g.karma + ' <span style="' + injuryStyle + '">' + injuryName + '</span>' +
  (g.foundationPill? ' 筑基丹×' + g.foundationPill: '') + (g.goldenItem? ' 结丹灵物×' + g.goldenItem: '') + '</div>';
 var techName = { changchun: '长春功', jian: '太玄剑典', danxin: '丹霞心经'}[app.extra.technique] || '引气诀·残';
-h += '<div style="border:1px solid #b7791f;border-radius:12px;padding:9px 12px;margin-top:10px;font-size:13px;line-height:1.6">' +
-'<span style="color:#d9a441;font-weight:700">' + guideText(g) + '</span>' +
+h += '<div style="border:1px solid rgba(199,160,89,.35);background:rgba(30,34,32,.8);border-radius:12px;padding:9px 12px;margin-top:10px;font-size:13px;line-height:1.6">' +
+'<span style="color:#C7A059;font-weight:700">' + guideText(g) + '</span>' +
 '<div style="color:' + C.muted + ';font-size:12px">功法 ' + techName + (app.extra.shentong? ' · 神通已悟': '') +
 '　弟子 ' + app.extra.disciples + '人　坊市行情 ×' + app.extra.trend + (app.extra.sectJoined? '　宗门·' + SECT_RANKS[app.extra.sectRank || 1] + ' 贡献' + (app.extra.contrib || 0): '') + '</div></div>';
-h += '<div id="wd-log" style="background:#232a27;color:#d8d8d8;border:1px solid #333d37;border-radius:14px;padding:12px 14px;height:104px;overflow-y:auto;font-size:13px;line-height:1.65;margin:12px 0">' +
-g.log.map(function (e) { return '<p style="margin:0 0 8px">' + esc(e) + '</p>';}).join('') + '</div>';
+h += '<div id="wd-log" style="background:#1E2220;color:#D8DCD9;border:1px solid rgba(199,160,89,.25);border-radius:14px;padding:12px 14px;height:104px;overflow-y:auto;font-size:13px;line-height:1.75;margin:12px 0;box-shadow:inset 0 2px 10px rgba(0,0,0,.55)">' +
+g.log.map(function (e) { return '<p style="margin:0 0 8px">' + colorizeLog(e) + '</p>';}).join('') + '</div>';
 
 if (app.tab === 'action') {
 var acts = [
@@ -1390,9 +1398,9 @@ acts.forEach(function (a) {
 var hot = a[0] === 'breakthrough' && info.ready;
 var dis = a[0] === 'breakthrough' &&!info.ready;
 h += '<button data-act="action" data-arg="' + a[0] + '"' + (dis? ' disabled': '') + ' style="' + C.btn + ';min-height:50px;padding:8px 10px' +
-(hot? ';background:#965f14;border-color:#965f14;color:#fff': '') + (dis? ';opacity:.55': '') + '">' +
+(hot? ';background:#7A5E35;border-color:#C7A059;color:#F0E6D2;box-shadow:0 0 14px rgba(199,160,89,.35)': '') + (dis? ';opacity:.55;color:#7A8580': '') + '">' +
 '<b style="display:block;font-size:16px">' + a[1] + '</b>' +
-'<span style="font-size:11px;color:' + (hot? '#fff3d6': C.muted) + '">' + a[2] + '</span></button>';
+'<span style="font-size:11px;color:' + (hot? '#E8D9B8': C.muted) + '">' + a[2] + '</span></button>';
 });
 h += '</div>';
 if (app.extra.exploreView) {

@@ -1169,8 +1169,8 @@ msg = '探索平平，采了些山货换灵石。（灵石 +' + st2 + '，寿元
 var hb3 = Math.round(3 * m); g.herbs += hb3; got = true;
 msg = '外围谨慎搜寻，平安无事。（草药 +' + hb3 + '，寿元 -' + months + '月）';
 } else {
-g.injury = 1;
-msg = '带伤而归。（进入[气息紊乱]，寿元 -' + months + '月）';
+g.injury = 1; g.cult += 15;
+msg = '与妖兽搏斗受伤，却在生死间悟得一丝剑意。（进入[气息紊乱]，修为 +15，寿元 -' + months + '月）';
 }
 if (regionId === 'hantan' && g.injury > 0 && Math.random() < 0.4) { g.injury = 0; msg += ' 寒潭灵泉洗去伤势，气息平复。';}
 logWeb(g, reg.name + "探索：" + msg);
@@ -1425,7 +1425,7 @@ h += '<div style="font-family:\'Songti SC\',STSong,serif;font-size:22px;font-wei
 h += '<div style="font-size:12px;color:' + C.muted + ';margin-top:2px">天元历' + year + '年 · ' + (g.month % 12 + 1) + '月' + (app.extra.yearTag? ' <span style="color:' + (/旱|兽潮/.test(app.extra.yearTag)? '#e08a8a;border:1px solid rgba(201,106,106,.6)': /丰|潮汐/.test(app.extra.yearTag)? '#8fceA6;border:1px solid rgba(94,156,118,.6)': '#e3c98f;border:1px solid rgba(199,160,89,.6)') + ';border-radius:999px;padding:0 8px;font-size:11px">' + app.extra.yearTag + '</span>': '') + (g.rebirths? ' · 第' + (g.rebirths + 1) + '世': '') + '</div></div>';
 h += '<div style="position:relative;flex:0 0 auto"><button data-act="menuToggle" style="' + C.btn + ';width:auto;padding:6px 14px;font-size:14px;border-radius:999px">≡ 菜单</button>' +
 (app.extra.menuView? '<div style="position:absolute;right:0;top:42px;z-index:40;background:#1E2220;border:1px solid rgba(199,160,89,.4);border-radius:12px;padding:6px;min-width:140px;box-shadow:0 12px 32px rgba(0,0,0,.6)">' +
-'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.27</button>' +
+'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.28</button>' +
 '<button data-act="help" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">玩法说明</button>' +
 '<button data-act="restart" style="display:block;width:100%;background:none;border:0;color:#c96a6a;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">重开</button></div>': '') + '</div></div>';
 var ratio = Math.min(100, Math.round(g.cult / st.need * 100));
@@ -2470,7 +2470,7 @@ if (e.detail && e.detail.state) { app = e.detail.state; render();}
 checkOffline();
 maybeMorning();
 render();
-try { var lastV = localStorage.getItem('wendao-version'); if (lastV !== 'v0.27') { localStorage.setItem('wendao-version', 'v0.27'); toast('已更新至 v0.27'); } } catch (e) {}
+try { var lastV = localStorage.getItem('wendao-version'); if (lastV !== 'v0.28') { localStorage.setItem('wendao-version', 'v0.28'); toast('已更新至 v0.28'); } } catch (e) {}
 })();
 </script>
 

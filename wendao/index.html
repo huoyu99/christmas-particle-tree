@@ -1442,7 +1442,7 @@ return '<div style="display:flex;justify-content:space-between;align-items:cente
 }).join(''): '<span style="display:block;font-size:12px;color:' + C.subInk + ';margin-top:4px">暂无法宝。探索有机遇掉落，也可炼制。</span>') +
 '<button data-act="forge" style="' + C.btn + ';margin-top:10px">炼制法宝（创造 · 200灵石+5矿石 · 1月）</button>');
 h += card('<b style="font-size:16px">灵宠' + (bx.pet? ' · ' + petDisplayName(bx.pet) + ' ' + bx.pet.level + '级': '') + '</b>' +
-(bx.pet? '<span style="display:block;font-size:12px;color:#7a5a17;margin-top:2px">' + PETS[bx.pet.type].func + '类 · ' + petGrade(bx.pet) + '</span>': '') +
+(bx.pet? '<span style="display:block;font-size:12px;color:#7a5a17;margin-top:2px">' + petGrade(bx.pet) + '</span>': '') +
 '<span style="display:block;font-size:12px;color:' + C.subInk + ';margin:3px 0 8px;line-height:1.5">' +
 (bx.pet? PETS[bx.pet.type].desc + '，经验 ' + bx.pet.exp + '/50，5级进化为' + PETS[bx.pet.type].evo + '产出翻倍。'
 : '暂无灵宠。灵宠蛋现有 ' + bx.petEggs + ' 枚，机遇可拾得，也可购买。') + '</span>' +
@@ -1456,7 +1456,7 @@ h += card('<b style="font-size:16px">灵宠图鉴（' + Object.keys(bx.petDex ||
 ['灵植', '聚财', '静修', '祥瑞'].map(function (fn) {
 return Object.keys(PETS).filter(function (id) { return PETS[id].func === fn;}).map(function (id) {
 var p = PETS[id], got = bx.petDex && bx.petDex[id];
-return '<div style="font-size:13px;margin-top:7px;' + (got? '': 'opacity:.45') + '"><b>' + fn + '类 · ' + (p.name + (got? ' → ' + p.evo: '（未孵化）')) + '</b>' +
+return '<div style="font-size:13px;margin-top:7px;' + (got? '': 'opacity:.45') + '"><b>' + (p.name + (got? ' → ' + p.evo: '（未孵化）')) + '</b>' +
 '<span style="display:block;font-size:12px;color:' + C.subInk + '">' + '<b style="color:#965f14">' + p.grade + '</b> · 孵化率' + p.rate + '% · ' + p.desc + '</span></div>';
 }).join('');
 }).join('') +
@@ -1669,7 +1669,7 @@ else pid = ['qingluan', 'linghu', 'xuangui'][Math.floor(Math.random() * 3)];
 if (pid === 'qilin') app.extra.petPity = 0; else app.extra.petPity += 1;
 app.extra.pet = { type: pid, level: 1, exp: 0};
 app.extra.petDex[pid] = 1;
-logWeb(g, '' + PETS[pid].func + '类 · ' + PETS[pid].grade + '。蛋壳裂开，' + PETS[pid].name + '认你为主。' + PETS[pid].desc + '。');
+logWeb(g, '' + PETS[pid].grade + '。蛋壳裂开，' + PETS[pid].name + '认你为主。' + PETS[pid].desc + '。');
 var dexCount = ['qingluan','linghu','xuangui','qilin'].filter(function (id) { return app.extra.petDex[id]; }).length;
 if (dexCount >= 2 && app.extra.dexReward < 1) { app.extra.dexReward = 1; g.stones += 100; logWeb(g, '集齐2类灵宠，灵石+100。');}
 if (dexCount >= 4 && app.extra.dexReward < 2) { app.extra.dexReward = 2; g.stones += 200; g.herbs += 10; app.extra.specialEggs += 1; logWeb(g, '集齐四类灵宠，灵石+200，草药+10，另得灵宠蛋·异种一枚。');}

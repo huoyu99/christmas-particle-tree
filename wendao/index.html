@@ -471,7 +471,7 @@ g.karma = Math.max(-100, Math.min(100, g.karma + (fx.karma || 0)));
 g.lifeMonths += (fx.life || 0);
 g.injury = Math.max(0, Math.min(3, g.injury + (fx.injury || 0)));
 }
-function logWeb(g, text) { if (!/^【第\d+月】/.test(text)) text = '【第' + (g.month % 12 + 1) + '月】' + text; g.log.push(text); if (g.log.length > 60) g.log = g.log.slice(g.log.length - 60);}
+function logWeb(g, text) { if (!/^【[^】]*月·[初中末]】/.test(text)) text = '【' + ['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'][g.month % 12] + '·' + ['初','中','末'][g.month % 3] + '】' + text; g.log.push(text); if (g.log.length > 60) g.log = g.log.slice(g.log.length - 60);}
 
 var GENDER_EVENTS = {
 '女': [

@@ -1499,8 +1499,8 @@ h += '<div class="wd-backdrop" data-close="exploreConfirm" style="position:fixed
 ? '<p style="color:#D8DCD9;font-size:14px;line-height:1.9;text-align:left">你将深入' + ereg.name + '腹地，耗时 <b style="color:#e3c98f">2个月</b>。此地危机四伏，极可能负伤，但也可能寻得遗迹线索与稀有材料。</p>'
 : '<p style="color:#D8DCD9;font-size:14px;line-height:1.9;text-align:left">你将花费 <b style="color:#e3c98f">1个月</b>在' + ereg.name + '外围搜寻。虽无大造化，但保底有所收获。</p>') +
 (ec.mode === 'deep'? '<p style="color:#e08a8a;font-size:13px">此地危机四伏，强行深入恐致气血受损，是否前往？</p>': '') +
-'<div style="display:flex;gap:8px;margin-top:14px"><button data-act="exploreConfirmYes" style="' + C.btn + ';background:rgba(199,160,89,.2);border:1px solid #C7A059;color:#e3c98f"' + (ec.mode === 'ruin'? '开启遗迹': ec.mode === 'deep'? '确定深入': '确定前往') + '</button>' +
-'<button data-act="exploreConfirmNo" style="' + C.btn + '"' + (ec.mode === 'ruin'? '暂不探查': ec.mode === 'deep'? '从长计议': '取消') + '</button></div></div></div>';
+'<div style="display:flex;gap:8px;margin-top:14px"><button data-act="exploreConfirmYes" style="' + C.btn + ';background:rgba(199,160,89,.2);border:1px solid #C7A059;color:#e3c98f">' + (ec.mode === 'ruin'? '开启遗迹': ec.mode === 'deep'? '确定深入': '确定前往') + '</button>' +
+'<button data-act="exploreConfirmNo" style="' + C.btn + '">' + (ec.mode === 'ruin'? '暂不探查': ec.mode === 'deep'? '从长计议': '取消') + '</button></div></div></div>';
 }
 if (app.extra.ruinEvent) {
 var rev = app.extra.ruinEvent;

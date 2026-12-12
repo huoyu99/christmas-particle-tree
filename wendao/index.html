@@ -1654,7 +1654,7 @@ else if (app.phase === 'intro') h = renderIntro();
 else if (!g) h = renderStart();
 else if (g.over) h = renderOver(g);
 else h = renderMain(g);
-if (app.toast) h += '<div style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#f3ead8;color:#2b2620;border:1px solid #b7791f;padding:10px 16px;border-radius:12px;font-size:14px;line-height:1.5;z-index:999;max-width:78%;width:max-content;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35)">' + app.toast.split('\n').map(esc).join('<br>') + '</div>';
+if (app.toast) h += '<div style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#1f4d3f;color:#f3ead8;border:1px solid #b7791f;padding:10px 16px;border-radius:12px;font-size:14px;line-height:1.5;z-index:999;max-width:78%;width:max-content;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35)">' + app.toast.split('\n').map(esc).join('<br>') + '</div>';
 root.innerHTML = h;
 var log = document.getElementById('wd-log');
 if (log) log.scrollTop = log.scrollHeight;
@@ -1900,6 +1900,7 @@ g.insight -= delta;
 if (r2.ok && r2.success && arg === 'risky') { g.stones += 80; logWeb(g, '【冒险冲关】险中求胜，另有收获。（灵石 +80）');}
 if (r2.ok) afterAction(g, bm2, bc2, bp2, 'breakthrough');
 commit(r2);
+if (r2.ok) toast(r2.success? '突破成功：晋入' + Logic.stageOf(g).name + (arg === 'risky'? '\n冒险冲关，灵石 +80': ''): '突破失败：真气反噬，修为受损');
 }
 else if (act === 'technique') {
 app.extra.technique = arg;

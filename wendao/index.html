@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>问道长生 · 网页试玩版</title><style>body{background:#10130f;margin:0;padding:20px 14px;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}</style><script>window.hatchWidget={_s:JSON.parse(localStorage.getItem("wd-save")||"null"),getState:function(d){return this._s||d},setState:function(s){this._s=s;try{localStorage.setItem("wd-save",JSON.stringify(s))}catch(e){}}};</script></head><body>
-<div id="wd-root" style="box-sizing:border-box;max-width:540px;margin:0 auto;position:relative;background:#191d1a;color:#f3ead8;border-radius:16px;padding:18px 16px;font-family:inherit"></div>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>问道长生 · 网页试玩版</title><style>body{background:#10130f;margin:0;padding:14px;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}</style><script>window.hatchWidget={_s:JSON.parse(localStorage.getItem("wd-save")||"null"),getState:function(d){return this._s||d},setState:function(s){this._s=s;try{localStorage.setItem("wd-save",JSON.stringify(s))}catch(e){}}};</script></head><body>
+<style>html,body{height:100%;overflow:hidden}#wd-root{display:flex;flex-direction:column;height:calc(100dvh - 28px);overflow:hidden}#wd-scroll{flex:1;overflow-y:auto;min-height:0}</style><div id="wd-root" style="box-sizing:border-box;max-width:540px;margin:0 auto;position:relative;background:#191d1a;color:#f3ead8;border-radius:16px;padding:18px 16px;font-family:inherit"></div>
 <script>
 var Logic = (function () {
 // 《问道长生》核心逻辑：纯函数式状态推进，可在 Node 下跑模拟测试。
@@ -320,8 +320,8 @@ function breakthroughInfo(s) {
 var st = stageOf(s);
 var isMajor = (s.stage === 8 || s.stage === 12);
 var rate = isMajor
-? 40 + s.insight * 2 + Math.round(s.dao / 10) - s.injury * 10 + (s.karma < -30? -15: 0)
-: 70 + s.insight * 2 + Math.round((s.dao - 50) / 5) - s.injury * 10;
+? 30 + s.insight * 2 + Math.round(s.dao / 10) - s.injury * 10 + (s.karma < -30? -15: 0)
+: 55 + s.insight * 2 + Math.round((s.dao - 50) / 5) - s.injury * 10;
 var blocker = '';
 if (s.cult < st.need) blocker = '修为不足（' + s.cult + '/' + st.need + '）';
 else if (s.stage >= STAGES.length - 1) blocker = '已至金丹圆满，前路待开';
@@ -329,7 +329,7 @@ else if (s.stage === 8 && s.foundationPill < 1 && s.buildings.array < 3) blocker
 else if (s.stage === 12 && s.goldenItem < 1) blocker = '需结丹灵物（坊市有售）';
 if (s.stage === 8 && s.foundationPill >= 1) rate += 20;
 if (s.stage === 12 && s.goldenItem >= 1) rate += 20;
-return { ready:!blocker, blocker: blocker, rate: clamp(rate, 5, 97), isMajor: isMajor};
+return { ready:!blocker, blocker: blocker, rate: clamp(rate, 5, isMajor? 85: 90), isMajor: isMajor};
 }
 
 function breakthrough(s, rng) {
@@ -408,11 +408,11 @@ rescueCultivation: rescueCultivation, chooseEvent: chooseEvent, rebirth: rebirth
 function defaultExtra() {
 return { tutorial: 0, counts: {}, sectJoined: false, seen: {}, technique: null, shentong: null,
 disciples: 0, goal: 0, secret: null, yearEvent: null, lastYear: 0, trend: 1,
-breakChoice: false, introChoice: null, pendingOrigin: null, playerName: '沈青', gender: '男', seenGender: {}, help: false,
+breakChoice: false, introChoice: null, pendingOrigin: null, playerName: '', gender: '男', seenGender: {}, help: false,
 techLevel: 1, techExp: 0, treasures: [], equipped: null, pet: null, petEggs: 0,
 lastSeen: 0, offline: null, morning: null, lastMorning: '', legacySel: [], discipleList: [],
 marketSide: 'sell', marketDetail: null, marketTrip: false, techEvent: null, techBuff: false,
-petDex: {}, petPity: 0, dexReward: 0, exploreView: false, regionProg: {}, regionPity: {}, chains: {}, chainEvent: null, sectRank: 0, contrib: 0, commissions: [], commYear: -1, commDone: 0, clues: 0, specialEggs: 0, lastAlchemyMonth: -1};
+petDex: {}, petPity: 0, dexReward: 0, exploreView: false, regionProg: {}, regionPity: {}, chains: {}, chainEvent: null, sectRank: 0, contrib: 0, commissions: [], commYear: -1, commDone: 0, clues: 0, specialEggs: 0, lastAlchemyMonth: -1, breakNotified: -1, sectView: false};
 }
 var defaults = { game: null, tab: 'action', legacy: null, carry: null, confirmRestart: false, toast: '', phase: 'origin', extra: defaultExtra()};
 var app = window.hatchWidget.getState(defaults);
@@ -602,6 +602,7 @@ if (x.commDone === undefined) x.commDone = 0;
 if (x.clues === undefined) x.clues = 0;
 if (x.specialEggs === undefined) x.specialEggs = 0;
 if (x.lastAlchemyMonth === undefined) x.lastAlchemyMonth = -1;
+if (x.breakNotified === undefined) x.breakNotified = -1;
 }
 function grantTreasure(g, source) {
 var x = app.extra; ensureExtra();
@@ -988,6 +989,19 @@ x.lastYear = year;
 x.trend = [0.8, 1, 1, 1.3][Math.floor(Math.random() * 4)];
 if (!x.yearEvent &&!g.over) x.yearEvent = makeYearEvent(year);
 }
+var stNow = Logic.stageOf(g);
+if (g.cult > stNow.need * 1.5) g.cult = Math.floor(stNow.need * 1.5);
+if (!g.over && actionId !== 'heal' && g.injury > 0 && months > 0 && Math.random() < g.injury * 0.02) {
+g.over = true;
+g.ending = '带伤行动，伤势骤然发作，倒在了半路上。这一世止步于' + stNow.name + '，来世再续长生路。';
+logWeb(g, '伤势发作，你眼前一黑，再没能站起来。');
+}
+var bInfo = Logic.breakthroughInfo(g);
+if (!g.over && bInfo.ready && x.breakNotified !== g.stage) {
+x.breakNotified = g.stage;
+setTimeout(function () { toast('修为已满，可以突破了（成功率' + bInfo.rate + '%）'); }, 50);
+logWeb(g, '修为已至瓶颈，可以尝试突破了。');
+}
 genCommissions(g);
 maybeGenderEvent(g);
 sanitizeEvent(g);
@@ -1033,7 +1047,7 @@ g.playerGender = playerGender;
 g.month += 1; g.lifeMonths -= 1;
 var openLogs = {
 poor: '天元历三千七百年，末法之世。' + playerName + '在东荒边陲租下一处洞府，开始问道长生。',
-family: '天元历三千七百年，末法之世。' + playerName + '接过沈家祠堂的玉简，家族兴衰系于一身。',
+family: '天元历三千七百年，末法之世。' + playerName + '接过' + surnameOf(playerName) + '家祠堂的玉简，家族兴衰系于一身。',
 sect: '天元历三千七百年，末法之世。' + playerName + '接过青云门掌门令牌，宗门这一脉不能断。',
 orphan: '天元历三千七百年，末法之世。山野孤儿' + playerName + '揣着玉简，走出了大山。',
 rich: '天元历三千七百年，末法之世。' + playerName + '服下引气丹，钱能买到的路，走到头了。',
@@ -1070,7 +1084,7 @@ if (mode === 'ruin' && x.clues > 0) x.clues -= 1;
 var bm = g.month, bc = g.cult, bp = g.pills;
 x._region = regionId;
 x.regionProg[regionId] = (x.regionProg[regionId] || 0) + 1;
-var modeMult = mode === 'normal'? 0.6: (mode === 'deep'? 1: 1.8);
+var modeMult = mode === 'normal'? 0.6: (mode === 'deep'? 1: 1.4);
 var m = reg.mult * modeMult;
 var pityForce = (x.regionPity[regionId] || 0) >= 3;
 var roll = Math.random() + g.luck * 0.02 + (mode === 'ruin'? 0.15: 0);
@@ -1193,7 +1207,7 @@ var story = ORIGIN_STORIES[app.extra.pendingOrigin] || ORIGIN_STORIES.poor;
 h += '<div style="background:#f3ead8;color:#2b2620;border-radius:14px;padding:18px 20px;font-size:15px;line-height:2">';
 var pname = app.extra.playerName || '沈青';
 h += story.paras.map(function (para) {
-return para.split('沈青').join(pname).split('猎户的儿子').join(app.extra.gender === '女' ? '猎户的女儿' : '猎户的儿子');
+return para.split('沈青').join(pname).split('沈家').join(surnameOf(pname) + '家').split('猎户的儿子').join(app.extra.gender === '女' ? '猎户的女儿' : '猎户的儿子');
 }).join('<br><br>');
 h += '</div>';
 h += '<div style="margin:16px 0 8px;font-weight:700">\u3010第一月，你决定——\u3011</div>';
@@ -1244,7 +1258,13 @@ h += '<button data-act="helpBack" style="' + C.btn + ';padding:14px;font-size:16
 return h;
 }
 
+function surnameOf(name) {
+var compound = ['慕容', '上官', '欧阳', '司马', '南宫'];
+for (var i = 0; i < compound.length; i++) if (name.indexOf(compound[i]) === 0) return compound[i];
+return name.charAt(0) || '沈';
+}
 function renderStart() {
+if (!app.extra.playerName) app.extra.playerName = randomName(app.extra.gender || '男');
 var h = '<div style="text-align:center;font-size:34px;font-weight:700;letter-spacing:6px;margin:6px 0 2px">问道长生</div>';
 h += '<div style="text-align:center;color:' + C.muted + ';font-size:13px;margin-bottom:14px">先选出身，再入此世</div>';
 if (app.legacy && app.legacy.length) h += '<div style="text-align:center;color:#d9a441;font-size:13px;margin-bottom:10px">转世遗产已选 ' + app.legacy.length + ' 项，再选这一世的出身</div>';
@@ -1333,7 +1353,7 @@ h += '<div style="border:1px solid #b7791f;border-radius:12px;padding:9px 12px;m
 '<span style="color:#d9a441;font-weight:700">' + guideText(g) + '</span>' +
 '<div style="color:' + C.muted + ';font-size:12px">功法 ' + techName + (app.extra.shentong? ' · 神通已悟': '') +
 '　弟子 ' + app.extra.disciples + '人　坊市行情 ×' + app.extra.trend + (app.extra.sectJoined? '　宗门·' + SECT_RANKS[app.extra.sectRank || 1] + ' 贡献' + (app.extra.contrib || 0): '') + '</div></div>';
-h += '<div id="wd-log" style="background:#f3ead8;color:#2b2620;border-radius:14px;padding:12px 14px;height:190px;overflow-y:auto;font-size:14px;line-height:1.65;margin:12px 0">' +
+h += '<div id="wd-log" style="background:#f3ead8;color:#2b2620;border-radius:14px;padding:12px 14px;height:104px;overflow-y:auto;font-size:13px;line-height:1.65;margin:12px 0">' +
 g.log.map(function (e) { return '<p style="margin:0 0 8px">' + esc(e) + '</p>';}).join('') + '</div>';
 
 if (app.tab === 'action') {
@@ -1351,14 +1371,14 @@ h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">';
 acts.forEach(function (a) {
 var hot = a[0] === 'breakthrough' && info.ready;
 var dis = a[0] === 'breakthrough' &&!info.ready;
-h += '<button data-act="action" data-arg="' + a[0] + '"' + (dis? ' disabled': '') + ' style="' + C.btn + ';min-height:62px' +
+h += '<button data-act="action" data-arg="' + a[0] + '"' + (dis? ' disabled': '') + ' style="' + C.btn + ';min-height:50px;padding:8px 10px' +
 (hot? ';background:#965f14;border-color:#965f14;color:#fff': '') + (dis? ';opacity:.55': '') + '">' +
 '<b style="display:block;font-size:16px">' + a[1] + '</b>' +
 '<span style="font-size:11px;color:' + (hot? '#fff3d6': C.muted) + '">' + a[2] + '</span></button>';
 });
 h += '</div>';
 if (app.extra.exploreView) {
-h += '<div style="background:#f3ead8;color:#2b2620;border-radius:14px;padding:12px 14px;margin-top:12px"><b style="font-size:16px">山河探索</b>' +
+h += '<div style="position:fixed;inset:0;background:#191d1a;z-index:20;overflow-y:auto;padding:18px 16px;box-sizing:border-box"><div style="max-width:540px;margin:0 auto;background:#f3ead8;color:#2b2620;border-radius:14px;padding:14px"><b style="font-size:18px">山河探索</b>' +
 '<span style="display:block;font-size:12px;color:' + C.subInk + ';margin:3px 0 8px">选择地点执行一次探索。持有线索 ' + (app.extra.clues || 0) + ' 条（遗迹探查可用）。连续3次无收获，第4次保底。</span>';
 REGIONS.forEach(function (reg) {
 var locked = g.stage < reg.need;
@@ -1369,14 +1389,17 @@ h += '<div style="border-top:1px solid #d8cbae;padding:9px 0"><b>' + reg.name + 
 return '<button data-act="exploreGo" data-arg="' + reg.id + ':' + md[0] + '" style="' + C.btn + ';padding:8px 4px;font-size:12px' + (locked? ';opacity:.45': '') + '">' + md[1] + '</button>';
 }).join('') + '</div></div>';
 });
-h += '<button data-act="exploreClose" style="' + C.btn + ';margin-top:8px">收起地图</button></div>';
+h += '<button data-act="exploreClose" style="' + C.btn + ';margin-top:8px">返回行动</button></div></div>';
 }
 ensureExtra();
-if (app.extra.sectJoined) {
+if (app.extra.sectJoined && !app.extra.sectView) {
+h += '<button data-act="sectOpen" style="' + C.btn + ';margin-top:10px;padding:11px">宗门 · ' + SECT_RANKS[app.extra.sectRank || 1] + '（贡献 ' + (app.extra.contrib || 0) + '）</button>';
+}
+if (app.extra.sectJoined && app.extra.sectView) {
 genCommissions(g);
 var rankBlock = sectRankUpCheck(g);
-h += '<div style="background:#f3ead8;color:#2b2620;border-radius:14px;padding:12px 14px;margin-top:12px">' +
-'<b style="font-size:16px">宗门 · ' + SECT_RANKS[app.extra.sectRank] + '</b>' +
+h += '<div style="position:fixed;inset:0;background:#191d1a;z-index:20;overflow-y:auto;padding:18px 16px;box-sizing:border-box"><div style="max-width:540px;margin:0 auto;background:#f3ead8;color:#2b2620;border-radius:14px;padding:14px">' +
+'<b style="font-size:18px">宗门 · ' + SECT_RANKS[app.extra.sectRank] + '</b>' +
 '<span style="font-size:13px;color:' + C.subInk + '">　贡献 ' + app.extra.contrib + '　已完成委托 ' + app.extra.commDone + ' 项</span>';
 (app.extra.commissions || []).forEach(function (c, i) {
 h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:13px"><span>' + c.name +
@@ -1390,7 +1413,8 @@ h += '<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">' +
 '<button data-act="sectExchange" data-arg="tech" style="' + C.btn + ';width:auto;padding:8px 12px;font-size:13px">贡献15换功法线索</button>' +
 '<button data-act="sectExchange" data-arg="clue" style="' + C.btn + ';width:auto;padding:8px 12px;font-size:13px">贡献20换机缘线索</button>' +
 '<button data-act="sectExchange" data-arg="dao" style="' + C.btn + ';width:auto;padding:8px 12px;font-size:13px">贡献25换传承感悟</button></div>' +
-'<div style="font-size:12px;color:' + C.subInk + ';margin-top:6px">' + (rankBlock || '已满足晋升条件') + '。贡献只换线索/材料/传承，不换灵石成品。</div></div>';
+'<div style="font-size:12px;color:' + C.subInk + ';margin-top:6px">' + (rankBlock || '已满足晋升条件') + '。贡献只换线索/材料/传承，不换灵石成品。</div>' +
+'<button data-act="sectClose" style="' + C.btn + ';margin-top:10px">返回行动</button></div></div>';
 }
 } else if (app.tab === 'build') {
 var cap = g.buildings.cave + 2;
@@ -1428,7 +1452,9 @@ var tech = bx.technique? TECHS[bx.technique]: null;
 h += card('<b style="font-size:16px">功法 · ' + (tech? tech.name + ' ' + bx.techLevel + '层': '引气诀·残') + '</b>' +
 '<span style="display:block;font-size:12px;color:' + C.subInk + ';margin:3px 0 8px;line-height:1.5">' +
 (tech? tech.desc + '。熟练度 ' + bx.techExp + '/100，悟性' + g.insight + '决定参悟速度。': '炼气三层时可选主修功法。') + '</span>' +
-'<button data-act="studyTech" ' + (tech? '': 'disabled') + ' style="' + C.btn + (tech? '': ';opacity:.45') + '">参悟功法（1月）</button>');
+(function () { var cap2 = g.stage < 9 ? 5 : (g.stage < 13 ? 8 : 10); var full2 = tech && bx.techLevel >= cap2;
+return '<button data-act="studyTech" ' + (tech && !full2 ? '' : 'disabled') + ' style="' + C.btn + (tech && !full2 ? '' : ';opacity:.45') + '">' +
+(!tech ? '尚未选定功法' : (bx.techLevel >= 10 ? '功法已臻化境' : (full2 ? '已至境界上限 · 突破后再参悟' : '参悟功法（1月）'))) + '</button>'; })());
 h += card('<b style="font-size:16px">法宝（' + bx.treasures.length + '/5）</b>' +
 (bx.treasures.length? bx.treasures.map(function (t) {
 var on = bx.equipped === t.id;
@@ -1618,10 +1644,11 @@ else if (act === 'help') { captureName(); app.extra.help = true; save();}
 else if (act === 'helpBack') { app.extra.help = false; save();}
 else if (act === 'studyTech') {
 ensureExtra();
-if (app.extra.techLevel >= 10) { toast('功法已臻化境（10层满）'); return;}
+var techCap = g.stage < 9 ? 5 : (g.stage < 13 ? 8 : 10);
+if (app.extra.techLevel >= techCap) { toast(app.extra.techLevel >= 10 ? '功法已臻化境（10层满）' : '功法层数已至当前境界上限（' + techCap + '层），突破大境界后再参悟'); return; }
 var bmS = g.month, bcS = g.cult, bpS = g.pills;
 g.month += 1; g.lifeMonths -= 1;
-var gain = 10 + g.insight * 3;
+var gain = 6 + g.insight * 2;
 if (app.extra.techBuff) { gain = Math.round(gain * 1.3); app.extra.techBuff = false;}
 app.extra.techExp += gain;
 var msgS = '参悟' + TECHS[app.extra.technique].name + '，熟练度 +' + gain + '。';
@@ -1964,6 +1991,8 @@ commit(r5);
 }
 }
 }
+else if (act === 'sectOpen') { app.extra.sectView = true; save(); }
+else if (act === 'sectClose') { app.extra.sectView = false; save(); }
 else if (act === 'exploreClose') { app.extra.exploreView = false; save();}
 else if (act === 'exploreGo') { var pp = arg.split(':'); doExplore(g, pp[0], pp[1]);}
 else if (act === 'chain') {

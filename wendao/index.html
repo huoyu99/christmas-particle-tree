@@ -1748,8 +1748,17 @@ else if (act === 'marketQty') {
 ensureExtra();
 var md = app.extra.marketDetail;
 if (md) {
-if (arg === 'max') md.qty = marketMaxQty(g, md.item);
-else md.qty = Math.max(1, md.qty + parseInt(arg, 10));
+var maxQ = marketMaxQty(g, md.item);
+if (arg === 'max') md.qty = maxQ;
+else {
+var wantQ = md.qty + parseInt(arg, 10);
+if (wantQ > maxQ) {
+md.qty = maxQ;
+toast(app.extra.marketSide === 'sell' ? '物品数量不足' : '灵石不足，买不了这么多');
+return;
+}
+md.qty = Math.max(1, wantQ);
+}
 }
 save();
 }

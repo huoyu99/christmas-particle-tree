@@ -3,7 +3,7 @@
 <style>html,body{height:100%;overflow:hidden}.wd-page{background:rgba(8,10,8,.62)!important;padding:20px 12px!important;display:flex;align-items:center;justify-content:center}
 .wd-page>div{width:min(92vw,540px);box-sizing:border-box;background:#1E2220;border:1px solid rgba(199,160,89,.3);border-radius:18px;padding:14px 14px 6px;height:min(86dvh,780px)!important;max-height:100%;box-shadow:0 12px 40px rgba(0,0,0,.5);color:#D8DCD9}
 .wd-page b{color:#D8DCD9}
-#wd-root{display:flex;flex-direction:column;height:calc(100dvh - 28px);overflow-y:auto}#wd-root>*{flex-shrink:0}#wd-scroll{flex:1;overflow-y:auto;min-height:0}@keyframes wd-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}@keyframes wd-slide-down{from{transform:translateY(-100%);opacity:0}to{transform:translateY(0);opacity:1}}@keyframes wd-flash{0%,100%{box-shadow:0 0 0 rgba(199,160,89,0)}50%{box-shadow:0 0 18px rgba(199,160,89,.85);border-color:#e8cf8f}}.wd-flash{animation:wd-flash .7s ease-in-out 3}.wd-breathe{animation:wd-flash 1.6s ease-in-out infinite}@keyframes wd-slide-up{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}.wd-ring-spin{animation:wd-spin 14s linear infinite}.wd-ring-spin-r{animation:wd-spin 20s linear infinite reverse}</style><div id="wd-root" style="box-sizing:border-box;max-width:540px;margin:0 auto;position:relative;background:#121514;color:#D8DCD9;border-radius:16px;padding:18px 16px;font-family:inherit"></div>
+#wd-root{display:flex;flex-direction:column;height:calc(100dvh - 28px);overflow-y:auto}#wd-root>*{flex-shrink:0}#wd-scroll{flex:1;overflow-y:auto;min-height:0}@keyframes wd-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}@keyframes wd-slide-down{from{transform:translateY(-100%);opacity:0}to{transform:translateY(0);opacity:1}}@keyframes wd-flash{0%,100%{box-shadow:0 0 0 rgba(199,160,89,0)}50%{box-shadow:0 0 18px rgba(199,160,89,.85);border-color:#e8cf8f}}.wd-flash{animation:wd-flash .7s ease-in-out 3}.wd-breathe{animation:wd-flash 1.6s ease-in-out infinite}@keyframes wd-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}.wd-shake{animation:wd-shake .18s ease-in-out 3}@keyframes wd-slide-up{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}.wd-ring-spin{animation:wd-spin 14s linear infinite}.wd-ring-spin-r{animation:wd-spin 20s linear infinite reverse}</style><div id="wd-root" style="box-sizing:border-box;max-width:540px;margin:0 auto;position:relative;background:#121514;color:#D8DCD9;border-radius:16px;padding:18px 16px;font-family:inherit"></div>
 <script>
 var Logic = (function () {
 // 《问道长生》核心逻辑：纯函数式状态推进，可在 Node 下跑模拟测试。
@@ -1375,7 +1375,7 @@ h += '<div style="font-family:\'Songti SC\',STSong,serif;font-size:22px;font-wei
 h += '<div style="font-size:12px;color:' + C.muted + ';margin-top:2px">天元历' + year + '年 · 第' + (g.month % 12 + 1) + '月' + (g.rebirths? ' · 第' + (g.rebirths + 1) + '世': '') + '</div></div>';
 h += '<div style="position:relative;flex:0 0 auto"><button data-act="menuToggle" style="' + C.btn + ';width:auto;padding:6px 14px;font-size:14px;border-radius:999px">≡ 菜单</button>' +
 (app.extra.menuView? '<div style="position:absolute;right:0;top:42px;z-index:40;background:#1E2220;border:1px solid rgba(199,160,89,.4);border-radius:12px;padding:6px;min-width:140px;box-shadow:0 12px 32px rgba(0,0,0,.6)">' +
-'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.18</button>' +
+'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.19</button>' +
 '<button data-act="help" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">玩法说明</button>' +
 '<button data-act="restart" style="display:block;width:100%;background:none;border:0;color:#c96a6a;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">重开</button></div>': '') + '</div></div>';
 var ratio = Math.min(100, Math.round(g.cult / st.need * 100));
@@ -1383,7 +1383,7 @@ var cultFull = g.cult >= st.need;
 h += '<div style="display:flex;gap:8px;align-items:center;margin:10px 0 6px"><div style="flex:1;height:16px;border-radius:999px;background:#1E2220;border:1px solid ' + (cultFull? '#C7A059': 'rgba(199,160,89,.25)') + ';overflow:hidden;position:relative' + (cultFull? ';box-shadow:0 0 12px rgba(199,160,89,.45)': '') + '">' +
 '<i style="display:block;height:100%;width:' + ratio + '%;background:' + (cultFull? 'linear-gradient(90deg,#a8842f,#C7A059)': 'linear-gradient(90deg,#3f7d5c,#5E9C76)') + ';border-radius:999px"></i>' +
 '<em style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;color:#D8DCD9">修为 ' + g.cult + ' / ' + st.need + (cultFull? ' · 已至瓶颈': '') + '</em></div>' +
-(cultFull? '<button data-act="action" data-arg="breakthrough" style="flex:0 0 auto;background:' + (info.isMajor? '#6e2b23': '#7A5E35') + ';color:#F0E6D2;border:1px solid ' + (info.isMajor? '#c96a5a': '#C7A059') + ';border-radius:999px;padding:7px 18px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 0 14px ' + (info.isMajor? 'rgba(201,106,90,.55)': 'rgba(199,160,89,.5)') + '">' + (info.isMajor? '强行突破': '突破') + (info.ready? ' ' + info.rate + '%': '') + '</button>': '') +
+(cultFull? '<button class="wd-breathe" data-act="action" data-arg="breakthrough" style="flex:0 0 auto;background:' + (info.isMajor? '#6e2b23': '#7A5E35') + ';color:#F0E6D2;border:1px solid ' + (info.isMajor? '#c96a5a': '#C7A059') + ';border-radius:999px;padding:7px 18px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 0 14px ' + (info.isMajor? 'rgba(201,106,90,.55)': 'rgba(199,160,89,.5)') + '">' + (info.isMajor? '强行突破': '突破') + (info.ready? ' ' + info.rate + '%': '') + '</button>': '') +
 '</div>';
 h += '<div style="font-size:12px;line-height:1.7;color:#8a948e;white-space:nowrap;overflow:hidden">⌛寿元 <b style="color:#C7A059;font-size:14px">' + lifeText(g) + '</b>　◆灵石 <b style="color:#C7A059;font-size:14px">' + g.stones + '</b>　❀草药 <b style="color:#D8DCD9;font-size:14px">' + g.herbs + '</b>　⬢矿石 <b style="color:#D8DCD9;font-size:14px">' + (g.ore || 0) + '</b>　●聚气丹 <b style="color:#D8DCD9;font-size:14px">' + g.pills + '</b></div>';
 h += '<div style="font-size:11px;color:#5c665f;margin-top:1px">根骨' + g.root + ' 悟性' + g.insight + ' 气运' + g.luck + ' 道心' + g.dao + ' 因果' + g.karma + (g.injury? ' <span style="color:#e8a0a0;border:1px solid rgba(201,106,106,.65);border-radius:999px;padding:0 8px;font-size:11px">气息紊乱</span>': '') +
@@ -1403,7 +1403,7 @@ var body = ts? e.replace(/^【[^】]*月·[初中末]】/, ''): e;
 return (ts && ts !== prevTs? '<div style="color:#7A8580;font-size:11px;letter-spacing:2px;margin:14px 0 2px">' + ts + '</div>': '') +
 '<p style="margin:0 0 8px;padding-left:1.2em;text-indent:-1.2em;color:#E0E0E0' + (last? ';background:rgba(199,160,89,.07);border-left:2px solid #C7A059;padding-top:6px;padding-bottom:6px;border-radius:0 8px 8px 0': '') + '"><span style="color:#C7A059;font-size:16px">·</span> ' + colorizeLog(body) + '</p>';}).join('') + '</div>' +
 '<div style="display:flex;gap:6px;margin-top:8px;overflow-x:auto">' +
-[['meditate','打坐'],['exploreView','探索'],['farm','打理灵田'],['retreat','闭关']].map(function (a) { return '<button data-act="action" data-arg="' + a[0] + '" style="' + C.btn + ';flex:1;padding:9px 4px;font-size:13px;white-space:nowrap;border-radius:999px">' + a[1] + '</button>';}).join('') +
+[['meditate','打坐'],['exploreView','探索'],['farm','打理灵田'],['retreat','闭关']].map(function (a) { return '<button' + (app.shakeArg === a[0]? ' class="wd-shake"': '') + ' data-act="action" data-arg="' + a[0] + '" style="' + C.btn + ';flex:1;padding:9px 4px;font-size:13px;white-space:nowrap;border-radius:999px">' + a[1] + '</button>';}).join('') +
 '<button data-act="sheetOpen" style="' + C.btn + ';flex:1;padding:9px 4px;font-size:13px;white-space:nowrap;border-radius:999px;color:#e8cf8f;border:1px solid rgba(199,160,89,.5)">更多▾</button></div>';
 }
 
@@ -1795,7 +1795,7 @@ else if (g.over) h = renderOver(g);
 else h = renderMain(g);
 if (app.toast) {
 var toastKind = /成功|晋入|获得|进化|升至/.test(app.toast)? ['#4CAF50', '#a5d6a7']: (/失败|加重|不足|损毁|反噬|没有|已满|上限/.test(app.toast)? ['#F56C6C', '#ef9a9a']: ['#D4C4A8', '#e0e0e0']);
-h += '<div style="position:fixed;left:0;right:0;top:0;background:rgba(30,38,35,.97);backdrop-filter:blur(8px);color:' + toastKind[1] + ';border-bottom:1px solid ' + toastKind[0] + ';padding:12px 16px;border-radius:0 0 14px 14px;font-size:14px;font-weight:700;line-height:1.5;z-index:999;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.45);animation:wd-slide-down .25s ease-out">' + app.toast.split('\n').map(esc).join('　') + '</div>';
+h += '<div style="position:fixed;left:50%;transform:translateX(-50%);bottom:20%;width:max-content;max-width:86vw;background:rgba(10,12,11,.88);backdrop-filter:blur(8px);color:#fff;border:1px solid ' + toastKind[0] + ';padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;line-height:1.5;z-index:999;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.5)">' + app.toast.split('\n').map(esc).join('　') + '</div>';
 }
 var scrollEls = root.querySelectorAll('.wd-backdrop, .wd-backdrop > div, .wd-backdrop > div > div');
 var savedScroll = [];
@@ -2060,7 +2060,9 @@ app.extra.breakChoice = true; save();
 }
 else if (arg === 'techTab') { app.tab = 'bag'; save();}
 else if ((arg === 'meditate' || arg === 'retreat' || arg === 'pill') && g.cult >= Logic.stageOf(g).need) {
-toast('修为已至瓶颈，需突破后方可继续积累'); return;
+app.shakeArg = arg; setTimeout(function () { app.shakeArg = ''; render();}, 600);
+try { var AC = window.AudioContext || window.webkitAudioContext; if (AC) { var ac = new AC(), o = ac.createOscillator(), gn = ac.createGain(); o.frequency.value = 880; gn.gain.value = 0.08; o.connect(gn); gn.connect(ac.destination); o.start(); gn.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.35); o.stop(ac.currentTime + 0.4);} } catch (e) {}
+toast('修为已满，请突破'); return;
 }
 else {
 var bm = g.month, bc = g.cult, bp = g.pills;
@@ -2344,7 +2346,7 @@ if (e.detail && e.detail.state) { app = e.detail.state; render();}
 checkOffline();
 maybeMorning();
 render();
-try { var lastV = localStorage.getItem('wendao-version'); if (lastV !== 'v0.18') { localStorage.setItem('wendao-version', 'v0.18'); toast('已更新至 v0.18'); } } catch (e) {}
+try { var lastV = localStorage.getItem('wendao-version'); if (lastV !== 'v0.19') { localStorage.setItem('wendao-version', 'v0.19'); toast('已更新至 v0.19'); } } catch (e) {}
 })();
 </script>
 

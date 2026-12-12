@@ -434,6 +434,7 @@ card: 'background:#f3ead8;color:#2b2620;border:1px solid #d8cbae;border-radius:1
 function colorizeLog(e) {
 var t = esc(e);
 t = t.replace(/【([^】]+)】/g, '<b style="color:#C7A059">【$1】</b>');
+t = t.replace(/(道心印记)/g, '<b style="color:#e3c98f">$1</b>');
 t = t.replace(/(突破成功|晋入|机缘|大机缘)/g, '<b style="color:#C7A059">$1</b>');
 t = t.replace(/\+\s?(\d+)/g, '<b style="color:#5E9C76">+$1</b>');
 t = t.replace(/-\s?(\d+)/g, '<b style="color:#c96a6a">-$1</b>');
@@ -1173,7 +1174,7 @@ choices: [
 { label: '放任自然', fx: { dao: 3}, out: '天道自有安排。事件链完结。'}]},
 guren: { title: '事件链 · 故人命运', text: '故人来信之后数月，你终于得知他的下落：他已在东荒站稳脚跟，托人带话——当年之约，他一直记得。',
 choices: [
-{ label: '回信相约，来日再会', fx: { dao: 4, karma: 3}, out: '有些人，走散了还会重逢。事件链完结，此事记入前世记忆。'},
+{ label: '回信相约，来日再会', fx: { dao: 4, karma: 3}, out: '有些人，走散了还会重逢。这段缘分已了，化作一枚道心印记，将随你转入下一世。'},
 { label: '寄些灵石资助（耗50灵石）', fx: { stones: -50, karma: 5}, out: '雪中送炭，情义更重。事件链完结。'}]},
 gurenBad: { title: '事件链 · 故人命运', text: '故人来信你未赴约。数月后传来消息：他遭了变故，远走他乡，临行前托人问你一句——为何不来？',
 choices: [

@@ -553,11 +553,11 @@ bag: { name: '乾坤袋', desc: '打理灵田、坊市收益提升'},
 mirror: { name: '照心镜', desc: '疗伤静心道心额外+2，突破更稳'}
 };
 var PETS = {
-qingluan: { name: '青鸾', evo: '青鸾灵使', func: '灵植', attr: '木/风', grade: '灵兽', rate: 30, desc: '主打草药产出（基础月产 8 株）', yield: 'herbs'},
-linghu: { name: '灵狐', evo: '九尾灵狐', func: '聚财', attr: '幻/灵', grade: '灵兽', rate: 30, desc: '主打灵石产出（基础月产 12 枚）', yield: 'stones'},
-xuangui: { name: '玄龟', evo: '玄甲灵龟', func: '静修', attr: '水/土', grade: '灵兽', rate: 30, desc: '主打修为产出（每月随当前境界提升）', yield: 'cult'},
-danlu: { name: '丹炉灵鼠', evo: '丹火灵鼠', func: '炼丹', attr: '火/丹', grade: '异兽', rate: 0, desc: '炼丹辅助：每月首次炼丹多产概率随等级提升，5级进化后炼丹失败返还草药', yield: 'none'},
-qilin: { name: '火麒麟幼崽', evo: '火麒麟', func: '祥瑞', attr: '火/祥瑞', grade: '异兽', rate: 10, desc: '均衡双产（基础月产草药 4 株、灵石 6 枚）', yield: 'both'}
+qingluan: { name: '青鸾', evo: '青鸾灵使', func: '灵植', grade: '灵兽', rate: 30, desc: '主打草药产出（基础月产 8 株）', yield: 'herbs'},
+linghu: { name: '灵狐', evo: '九尾灵狐', func: '聚财', grade: '灵兽', rate: 30, desc: '主打灵石产出（基础月产 12 枚）', yield: 'stones'},
+xuangui: { name: '玄龟', evo: '玄甲灵龟', func: '静修', grade: '灵兽', rate: 30, desc: '主打修为产出（每月随当前境界提升）', yield: 'cult'},
+danlu: { name: '丹炉灵鼠', evo: '丹火灵鼠', func: '炼丹', grade: '异兽', rate: 0, desc: '炼丹辅助：每月首次炼丹多产概率随等级提升，5级进化后炼丹失败返还草药', yield: 'none'},
+qilin: { name: '火麒麟幼崽', evo: '火麒麟', func: '祥瑞', grade: '异兽', rate: 10, desc: '均衡双产（基础月产草药 4 株、灵石 6 枚）', yield: 'both'}
 };
 function petDisplayName(pet) {
 var p = PETS[pet.type];
@@ -1442,7 +1442,7 @@ return '<div style="display:flex;justify-content:space-between;align-items:cente
 }).join(''): '<span style="display:block;font-size:12px;color:' + C.subInk + ';margin-top:4px">暂无法宝。探索有机遇掉落，也可炼制。</span>') +
 '<button data-act="forge" style="' + C.btn + ';margin-top:10px">炼制法宝（创造 · 200灵石+5矿石 · 1月）</button>');
 h += card('<b style="font-size:16px">灵宠' + (bx.pet? ' · ' + petDisplayName(bx.pet) + ' ' + bx.pet.level + '级': '') + '</b>' +
-(bx.pet? '<span style="display:block;font-size:12px;color:#7a5a17;margin-top:2px">' + PETS[bx.pet.type].func + '类 · ' + PETS[bx.pet.type].attr + ' · ' + petGrade(bx.pet) + '</span>': '') +
+(bx.pet? '<span style="display:block;font-size:12px;color:#7a5a17;margin-top:2px">' + PETS[bx.pet.type].func + '类 · ' + petGrade(bx.pet) + '</span>': '') +
 '<span style="display:block;font-size:12px;color:' + C.subInk + ';margin:3px 0 8px;line-height:1.5">' +
 (bx.pet? PETS[bx.pet.type].desc + '，经验 ' + bx.pet.exp + '/50，5级进化为' + PETS[bx.pet.type].evo + '产出翻倍。'
 : '暂无灵宠。灵宠蛋现有 ' + bx.petEggs + ' 枚，机遇可拾得，也可购买。') + '</span>' +
@@ -1457,7 +1457,7 @@ h += card('<b style="font-size:16px">灵宠图鉴（' + Object.keys(bx.petDex ||
 return Object.keys(PETS).filter(function (id) { return PETS[id].func === fn;}).map(function (id) {
 var p = PETS[id], got = bx.petDex && bx.petDex[id];
 return '<div style="font-size:13px;margin-top:7px;' + (got? '': 'opacity:.45') + '"><b>' + fn + '类 · ' + (p.name + (got? ' → ' + p.evo: '（未孵化）')) + '</b>' +
-'<span style="display:block;font-size:12px;color:' + C.subInk + '">' + p.attr + ' · ' + p.grade + ' · 孵化率' + p.rate + '% · ' + p.desc + '</span></div>';
+'<span style="display:block;font-size:12px;color:' + C.subInk + '">' + '<b style="color:#965f14">' + p.grade + '</b> · 孵化率' + p.rate + '% · ' + p.desc + '</span></div>';
 }).join('');
 }).join('') +
 '<span style="display:block;font-size:12px;color:' + C.subInk + ';margin-top:8px"><b>图鉴奖励</b><br>集齐 2 类：灵石 100<br>集齐 4 类：灵石 200 + 草药 10 + 灵宠蛋·异种 ×1<br>（保底：连续 5 次未出火麒麟，第 6 次概率升至 25%）</span>');
@@ -1669,7 +1669,7 @@ else pid = ['qingluan', 'linghu', 'xuangui'][Math.floor(Math.random() * 3)];
 if (pid === 'qilin') app.extra.petPity = 0; else app.extra.petPity += 1;
 app.extra.pet = { type: pid, level: 1, exp: 0};
 app.extra.petDex[pid] = 1;
-logWeb(g, '' + PETS[pid].func + '类 · ' + PETS[pid].attr + ' · ' + PETS[pid].grade + '。蛋壳裂开，' + PETS[pid].name + '认你为主。' + PETS[pid].desc + '。');
+logWeb(g, '' + PETS[pid].func + '类 · ' + PETS[pid].grade + '。蛋壳裂开，' + PETS[pid].name + '认你为主。' + PETS[pid].desc + '。');
 var dexCount = ['qingluan','linghu','xuangui','qilin'].filter(function (id) { return app.extra.petDex[id]; }).length;
 if (dexCount >= 2 && app.extra.dexReward < 1) { app.extra.dexReward = 1; g.stones += 100; logWeb(g, '集齐2类灵宠，灵石+100。');}
 if (dexCount >= 4 && app.extra.dexReward < 2) { app.extra.dexReward = 2; g.stones += 200; g.herbs += 10; app.extra.specialEggs += 1; logWeb(g, '集齐四类灵宠，灵石+200，草药+10，另得灵宠蛋·异种一枚。');}

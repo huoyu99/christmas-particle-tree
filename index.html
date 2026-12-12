@@ -179,6 +179,33 @@
   body.recording #credit, body.recording #restoreBtn {
     opacity: 0; pointer-events: none;
   }
+  /* Recording during the auto demo: while the demo runs, its big
+     photo (#photoPop, z-index 40) covers most of the screen for
+     most of each photo's turn, so the controls are lifted above
+     it (45) — the record button stays visible and tappable
+     mid-demo instead of the tap landing on the photo and stopping
+     the demo. Starting a recording then hides the controls as
+     above while the demo itself keeps running underneath, and
+     the red indicator (70) stops the recording. */
+  body.demo-on .side-btns, body.demo-on #demoBtn,
+  body.demo-on .music-ctl { z-index: 45; }
+  /* Even if the interface was hidden mid-demo, the record entry
+     stays reachable (the rest of the column stays hidden); once
+     recording starts, the recording rules below hide it too. */
+  body.ui-hidden.demo-on .side-btns { opacity: 1; }
+  body.ui-hidden.demo-on .side-btns .side-btn {
+    opacity: 0; pointer-events: none !important;
+  }
+  body.ui-hidden.demo-on #recordBtn {
+    opacity: 1; pointer-events: auto !important;
+  }
+  body.recording.demo-on .side-btns,
+  body.recording.ui-hidden.demo-on .side-btns {
+    opacity: 0; pointer-events: none;
+  }
+  body.recording.ui-hidden.demo-on #recordBtn {
+    opacity: 0; pointer-events: none !important;
+  }
   .blessing-hint { transition: opacity .45s ease; }
   body.recording .blessing-hint { opacity: 0; }
   body.recording #blessing { pointer-events: none; }
@@ -854,6 +881,13 @@
      orbit drift pause — that brief pause is the point — and every
      other mode keeps turning as before. */
   var focusIdx = -1, focusPhase = "", focusBoost = 0;
+  // focusPosBoost only steers the frame's path (orbit radius and
+  // glide to vertical centre); focusBoost is the presentation
+  // (enlarge / highlight / clear). They move together for a click
+  // or pinch, but the auto demo defers focusBoost until the frame
+  // has actually arrived at the front centre — see
+  // bringFrameToFront's deferBoost.
+  var focusPosBoost = 0;
   var focusAnim = null, focusHoldUntil = 0, focusRevealAt = 0;
   var focusLastTs = -1;
   var handRoll = 0, handRollTarget = 0; // fist-tilt roll, eased in frame()
@@ -1930,7 +1964,7 @@
     while (a < -Math.PI) a += Math.PI * 2;
     return a;
   }
-  function bringFrameToFront(idx, clockwise) {
+  function bringFrameToFront(idx, clockwise, deferBoost) {
     idx = ((idx % frameObjs.length) + frameObjs.length) % frameObjs.length;
     var same = focusIdx === idx;
     focusIdx = idx;
@@ -1952,14 +1986,28 @@
     // from directly behind the tree.
     var dur = 240 + 430 * Math.abs(delta) / Math.PI;
     focusAnim = { idx: idx, start: performance.now(), dur: dur,
-                  fromRotY: rotY, delta: delta };
-    // Highlight starts at once, so the clicked frame is visibly
-    // picked out even while it is still swinging around the back.
-    focusBoost = Math.max(same ? focusBoost : 0, 0.35);
+                  fromRotY: rotY, delta: delta,
+                  deferBoost: !!deferBoost };
+    if (!same) focusPosBoost = 0;
+    if (deferBoost) {
+      // Auto demo: no early display. While the scene is still
+      // turning this frame toward the front it stays an ordinary
+      // frame — normal size for its place on the orbit, faded and
+      // dimmed behind the tree like the rest, no gold highlight,
+      // no big photo. Only its path glides to the centre
+      // (focusPosBoost, in advanceFocus); the enlargement,
+      // highlight and popup all wait until it has arrived.
+      focusBoost = 0;
+    } else {
+      // Click / pinch: highlight starts at once, so the chosen
+      // frame is visibly picked out even while it is still
+      // swinging around the back.
+      focusBoost = Math.max(same ? focusBoost : 0, 0.35);
+    }
     return focusAnim;
   }
   function clearFocusState() {
-    focusIdx = -1; focusPhase = ""; focusBoost = 0;
+    focusIdx = -1; focusPhase = ""; focusBoost = 0; focusPosBoost = 0;
     focusAnim = null; focusHoldUntil = 0; focusRevealAt = 0;
     frameObjs.forEach(function (f) { f.el.classList.remove("focused"); });
   }
@@ -1981,11 +2029,26 @@
       var k = Math.max(0, Math.min(1, (now - focusAnim.start) / focusAnim.dur));
       var e = easeInOut(k);
       rotY = focusAnim.fromRotY + focusAnim.delta * e;
-      focusBoost = Math.max(focusBoost, 0.35 + 0.65 * e);
+      if (focusAnim.deferBoost) {
+        // Still turning toward the front: ordinary frame, no
+        // enlargement or highlight yet. Only the path glides to
+        // the centre, so it arrives at the front centre ready to
+        // be shown the moment it gets there.
+        focusBoost = 0;
+        focusPosBoost = e;
+      } else {
+        focusBoost = Math.max(focusBoost, 0.35 + 0.65 * e);
+        focusPosBoost = Math.max(focusPosBoost, focusBoost);
+      }
       if (k >= 1) {
+        var deferred = focusAnim.deferBoost;
         focusPhase = "hold";
         focusAnim = null;
-        focusBoost = 1;
+        focusPosBoost = 1;
+        // Arrived at the front centre: a deferred (demo) frame
+        // only now starts enlarging, ramping up in the hold phase
+        // below; a clicked frame is already fully enlarged.
+        focusBoost = deferred ? 0 : 1;
         // Hold briefly at the front, then release and auto-rotation
         // resumes — even if the big photo is still open over it.
         // Closing the photo early shortens the hold (hidePhoto).
@@ -1995,7 +2058,11 @@
         focusRevealAt = popOpen ? now + 150 : 0;
       }
     } else if (focusPhase === "hold") {
-      focusBoost = Math.min(1, focusBoost + dt * 4);
+      focusPosBoost = 1;
+      // ~170ms from arrival to fully enlarged, so the big photo
+      // (revealed 150ms after arrival) opens just as the frame
+      // finishes growing at the front centre.
+      focusBoost = Math.min(1, focusBoost + dt * 6);
       if (focusRevealAt && now >= focusRevealAt) {
         focusRevealAt = 0;
         revealPhoto();
@@ -2003,8 +2070,9 @@
       if (now >= focusHoldUntil) focusPhase = "release";
     } else if (focusPhase === "release") {
       focusBoost -= dt * 1.7;
+      focusPosBoost = Math.max(0, focusBoost);
       if (focusBoost <= 0) {
-        focusBoost = 0; focusPhase = ""; focusIdx = -1;
+        focusBoost = 0; focusPosBoost = 0; focusPhase = ""; focusIdx = -1;
       }
     }
   }
@@ -2027,30 +2095,38 @@
     for (var i = 0; i < frameObjs.length; i++) {
       var f = frameObjs[i];
       var boost = i === focusIdx ? focusBoost : 0;
+      var posBoost = i === focusIdx ? focusPosBoost : 0;
       var a = f.angle + frameAngle;
-      var r = frameOrbitRadius(f) * (1 + 0.12 * boost);
+      var r = frameOrbitRadius(f) * (1 + 0.12 * posBoost);
       var bob = Math.sin(time * 1.3 + i * 1.7) * 0.045;
       // The focused frame also glides from its spiral height to the
-      // vertical centre as it comes to the front.
-      var yWorld = (f.yOff + bob) * (1 - boost);
+      // vertical centre as it comes to the front. This is path
+      // only (posBoost): in the auto demo the frame reaches the
+      // centre still ordinary-sized and unhighlighted, and the
+      // presentation boost starts on arrival.
+      var yWorld = (f.yOff + bob) * (1 - posBoost);
       project(Math.cos(a) * r, yWorld, Math.sin(a) * r, P);
       // Front of the tree is negative z in project(): t = 1 in front of
       // the tree, 0 directly behind it.
       var t = Math.min(1, Math.max(0, (-P.z / r + 1) / 2));
-      var tVis = t + (1 - t) * boost; // focused: fully clear at once
+      // Presentation clarity follows boost, not position: a demo
+      // frame still turning toward the front (boost 0) fades and
+      // dims by its place on the orbit exactly like the others.
+      var tVis = t + (1 - t) * boost;
       // Slightly smaller than before, so a frame swinging across the
       // front (now on a tighter orbit) doesn't cover the tree's core;
       // the focused frame is enlarged well beyond the rest.
       var scale = (0.52 + 0.50 * tVis) * (0.94 + morph * 0.12)
         * (1 + 0.5 * boost);
       f.sx = P.x; f.sy = P.y; f.front = t; // for pinch-to-open nearest frame
-      f.focusBoost = boost; f.renderScale = scale;
+      f.focusBoost = boost; f.focusPosBoost = posBoost; f.renderScale = scale;
       f.renderZ = boost > 0.02 ? 25 : 5 + Math.round(t * 10);
       var tiltDeg = Math.cos(a + rotY) * 8 * (1 - boost);
       f.el.style.transform = "translate(" + P.x + "px," + P.y + "px) translate(-50%,-50%) rotate(" + tiltDeg + "deg) scale(" + scale + ")";
       // Behind the tree: smaller (scale above), faded, dimmed and soft,
       // as if occluded by the branches; in front: full size and clear.
-      // The focused frame is opaque, sharp and topmost throughout.
+      // Once its boost starts, the focused frame is opaque, sharp
+      // and topmost; before that (demo, still turning) it is not.
       var frameOpacity = 0.2 + 0.8 * Math.pow(tVis, 0.8);
       var frameFilter = "brightness(" + (0.62 + 0.38 * tVis) + ") saturate(" + (0.7 + 0.3 * tVis) + ")"
         + (tVis < 0.35 ? " blur(" + ((0.35 - tVis) * 3.4).toFixed(2) + "px)" : "");
@@ -2075,9 +2151,12 @@
   // Opening a photo — by click, pinch or the auto demo — first
   // spins that frame to the front centre (bringFrameToFront);
   // advanceFocus() reveals the big photo once it has arrived and
-  // held there for a beat. popOpen is set immediately, so pinch /
-  // open-palm close gestures also work mid-spin (cancelling it).
-  function showPhoto(idx, autoHideMs, clockwise) {
+  // held there for a beat. The demo passes deferBoost, so its
+  // frame is not enlarged or highlighted during the turn either —
+  // it is shown only once it has rotated to the front centre.
+  // popOpen is set immediately, so pinch / open-palm close
+  // gestures also work mid-spin (cancelling it).
+  function showPhoto(idx, autoHideMs, clockwise, deferBoost) {
     popOpen = true; popIndex = idx % frameObjs.length;
     var f = frameObjs[popIndex];
     popInner.innerHTML = f.imgURL ? '<img src="' + f.imgURL + '" alt="我的圣诞照片" />' : sceneSVG(f.kind);
@@ -2086,7 +2165,7 @@
     photoPop.classList.remove("show");
     popAutoHideMs = autoHideMs || 0;
     if (popTimer) { clearTimeout(popTimer); popTimer = null; }
-    bringFrameToFront(popIndex, clockwise);
+    bringFrameToFront(popIndex, clockwise, deferBoost);
   }
   function revealPhoto() {
     if (!popOpen) return;
@@ -2682,6 +2761,10 @@
   }
   function startRecording() {
     if (rec.active) return;
+    // Deliberately does not stop the auto demo: recording the demo
+    // is a main use case. The controls hide (body.recording) while
+    // the demo loop, photo round and fireworks keep running and
+    // are composited into the video every frame.
     if (typeof MediaRecorder === "undefined" ||
         !document.createElement("canvas").captureStream) {
       toast("此浏览器不支持页面内录屏，请用系统录屏，或换最新版 Chrome / Safari");
@@ -2759,9 +2842,14 @@
       }
       updateRecTimer();
       rec.timer = setInterval(updateRecTimer, 250);
-      toast(rec.hasAudio
-        ? "录制中 · 音乐已录入，点红色按钮停止"
-        : "录制中 · 未开音乐无声，点红色按钮停止");
+      var demoRunning = typeof demoOn !== "undefined" && demoOn;
+      toast(demoRunning
+        ? (rec.hasAudio
+          ? "录制中 · 自动演示继续，音乐已录入，点红色按钮停止"
+          : "录制中 · 自动演示继续，未开音乐无声，点红色按钮停止")
+        : (rec.hasAudio
+          ? "录制中 · 音乐已录入，点红色按钮停止"
+          : "录制中 · 未开音乐无声，点红色按钮停止"));
     } catch (err) {
       rec.active = false;
       cleanupRecStream();
@@ -2868,13 +2956,16 @@
     // photo enters the centre from the right and leaves toward
     // the left. The first frame takes the shortest turn (it is
     // already almost at the front, so it lands at once); the rest
-    // are forced clockwise. The recording composite draws frames
-    // and the enlarged photo every frame, so recording the demo
-    // captures the whole round.
+    // are forced clockwise. Every frame is shown only once it has
+    // rotated to the front centre (deferBoost): during the turn
+    // it stays an ordinary frame, with no early enlargement,
+    // highlight or big photo. The recording composite draws
+    // frames and the enlarged photo every frame, so recording
+    // the demo captures the whole round.
     function photoRound(startIdx, shown) {
       if (token !== demoToken) return Promise.resolve(false);
       if (shown >= frameObjs.length) return wait(600, token);
-      showPhoto((startIdx + shown) % frameObjs.length, 0, shown > 0);
+      showPhoto((startIdx + shown) % frameObjs.length, 0, shown > 0, true);
       return wait(2700, token).then(function (ok) {
         if (!ok) return false;
         hidePhoto();
@@ -2907,6 +2998,7 @@
   function stopDemo(notify) {
     if (!demoOn) return;
     demoOn = false; demoToken++;
+    document.body.classList.remove("demo-on");
     demoBtn.classList.remove("active");
     demoBtn.textContent = "▶ 自动演示";
     if (notify) toast("自动演示已停");
@@ -2915,9 +3007,12 @@
     if (demoOn) { stopDemo(true); hidePhoto(); return; }
     demoOn = true;
     if (typeof stopHand === "function") stopHand(false); // demo and held gestures would fight over morphTo
+    // demo-on lifts the controls above the demo's big photo, so
+    // 录屏 (and 停止演示 / 音乐) stay tappable while it runs.
+    document.body.classList.add("demo-on");
     demoBtn.classList.add("active");
     demoBtn.textContent = "■ 停止演示";
-    toast("自动演示中 · 照片顺时针依次展示");
+    toast("自动演示中 · 照片顺时针展示，可点录屏");
     runDemo(++demoToken);
   });
 
@@ -3507,6 +3602,7 @@
       demoBtnText: demoBtn.textContent,
       frameAngle: frameAngle,
       focusIdx: focusIdx, focusPhase: focusPhase, focusBoost: focusBoost,
+      focusPosBoost: focusPosBoost,
       focusAnim: focusAnim, focusHoldUntil: focusHoldUntil,
       focusRevealAt: focusRevealAt, focusLastTs: focusLastTs,
       popOpen: popOpen, popIndex: popIndex, popAutoHideMs: popAutoHideMs,
@@ -3816,6 +3912,67 @@
       check("auto-rotation resumes after photo focus", rotY > resumeStart);
       clearFocusState();
 
+      // --- auto demo: shown only once rotated to the front ---
+      // deferBoost keeps the next demo frame ordinary during the
+      // turn — no early enlargement, highlight or big photo — and
+      // the presentation starts on arrival at the front centre.
+      hidePhoto(); clearFocusState();
+      frameAngle = 0;
+      var demoIdx = 3, df = frameObjs[demoIdx];
+      rotY = Math.PI / 2 - df.angle; // directly behind the tree
+      updateFrames(0.016, performance.now());
+      showPhoto(demoIdx, 0, true, true);
+      var demoMidTs = focusAnim.start + focusAnim.dur / 2;
+      updateFrames(0.016, demoMidTs); // halfway around
+      check("demo frame stays ordinary while still turning to the front",
+        focusPhase === "spin" && focusBoost === 0
+        && df.focusBoost === 0 && df.front < 0.9
+        && df.renderScale < 1.05
+        && !df.el.classList.contains("focused")
+        && !photoPop.classList.contains("show"));
+      var demoArriveTs = focusAnim.start + focusAnim.dur + 10;
+      updateFrames(0.016, demoArriveTs); // arrival at front centre
+      check("demo frame arrives front centre before being shown",
+        focusPhase === "hold" && df.front > 0.98
+        && Math.abs(df.sx - CX) < 3 && Math.abs(df.sy - CY) < S * 0.4
+        && focusBoost === 0 && !photoPop.classList.contains("show"));
+      updateFrames(0.25, demoArriveTs + 200); // enlarge + reveal beat
+      check("demo frame enlarges and opens only after arrival",
+        focusBoost === 1 && df.renderScale > 1.35
+        && df.el.classList.contains("focused")
+        && parseFloat(df.el.style.opacity) === 1
+        && photoPop.classList.contains("show"));
+      hidePhoto(); clearFocusState();
+
+      // --- recording stays reachable while the demo runs ---
+      // The demo's big photo must not cover the record button:
+      // demo-on lifts the controls above it, the record entry
+      // survives a hidden interface, and recording hides it again
+      // (the red indicator takes over) without stopping the demo.
+      var savedBodyClasses = ["demo-on", "ui-hidden", "recording"]
+        .filter(function (c) { return document.body.classList.contains(c); });
+      document.body.classList.add("demo-on");
+      photoPop.classList.add("show");
+      var sideBtnsEl = document.querySelector(".side-btns");
+      check("record button sits above the demo big photo, tappable",
+        parseInt(window.getComputedStyle(sideBtnsEl).zIndex, 10)
+          > parseInt(window.getComputedStyle(photoPop).zIndex, 10)
+        && window.getComputedStyle(recordBtn).pointerEvents !== "none");
+      document.body.classList.add("ui-hidden");
+      check("record entry stays reachable if interface hidden mid-demo",
+        window.getComputedStyle(recordBtn).pointerEvents === "auto"
+        && window.getComputedStyle(
+             document.getElementById("burstBtn")).pointerEvents === "none");
+      document.body.classList.add("recording");
+      check("recording hides the controls again, demo untouched",
+        window.getComputedStyle(recordBtn).pointerEvents === "none"
+        && window.getComputedStyle(sideBtnsEl).pointerEvents === "none");
+      document.body.classList.remove("demo-on", "ui-hidden", "recording");
+      savedBodyClasses.forEach(function (c) {
+        document.body.classList.add(c);
+      });
+      photoPop.classList.remove("show");
+
       // --- auto-rotation never stops, in any mode ---
       // Simulate seconds of frames through the exact function
       // frame() calls; thresholds hold even at reduced-motion speed.
@@ -3891,7 +4048,8 @@
       demoBtn.classList.toggle("active", saved.demoOn);
       frameAngle = saved.frameAngle;
       focusIdx = saved.focusIdx; focusPhase = saved.focusPhase;
-      focusBoost = saved.focusBoost; focusAnim = saved.focusAnim;
+      focusBoost = saved.focusBoost; focusPosBoost = saved.focusPosBoost;
+      focusAnim = saved.focusAnim;
       focusHoldUntil = saved.focusHoldUntil;
       focusRevealAt = saved.focusRevealAt; focusLastTs = saved.focusLastTs;
       if (popTimer) { clearTimeout(popTimer); popTimer = null; }

@@ -68,7 +68,14 @@
     box-shadow: 0 10px 28px rgba(0,0,0,.55), 0 0 18px rgba(255,215,150,.18);
     cursor: pointer; pointer-events: auto; will-change: transform, opacity, filter;
   }
-  .frame.behind { pointer-events: none; }
+  /* Frames behind the tree are faded/small but still clickable:
+     clicking one spins the scene to bring it to the front. */
+  .frame.behind { pointer-events: auto; }
+  .frame.focused {
+    border-color: rgba(255,214,140,1);
+    box-shadow: 0 18px 44px rgba(0,0,0,.6), 0 0 34px rgba(255,205,110,.65),
+      0 0 0 2px rgba(255,227,163,.55);
+  }
   .frame .inner { width: 100%; height: 100%; border-radius: 3px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(160,120,60,.35); }
   .frame svg, .frame img { width: 100%; height: 100%; display: block; object-fit: cover; }
   body.ui-hidden .frame { pointer-events: none; }
@@ -260,7 +267,7 @@
   </button>
 </nav>
 
-<div class="hint ui">点击画面 爆散 / 聚合 · 拖动旋转<br/>点相框放大看照片 · 可换自己的照片<br/>手势：张手爆散 · 握拳聚合，移动旋转<br/>捏合开照片 · 1指主题 2指飘雪 3指烟花</div>
+<div class="hint ui">点击画面 爆散 / 聚合 · 拖动旋转<br/>点相框转到最前面放大 · 可换自己的照片<br/>手势：张手爆散 · 握拳聚合，移动旋转<br/>捏合开照片 · 1指主题 2指飘雪 3指烟花</div>
 
 <div id="handPreview" class="ui" aria-label="手势控制摄像头预览">
   <div id="handView">
@@ -670,6 +677,17 @@
   var exploded = false;
   var morph = 0, morphFrom = 0, morphTo = 0, morphStart = 0; // 0 aggregated, 1 exploded
   var rotY = 0.4, rotVel = 0, tilt = 0.16, zoom = 1;
+  /* Photo focus: clicking a frame (even one behind the tree) or
+     pinch-selecting it spins the whole scene so that frame swings
+     to the front centre, enlarged and highlighted, holds briefly,
+     then the big photo opens; closing it releases the hold and the
+     auto-rotation resumes. Phases: "" | "spin" | "hold" | "release".
+     While spinning/holding, the base auto-rotation and the frame
+     orbit drift pause — that brief pause is the point — and every
+     other mode keeps turning as before. */
+  var focusIdx = -1, focusPhase = "", focusBoost = 0;
+  var focusAnim = null, focusHoldUntil = 0, focusRevealAt = 0;
+  var focusLastTs = -1;
   var handRoll = 0, handRollTarget = 0; // fist-tilt roll, eased in frame()
 
   /* Auto-rotation is unconditional: the aggregated tree and the
@@ -693,7 +711,11 @@
     return reduced ? (exploded ? 0.16 : 0.17)
                    : (exploded ? 0.26 : 0.28);
   }
+  function isFocusLocked() {
+    return focusPhase === "spin" || focusPhase === "hold";
+  }
   function advanceAutoRotation(dt) {
+    if (isFocusLocked()) { rotVel = 0; return; }
     // Watchdog: a pointerup lost outside the canvas must not leave
     // `dragging` stuck on (which would suppress inertia forever).
     if (dragging && typeof pointers !== "undefined" && pointers &&
@@ -886,10 +908,15 @@
       morph = morphFrom + (morphTo - morphFrom) * easeInOut(k);
       if (k >= 1) morph = morphTo;
     }
+    // Photo focus spin first, so particles and frames share the
+    // same rotY this frame; it pauses the base spin while a clicked
+    // photo is being brought to the front / held there.
+    advanceFocus(ts, dt);
     // Always slowly self-rotating, aggregated tree and exploded
-    // nebula alike, in every mode (see advanceAutoRotation).
-    // Dragging / hand movement adds its own rotation on top, and
-    // after release the inertia decays back into the steady spin.
+    // nebula alike, in every mode (see advanceAutoRotation) — except
+    // the brief photo-focus hold above. Dragging / hand movement
+    // adds its own rotation on top, and after release the inertia
+    // decays back into the steady spin.
     advanceAutoRotation(dt);
     handRoll += ((reduced ? 0 : handRollTarget) - handRoll) * Math.min(1, dt * 7);
     cosR = Math.cos(handRoll); sinR = Math.sin(handRoll);
@@ -1018,7 +1045,7 @@
       ctx.globalAlpha = 1;
     }
 
-    updateFrames(dt);
+    updateFrames(dt, ts);
   }
 
   function morphPos(p, out) {
@@ -1680,7 +1707,7 @@
   frameKinds.forEach(function (kind, idx) {
     var btn = document.createElement("button");
     btn.className = "frame";
-    btn.setAttribute("aria-label", "放大这张照片");
+    btn.setAttribute("aria-label", "把这张照片转到最前面放大");
     btn.innerHTML = '<div class="inner">' + sceneSVG(kind) + "</div>";
     btn.addEventListener("click", function (e) {
       e.stopPropagation();
@@ -1715,7 +1742,94 @@
     var cap = (W * (W < 640 ? 0.27 : 0.42)) / S;
     return Math.min(r, cap);
   }
-  function updateFrames(dt) {
+  /* Bring one frame to the front centre, immediately. A frame's
+     screen position is governed by its phase
+     (f.angle + frameAngle + rotY): front-centre is phase -PI/2,
+     where x projects to the screen centre and z is nearest the
+     viewer. So the shortest signed rotation of the whole scene
+     (rotY) by wrap(-PI/2 - phase) swings exactly that frame —
+     including one currently behind the tree, small and faded —
+     around to the front. The orbit drift and base auto-rotation
+     pause during the spin/hold (isFocusLocked), so it lands
+     precisely at the front instead of drifting past it. */
+  function wrapAngle(a) {
+    while (a > Math.PI) a -= Math.PI * 2;
+    while (a < -Math.PI) a += Math.PI * 2;
+    return a;
+  }
+  function bringFrameToFront(idx) {
+    idx = ((idx % frameObjs.length) + frameObjs.length) % frameObjs.length;
+    var same = focusIdx === idx;
+    focusIdx = idx;
+    focusPhase = "spin";
+    focusRevealAt = 0;
+    focusHoldUntil = 0;
+    rotVel = 0;
+    var phase = frameObjs[idx].angle + frameAngle + rotY;
+    var delta = wrapAngle(-Math.PI / 2 - phase);
+    // Fast and smooth: ~240ms if already near the front, ~670ms
+    // from directly behind the tree.
+    var dur = 240 + 430 * Math.abs(delta) / Math.PI;
+    focusAnim = { idx: idx, start: performance.now(), dur: dur,
+                  fromRotY: rotY, delta: delta };
+    // Highlight starts at once, so the clicked frame is visibly
+    // picked out even while it is still swinging around the back.
+    focusBoost = Math.max(same ? focusBoost : 0, 0.35);
+    return focusAnim;
+  }
+  function clearFocusState() {
+    focusIdx = -1; focusPhase = ""; focusBoost = 0;
+    focusAnim = null; focusHoldUntil = 0; focusRevealAt = 0;
+    frameObjs.forEach(function (f) { f.el.classList.remove("focused"); });
+  }
+  // A deliberate drag takes over from a photo spin/hold.
+  function cancelFocusForDrag() {
+    if (!isFocusLocked()) return;
+    if (popOpen && !photoPop.classList.contains("show")) {
+      popOpen = false;
+      if (popTimer) { clearTimeout(popTimer); popTimer = null; }
+    }
+    focusPhase = "release";
+    focusAnim = null; focusHoldUntil = 0; focusRevealAt = 0;
+  }
+  function advanceFocus(now, dt) {
+    if (now == null) now = performance.now();
+    if (now === focusLastTs) return; // frame() + updateFrames() share a ts
+    focusLastTs = now;
+    if (focusPhase === "spin" && focusAnim) {
+      var k = Math.max(0, Math.min(1, (now - focusAnim.start) / focusAnim.dur));
+      var e = easeInOut(k);
+      rotY = focusAnim.fromRotY + focusAnim.delta * e;
+      focusBoost = Math.max(focusBoost, 0.35 + 0.65 * e);
+      if (k >= 1) {
+        focusPhase = "hold";
+        focusAnim = null;
+        focusBoost = 1;
+        // Hold briefly at the front, then release and auto-rotation
+        // resumes — even if the big photo is still open over it.
+        // Closing the photo early shortens the hold (hidePhoto).
+        focusHoldUntil = now + (popOpen ? 2800 : 1500);
+        // A short beat at the front, enlarged, before the big photo
+        // opens over it — first to the front, then it enlarges.
+        focusRevealAt = popOpen ? now + 150 : 0;
+      }
+    } else if (focusPhase === "hold") {
+      focusBoost = Math.min(1, focusBoost + dt * 4);
+      if (focusRevealAt && now >= focusRevealAt) {
+        focusRevealAt = 0;
+        revealPhoto();
+      }
+      if (now >= focusHoldUntil) focusPhase = "release";
+    } else if (focusPhase === "release") {
+      focusBoost -= dt * 1.7;
+      if (focusBoost <= 0) {
+        focusBoost = 0; focusPhase = ""; focusIdx = -1;
+      }
+    }
+  }
+  function updateFrames(dt, now) {
+    advanceFocus(now, dt);
+    cosY = Math.cos(rotY); sinY = Math.sin(rotY);
     // Frame orbit turns in sync with the tree / nebula: positions go
     // through project(), so the auto-rotation (rotY) plus any drag or
     // hand rotation carries the whole orbit along. frameAngle adds a
@@ -1723,30 +1837,45 @@
     // ~0.38 rad/s around the tree (~17s a lap) and ~0.34 rad/s around
     // the nebula (~18s a lap) — clearly moving, in step with the
     // scene rather than whizzing around it. Like the base spin, this
-    // never stops; reduced-motion devices just drift more slowly.
-    frameAngle += dt * (reduced ? 0.05 : (exploded ? 0.08 : 0.10));
+    // never stops except for the brief photo-focus spin/hold, when
+    // the clicked frame must stay parked at the front centre;
+    // reduced-motion devices just drift more slowly.
+    if (!isFocusLocked()) {
+      frameAngle += dt * (reduced ? 0.05 : (exploded ? 0.08 : 0.10));
+    }
     for (var i = 0; i < frameObjs.length; i++) {
       var f = frameObjs[i];
+      var boost = i === focusIdx ? focusBoost : 0;
       var a = f.angle + frameAngle;
-      var r = frameOrbitRadius(f);
+      var r = frameOrbitRadius(f) * (1 + 0.12 * boost);
       var bob = Math.sin(time * 1.3 + i * 1.7) * 0.045;
-      project(Math.cos(a) * r, f.yOff + bob, Math.sin(a) * r, P);
+      // The focused frame also glides from its spiral height to the
+      // vertical centre as it comes to the front.
+      var yWorld = (f.yOff + bob) * (1 - boost);
+      project(Math.cos(a) * r, yWorld, Math.sin(a) * r, P);
       // Front of the tree is negative z in project(): t = 1 in front of
       // the tree, 0 directly behind it.
       var t = Math.min(1, Math.max(0, (-P.z / r + 1) / 2));
+      var tVis = t + (1 - t) * boost; // focused: fully clear at once
       // Slightly smaller than before, so a frame swinging across the
-      // front (now on a tighter orbit) doesn't cover the tree's core.
-      var scale = (0.52 + 0.50 * t) * (0.94 + morph * 0.12);
+      // front (now on a tighter orbit) doesn't cover the tree's core;
+      // the focused frame is enlarged well beyond the rest.
+      var scale = (0.52 + 0.50 * tVis) * (0.94 + morph * 0.12)
+        * (1 + 0.5 * boost);
       f.sx = P.x; f.sy = P.y; f.front = t; // for pinch-to-open nearest frame
-      var tiltDeg = Math.cos(a + rotY) * 8;
+      f.focusBoost = boost; f.renderScale = scale;
+      f.renderZ = boost > 0.02 ? 25 : 5 + Math.round(t * 10);
+      var tiltDeg = Math.cos(a + rotY) * 8 * (1 - boost);
       f.el.style.transform = "translate(" + P.x + "px," + P.y + "px) translate(-50%,-50%) rotate(" + tiltDeg + "deg) scale(" + scale + ")";
       // Behind the tree: smaller (scale above), faded, dimmed and soft,
       // as if occluded by the branches; in front: full size and clear.
-      f.el.style.opacity = String(0.2 + 0.8 * Math.pow(t, 0.8));
-      f.el.style.filter = "brightness(" + (0.62 + 0.38 * t) + ") saturate(" + (0.7 + 0.3 * t) + ")"
-        + (t < 0.35 ? " blur(" + ((0.35 - t) * 3.4).toFixed(2) + "px)" : "");
-      f.el.style.zIndex = String(5 + Math.round(t * 10));
-      f.el.classList.toggle("behind", t < 0.22);
+      // The focused frame is opaque, sharp and topmost throughout.
+      f.el.style.opacity = String(0.2 + 0.8 * Math.pow(tVis, 0.8));
+      f.el.style.filter = "brightness(" + (0.62 + 0.38 * tVis) + ") saturate(" + (0.7 + 0.3 * tVis) + ")"
+        + (tVis < 0.35 ? " blur(" + ((0.35 - tVis) * 3.4).toFixed(2) + "px)" : "");
+      f.el.style.zIndex = String(f.renderZ);
+      f.el.classList.toggle("behind", t < 0.22 && boost < 0.5);
+      f.el.classList.toggle("focused", boost > 0.05);
     }
   }
 
@@ -1754,21 +1883,43 @@
   var photoPop = document.getElementById("photoPop");
   var popInner = document.getElementById("popInner");
   var popCaption = document.getElementById("popCaption");
-  var popTimer = null, popOpen = false, popIndex = 0;
+  var popTimer = null, popOpen = false, popIndex = 0, popAutoHideMs = 0;
+  // Opening a photo — by click, pinch or the auto demo — first
+  // spins that frame to the front centre (bringFrameToFront);
+  // advanceFocus() reveals the big photo once it has arrived and
+  // held there for a beat. popOpen is set immediately, so pinch /
+  // open-palm close gestures also work mid-spin (cancelling it).
   function showPhoto(idx, autoHideMs) {
     popOpen = true; popIndex = idx % frameObjs.length;
-    var f = frameObjs[idx % frameObjs.length];
+    var f = frameObjs[popIndex];
     popInner.innerHTML = f.imgURL ? '<img src="' + f.imgURL + '" alt="我的圣诞照片" />' : sceneSVG(f.kind);
     var bless = document.getElementById("blessing").value.trim();
     popCaption.textContent = bless || "圣诞快乐";
+    photoPop.classList.remove("show");
+    popAutoHideMs = autoHideMs || 0;
+    if (popTimer) { clearTimeout(popTimer); popTimer = null; }
+    bringFrameToFront(popIndex);
+  }
+  function revealPhoto() {
+    if (!popOpen) return;
     photoPop.classList.add("show");
     if (popTimer) clearTimeout(popTimer);
-    if (autoHideMs) popTimer = setTimeout(hidePhoto, autoHideMs);
+    if (popAutoHideMs) popTimer = setTimeout(hidePhoto, popAutoHideMs);
   }
   function hidePhoto() {
     popOpen = false;
     photoPop.classList.remove("show");
+    popAutoHideMs = 0;
+    focusRevealAt = 0;
     if (popTimer) { clearTimeout(popTimer); popTimer = null; }
+    if (focusPhase === "spin") {
+      // Closed mid-spin: abandon the trip to the front.
+      focusPhase = "release"; focusAnim = null;
+    } else if (focusPhase === "hold") {
+      // Brief hold at the front after closing, then the highlight
+      // fades and auto-rotation resumes (advanceFocus release).
+      focusHoldUntil = Math.min(focusHoldUntil, performance.now() + 450);
+    }
   }
   photoPop.addEventListener("click", function () { stopDemo(false); hidePhoto(); });
 
@@ -1785,7 +1936,7 @@
       f.imgURL = URL.createObjectURL(file);
       f.el.querySelector(".inner").innerHTML = '<img src="' + f.imgURL + '" alt="我的圣诞照片" />';
     });
-    toast("已换上你的照片，点相框放大看");
+    toast("已换上你的照片，点相框转到最前面放大");
     if (!exploded) setExploded(true);
   });
 
@@ -2465,11 +2616,20 @@
       pendingFireworks: pendingFireworks.slice(),
       fireworkLaunchCount: fireworkLaunchCount,
       handRollTarget: handRollTarget,
-      rotY: rotY, rotVel: rotVel, dragging: dragging,
-      handOn: handOn, demoOn: demoOn,
-      popOpen: popOpen, popIndex: popIndex,
+      rotY: rotY, rotVel: rotVel, dragging: dragging, tilt: tilt,
+      handOn: handOn, demoOn: demoOn, demoToken: demoToken,
+      demoBtnText: demoBtn.textContent,
+      frameAngle: frameAngle,
+      focusIdx: focusIdx, focusPhase: focusPhase, focusBoost: focusBoost,
+      focusAnim: focusAnim, focusHoldUntil: focusHoldUntil,
+      focusRevealAt: focusRevealAt, focusLastTs: focusLastTs,
+      popOpen: popOpen, popIndex: popIndex, popAutoHideMs: popAutoHideMs,
+      popShown: photoPop.classList.contains("show"),
+      popHTML: popInner.innerHTML, popCaption: popCaption.textContent,
       frames: frameObjs.map(function (f) {
-        return { sx: f.sx, sy: f.sy, front: f.front };
+        return { sx: f.sx, sy: f.sy, front: f.front,
+                 focusBoost: f.focusBoost, renderScale: f.renderScale,
+                 renderZ: f.renderZ };
       })
     };
     var results = [];
@@ -2585,6 +2745,9 @@
       var pinchLabel = routeHandGesture("", true, palmNear3);
       check("pinch opens nearest frame photo",
         popOpen === true && popIndex === 3 && pinchLabel.indexOf("打开照片") >= 0);
+      check("pinch spins selected frame to front before enlarging",
+        focusIdx === 3 && focusPhase === "spin"
+        && !photoPop.classList.contains("show"));
       routeHandGesture("", true, palmNear3); // held pinch: no re-toggle
       check("held pinch does not toggle photo", popOpen === true);
       // Releasing the pinch into an open palm must not close it yet.
@@ -2713,6 +2876,60 @@
         && treeP.some(function (q) { return q.glow && q.role === "spark"; })
         && treeP.every(function (q) { return !!q.role; }));
 
+      // --- clicking a frame behind the tree brings it to the front ---
+      hidePhoto(); clearFocusState();
+      exploded = false; morph = 0; morphFrom = 0; morphTo = 0;
+      CX = W / 2; CY = H * 0.585;
+      S = Math.max(1, Math.min(H * 0.185, W * 0.305));
+      tilt = 0.16; cosX = Math.cos(tilt); sinX = Math.sin(tilt);
+      frameAngle = 0;
+      var behindIdx = 2, bf = frameObjs[behindIdx];
+      rotY = Math.PI / 2 - bf.angle; // phase PI/2 = directly behind
+      updateFrames(0.016, performance.now());
+      check("frame starts behind tree, faded but still clickable",
+        bf.front < 0.06 && bf.el.classList.contains("behind")
+        && parseFloat(bf.el.style.opacity) < 0.3
+        && (document.body.classList.contains("ui-hidden")
+          || window.getComputedStyle(bf.el).pointerEvents !== "none"));
+      bf.el.click();
+      check("click starts spin to front, big photo not shown yet",
+        focusIdx === behindIdx && focusPhase === "spin"
+        && popOpen === true && popIndex === behindIdx
+        && !photoPop.classList.contains("show"));
+      var arriveTs = focusAnim.start + focusAnim.dur + 200;
+      updateFrames(0.016, arriveTs); // arrival: hold begins, reveal armed
+      updateFrames(0.016, arriveTs + 200); // reveal beat elapsed
+      var maxScale = Math.max.apply(null, frameObjs.map(function (f) {
+        return f.renderScale;
+      }));
+      var maxZ = Math.max.apply(null, frameObjs.map(function (f) {
+        return f.renderZ;
+      }));
+      check("clicked behind frame arrives front centre, enlarged, topmost, clear",
+        focusPhase === "hold" && bf.front > 0.98
+        && Math.abs(bf.sx - CX) < 3 && Math.abs(bf.sy - CY) < S * 0.4
+        && bf.renderScale === maxScale && bf.renderScale > 1.35
+        && bf.renderZ === maxZ && parseFloat(bf.el.style.opacity) === 1
+        && bf.el.classList.contains("focused")
+        && photoPop.classList.contains("show"));
+      var heldRot = rotY;
+      advanceAutoRotation(1);
+      check("focus hold pauses auto-rotation at the front", rotY === heldRot);
+      updateFrames(0.016, arriveTs + 3000); // past the brief front hold
+      check("brief hold ends and rotation resumes, photo still open",
+        focusPhase === "release" && photoPop.classList.contains("show"));
+      hidePhoto();
+      check("closing the photo hides the big photo",
+        !photoPop.classList.contains("show"));
+      updateFrames(1, arriveTs + 4000);
+      check("highlight fades and focus clears after release",
+        focusPhase === "" && focusIdx === -1 && focusBoost === 0);
+      rotVel = 0; dragging = false; exploded = false;
+      var resumeStart = rotY;
+      advanceAutoRotation(1 / 60);
+      check("auto-rotation resumes after photo focus", rotY > resumeStart);
+      clearFocusState();
+
       // --- auto-rotation never stops, in any mode ---
       // Simulate seconds of frames through the exact function
       // frame() calls; thresholds hold even at reduced-motion speed.
@@ -2781,12 +2998,31 @@
       fireworkLaunchCount = saved.fireworkLaunchCount;
       handRollTarget = saved.handRollTarget;
       rotY = saved.rotY; rotVel = saved.rotVel; dragging = saved.dragging;
+      tilt = saved.tilt;
       handOn = saved.handOn; demoOn = saved.demoOn;
+      demoToken = saved.demoToken;
+      demoBtn.textContent = saved.demoBtnText;
+      demoBtn.classList.toggle("active", saved.demoOn);
+      frameAngle = saved.frameAngle;
+      focusIdx = saved.focusIdx; focusPhase = saved.focusPhase;
+      focusBoost = saved.focusBoost; focusAnim = saved.focusAnim;
+      focusHoldUntil = saved.focusHoldUntil;
+      focusRevealAt = saved.focusRevealAt; focusLastTs = saved.focusLastTs;
+      if (popTimer) { clearTimeout(popTimer); popTimer = null; }
+      popOpen = saved.popOpen; popIndex = saved.popIndex;
+      popAutoHideMs = saved.popAutoHideMs;
+      popInner.innerHTML = saved.popHTML;
+      popCaption.textContent = saved.popCaption;
+      photoPop.classList.toggle("show", saved.popShown);
       frameObjs.forEach(function (f, i) {
         f.sx = saved.frames[i].sx; f.sy = saved.frames[i].sy;
         f.front = saved.frames[i].front;
+        f.focusBoost = saved.frames[i].focusBoost;
+        f.renderScale = saved.frames[i].renderScale;
+        f.renderZ = saved.frames[i].renderZ;
+        f.el.classList.toggle("focused",
+          i === saved.focusIdx && saved.focusBoost > 0.05);
       });
-      if (saved.popOpen) showPhoto(saved.popIndex, 0); else hidePhoto();
       syncBurstUI();
     }
     var ok = results.every(function (r) { return r.pass; });
@@ -2841,7 +3077,7 @@
       var dx = smoothPalm.x - prevPalm.x, dy = smoothPalm.y - prevPalm.y;
       speed = Math.hypot(dx, dy);
       var dead = isFist ? 0.0008 : 0.0015;
-      if (Math.abs(dx) > dead) {
+      if (Math.abs(dx) > dead && !isFocusLocked()) {
         rotY += dx * (isFist ? 6.8 : 4.2);
         rotVel = dx * (isFist ? 0.5 : 0.3);
       }
@@ -2924,6 +3160,7 @@
     lastX = e.clientX; lastY = e.clientY;
     dragMoved += Math.abs(dx) + Math.abs(dy);
     if (dragMoved > 6) {
+      cancelFocusForDrag();
       rotY += dx * 0.008;
       rotVel = dx * 0.0009;
       tilt = Math.min(0.6, Math.max(-0.12, tilt + dy * 0.003));

@@ -1350,6 +1350,7 @@ return '<button data-act="' + act + '"' + (arg!== null? ' data-arg="' + arg + '"
 }
 
 function renderMain(g) {
+if (app.tab === 'action') app.tab = 'main';
 var st = Logic.stageOf(g);
 g.log = g.log.map(function (e) { return /^【[^】]*月·[初中末]】/.test(e)? e: '【' + ['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'][g.month % 12] + '·' + ['初','中','末'][g.month % 3] + '】' + e;});
 if (g.cult > st.need) g.cult = st.need;

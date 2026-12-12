@@ -1666,7 +1666,14 @@ if (app.toast) {
 var toastKind = /成功|晋入|获得|进化|升至/.test(app.toast)? ['#4CAF50', '#a5d6a7']: (/失败|加重|不足|损毁|反噬|没有|已满|上限/.test(app.toast)? ['#F56C6C', '#ef9a9a']: ['#D4C4A8', '#e0e0e0']);
 h += '<div style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(30,38,35,.95);backdrop-filter:blur(8px);color:' + toastKind[1] + ';border:1px solid ' + toastKind[0] + ';padding:10px 16px;border-radius:12px;font-size:14px;font-weight:700;line-height:1.5;z-index:999;max-width:78%;width:max-content;text-align:center;box-shadow:0 0 12px ' + toastKind[0] + '40,0 8px 24px rgba(0,0,0,.35)">' + app.toast.split('\n').map(esc).join('<br>') + '</div>';
 }
+var scrollEls = root.querySelectorAll('.wd-backdrop, .wd-backdrop > div, .wd-backdrop > div > div');
+var savedScroll = [];
+scrollEls.forEach(function (el, i) { savedScroll[i] = el.scrollTop;});
+var rootScroll = root.scrollTop;
 root.innerHTML = h;
+var newScrollEls = root.querySelectorAll('.wd-backdrop, .wd-backdrop > div, .wd-backdrop > div > div');
+newScrollEls.forEach(function (el, i) { if (savedScroll[i]) el.scrollTop = savedScroll[i];});
+root.scrollTop = rootScroll;
 var log = document.getElementById('wd-log');
 if (log) log.scrollTop = log.scrollHeight;
 }

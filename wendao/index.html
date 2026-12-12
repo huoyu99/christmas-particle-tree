@@ -566,6 +566,15 @@ function petDisplayName(pet) {
 var p = PETS[pet.type];
 return pet.level >= 5? p.evo: p.name;
 }
+function petYieldText(pet, g) {
+var mult = (1 + 0.5 * (pet.level - 1)) * (pet.level >= 5 ? 2 : 1);
+if (pet.type === 'qingluan') return '当前月产草药 ' + Math.round(8 * mult) + ' 株';
+if (pet.type === 'linghu') return '当前月产灵石 ' + Math.round(12 * mult) + ' 枚';
+if (pet.type === 'xuangui') return '当前月产修为约 ' + Math.round(Logic.stageOf(g).base * 0.4 * mult);
+if (pet.type === 'qilin') return '当前月产草药 ' + Math.round(4 * mult) + ' 株、灵石 ' + Math.round(6 * mult) + ' 枚';
+if (pet.type === 'danlu') return '炼丹多产概率 ' + Math.round(([0,0.10,0.15,0.20,0.25,0.35][Math.min(pet.level,5)]) * 100) + '%';
+return '';
+}
 function petGrade(pet) {
 if (pet.type === 'qilin') return pet.level >= 5? '神兽': '异兽';
 return pet.level >= 5? '灵兽·成年形态': '灵兽';
@@ -1491,10 +1500,10 @@ return '<div style="display:flex;justify-content:space-between;align-items:cente
 h += card('<b style="font-size:16px">灵宠' + (bx.pet? ' · ' + petDisplayName(bx.pet) + ' ' + bx.pet.level + '级': '') + '</b>' +
 (bx.pet? '<span style="display:block;font-size:12px;color:#7a5a17;margin-top:2px">' + petGrade(bx.pet) + '</span>': '') +
 '<span style="display:block;font-size:12px;color:' + C.subInk + ';margin:3px 0 8px;line-height:1.5">' +
-(bx.pet? PETS[bx.pet.type].desc + '，经验 ' + bx.pet.exp + '/50，5级进化为' + PETS[bx.pet.type].evo + '产出翻倍。'
+(bx.pet? PETS[bx.pet.type].desc + '。' + petYieldText(bx.pet, g) + '，经验 ' + bx.pet.exp + '/50' + (bx.pet.level < 5? '，5级进化为' + PETS[bx.pet.type].evo + '产出翻倍': '') + '，10级满级。'
 : '暂无灵宠。灵宠蛋现有 ' + bx.petEggs + ' 枚，机遇可拾得，也可购买。') + '</span>' +
 (bx.pet
-? '<button data-act="feedPet" style="' + C.btn + '">喂养（5草药）</button>' +
+? '<button data-act="feedPet" ' + (bx.pet.level >= 10? 'disabled': '') + ' style="' + C.btn + (bx.pet.level >= 10? ';opacity:.45': '') + '">' + (bx.pet.level >= 10? '已满级（10级）': '喂养（' + (5 * bx.pet.level) + '草药，经验+25）') + '</button>' +
 '<button data-act="releasePet" style="' + C.btn + ';margin-top:8px">放生灵宠</button>'
 : '<button data-act="hatch" ' + (bx.petEggs > 0? '': 'disabled') + ' style="' + C.btn + (bx.petEggs > 0? '': ';opacity:.45') + '">孵化灵宠蛋（现有' + bx.petEggs + '枚）</button>' +
 '<button data-act="buyEgg" style="' + C.btn + ';margin-top:8px">购买灵宠蛋（150灵石）</button>' +
@@ -1746,15 +1755,17 @@ save();
 else if (act === 'feedPet') {
 ensureExtra();
 if (!app.extra.pet) { toast('暂无灵宠'); return; }
-if (g.herbs < 5) { toast('草药不足，需要5株');}
+var feedCost = 5 * app.extra.pet.level;
+if (app.extra.pet.level >= 10) { toast('灵宠已满级'); }
+else if (g.herbs < feedCost) { toast('草药不足，需要' + feedCost + '株');}
 else {
-g.herbs -= 5; app.extra.pet.exp += 25; app.extra.pet.fed = (app.extra.pet.fed || 0) + 5;
+g.herbs -= feedCost; app.extra.pet.exp += 25; app.extra.pet.fed = (app.extra.pet.fed || 0) + feedCost;
 var msgP = '喂养' + PETS[app.extra.pet.type].name + '，经验+25。';
 if (app.extra.pet.exp >= 50) {
 app.extra.pet.exp -= 50; app.extra.pet.level += 1;
-msgP += app.extra.pet.level === 5? '灵宠进化为成年形态，产出翻倍！': '灵宠升至' + app.extra.pet.level + '级！';
+msgP += (app.extra.pet.level === 5? '灵宠进化为成年形态，产出翻倍！': '灵宠升至' + app.extra.pet.level + '级！') + petYieldText(app.extra.pet, g) + '。';
 }
-logWeb(g, msgP); save();
+logWeb(g, msgP); save(); toast(msgP);
 }
 }
 else if (act === 'releasePet') {

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>问道长生 · 网页试玩版</title><style>body{background:#10130f;margin:0;padding:14px;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}</style><script>window.hatchWidget={_s:JSON.parse(localStorage.getItem("wd-save")||"null"),getState:function(d){return this._s||d},setState:function(s){this._s=s;try{localStorage.setItem("wd-save",JSON.stringify(s))}catch(e){}}};</script></head><body>
-<style>html,body{height:100%;overflow:hidden}#wd-root{display:flex;flex-direction:column;height:calc(100dvh - 28px);overflow:hidden}#wd-scroll{flex:1;overflow-y:auto;min-height:0}</style><div id="wd-root" style="box-sizing:border-box;max-width:540px;margin:0 auto;position:relative;background:#191d1a;color:#f3ead8;border-radius:16px;padding:18px 16px;font-family:inherit"></div>
+<style>html,body{height:100%;overflow:hidden}#wd-root{display:flex;flex-direction:column;height:calc(100dvh - 28px);overflow-y:auto}#wd-root>*{flex-shrink:0}#wd-scroll{flex:1;overflow-y:auto;min-height:0}</style><div id="wd-root" style="box-sizing:border-box;max-width:540px;margin:0 auto;position:relative;background:#191d1a;color:#f3ead8;border-radius:16px;padding:18px 16px;font-family:inherit"></div>
 <script>
 var Logic = (function () {
 // 《问道长生》核心逻辑：纯函数式状态推进，可在 Node 下跑模拟测试。
@@ -991,7 +991,7 @@ if (!x.yearEvent &&!g.over) x.yearEvent = makeYearEvent(year);
 }
 var stNow = Logic.stageOf(g);
 if (g.cult > stNow.need * 1.5) g.cult = Math.floor(stNow.need * 1.5);
-if (!g.over && actionId !== 'heal' && g.injury > 0 && months > 0 && Math.random() < g.injury * 0.02) {
+if (!g.over && actionId !== 'heal' && g.injury > 0 && months > 0 && Math.random() < [0, 0.002, 0.01, 0.04][g.injury]) {
 g.over = true;
 g.ending = '带伤行动，伤势骤然发作，倒在了半路上。这一世止步于' + stNow.name + '，来世再续长生路。';
 logWeb(g, '伤势发作，你眼前一黑，再没能站起来。');
@@ -1336,7 +1336,7 @@ var injuryStyle = [
 'color:#e5484d;font-weight:700;font-size:15px;letter-spacing:2px;text-decoration:underline'
 ][g.injury];
 var h = '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div>';
-h += '<div style="font-size:22px;font-weight:700">' + esc(g.playerName || '沈青') + '（' + (g.playerGender || '男') + '）· ' + st.name + '</div>';
+h += '<div style="font-size:19px;font-weight:700;white-space:nowrap">' + esc(g.playerName || '沈青') + '（' + (g.playerGender || '男') + '）· ' + st.name + '</div>';
 h += '<div style="font-size:12px;color:' + C.muted + ';margin-top:2px">天元历' + year + '年 · 第' + (g.month % 12 + 1) + '月' + (g.rebirths? ' · 第' + (g.rebirths + 1) + '世': '') + '</div></div>';
 h += '<div style="display:flex;gap:6px;flex:0 0 auto">' +
 '<button data-act="help" style="' + C.btn + ';width:auto;padding:6px 14px;font-size:13px;border-radius:999px">玩法说明</button>' +

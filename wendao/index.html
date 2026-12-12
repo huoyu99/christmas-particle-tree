@@ -936,8 +936,8 @@ var pool = [
 { label: '出山猎兽', fx: { stones: 120, injury: 1}, out: '猎得不少妖兽材料，也受了伤。'},
 { label: '暂避坊市', fx: { stones: -40}, out: '在坊市躲了半月，破财消灾。'}]},
 { name: '灵气潮汐', text: '灵气潮汐如期而至，灵脉喷涌。', choices: [
-{ label: '闭关冲刺', fx: { cult: 120}, out: '借潮汐之力，修为大涨。'},
-{ label: '扩种灵田', fx: { herbs: 15}, out: '草药疯长，收获颇丰。'}]},
+{ label: '闭死关', tag: '激进 / 苦修', sub: '借潮汐之力闭关，修为大涨。（修为 +120）', fx: { cult: 120}, out: '借潮汐之力，修为大涨。（修为 +120）'},
+{ label: '引灵入田', tag: '稳健 / 经营', sub: '引潮汐灵气滋养灵田，草药疯长。（草药 +15）', fx: { herbs: 15}, out: '草药疯长，收获颇丰。（草药 +15）'}]},
 { name: app.extra.sectJoined? '宗门大比': '散修论道', text: app.extra.sectJoined? '宗门年轻一辈大比，师兄师姐皆已下场。': '山下坊市摆起论道台，散修们切磋斗法、交流心得。', choices: [
 { label: '下场切磋', fx: { cult: 60, stones: 60, injury: 1}, out: '胜负各半，名声倒是传开了。'},
 { label: '观礼悟道', fx: { dao: 5, cult: 30}, out: '看他人斗法，颇有所悟。'}]},
@@ -1414,7 +1414,7 @@ h += '<div style="font-family:\'Songti SC\',STSong,serif;font-size:22px;font-wei
 h += '<div style="font-size:12px;color:' + C.muted + ';margin-top:2px">天元历' + year + '年 · ' + (g.month % 12 + 1) + '月' + (app.extra.yearTag? ' <span style="color:' + (/旱|兽潮/.test(app.extra.yearTag)? '#e08a8a;border:1px solid rgba(201,106,106,.6)': /丰|潮汐/.test(app.extra.yearTag)? '#8fceA6;border:1px solid rgba(94,156,118,.6)': '#e3c98f;border:1px solid rgba(199,160,89,.6)') + ';border-radius:999px;padding:0 8px;font-size:11px">' + app.extra.yearTag + '</span>': '') + (g.rebirths? ' · 第' + (g.rebirths + 1) + '世': '') + '</div></div>';
 h += '<div style="position:relative;flex:0 0 auto"><button data-act="menuToggle" style="' + C.btn + ';width:auto;padding:6px 14px;font-size:14px;border-radius:999px">≡ 菜单</button>' +
 (app.extra.menuView? '<div style="position:absolute;right:0;top:42px;z-index:40;background:#1E2220;border:1px solid rgba(199,160,89,.4);border-radius:12px;padding:6px;min-width:140px;box-shadow:0 12px 32px rgba(0,0,0,.6)">' +
-'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.26</button>' +
+'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.27</button>' +
 '<button data-act="help" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">玩法说明</button>' +
 '<button data-act="restart" style="display:block;width:100%;background:none;border:0;color:#c96a6a;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">重开</button></div>': '') + '</div></div>';
 var ratio = Math.min(100, Math.round(g.cult / st.need * 100));
@@ -1776,7 +1776,15 @@ modalBtn('secret', 'leave', sec.loot > 0? '见好就收，离开秘境': '<span 
 } else if (app.extra.yearEvent) {
 var ye = app.extra.yearEvent;
 var ybtns = '';
-ye.choices.forEach(function (ch, i) { ybtns += modalBtn('yearEvent', i, ch.label, false);});
+ye.choices.forEach(function (ch, i) {
+var fxNames = { cult: '修为', stones: '灵石', herbs: '草药', pills: '聚气丹', dao: '道心', karma: '因果', injury: '气血受损'};
+var fxText = Object.keys(ch.fx || {}).map(function (k) { return k === 'injury'? '进入[气息紊乱]': fxNames[k] + ' ' + (ch.fx[k] > 0? '+': '') + ch.fx[k];}).join('，');
+var col = ch.fx && ch.fx.cult? '#5E9C76': '#C7A059';
+ybtns += '<button data-act="yearEvent" data-arg="' + i + '" style="width:100%;box-sizing:border-box;background:#232826;color:#E0E0E0;border:1px solid rgba(199,160,89,.3);border-left:3px solid ' + col + ';border-radius:12px;padding:12px 14px;margin-top:9px;font:inherit;cursor:pointer;text-align:left">' +
+'<span style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">' + ch.label + '</b>' +
+(ch.tag? '<span style="font-size:10px;color:' + col + ';border:1px solid ' + col + ';border-radius:999px;padding:2px 8px">[ ' + ch.tag + ' ]</span>': '') + '</span>' +
+'<span style="display:block;font-size:12px;color:#A3A3A3;margin-top:4px">' + (ch.sub || fxText) + '</span></button>';
+});
 h += modal(ye.title, esc(ye.text), ybtns);
 } else if (g.stage >= 2 &&!app.extra.technique) {
 var techCards = [
@@ -2451,7 +2459,7 @@ if (e.detail && e.detail.state) { app = e.detail.state; render();}
 checkOffline();
 maybeMorning();
 render();
-try { var lastV = localStorage.getItem('wendao-version'); if (lastV !== 'v0.26') { localStorage.setItem('wendao-version', 'v0.26'); toast('已更新至 v0.26'); } } catch (e) {}
+try { var lastV = localStorage.getItem('wendao-version'); if (lastV !== 'v0.27') { localStorage.setItem('wendao-version', 'v0.27'); toast('已更新至 v0.27'); } } catch (e) {}
 })();
 </script>
 

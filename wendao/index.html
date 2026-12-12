@@ -1505,11 +1505,11 @@ var emode = { normal: ['稳妥探索', 1], deep: ['深入险地', 2], ruin: ['�
 h += '<div class="wd-backdrop" data-close="exploreConfirm" style="position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(3px);z-index:90;display:flex;align-items:center;justify-content:center;padding:20px"><div style="width:min(92vw,420px);background:#1E2220;border:1px solid rgba(199,160,89,.45);border-radius:16px;padding:20px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.6)">' +
 '<div style="font-family:Songti SC,serif;font-size:19px;color:#C7A059;letter-spacing:2px">【' + ereg.name + (ec.mode === 'ruin'? ' · 地下遗迹': '') + '】</div>' +
 (ec.mode === 'ruin'
-? '<p style="color:#D8DCD9;font-size:14px;line-height:1.9;text-align:left">你将消耗 1 条线索，开启' + ereg.name + '深处沉封的遗迹。此行耗时 <b style="color:#e3c98f">3个月</b>，九死一生，但机缘逆天。</p>'
+? '<p style="color:#D8DCD9;font-size:14px;line-height:1.9;text-align:left">你将消耗 1 条线索，开启' + ereg.name + '深处沉封的遗迹。此行耗时 <b style="color:#e3c98f">3个月</b>，极易气血受损或折损寿元，但机缘逆天。</p>'
 : ec.mode === 'deep'
 ? '<p style="color:#D8DCD9;font-size:14px;line-height:1.9;text-align:left">你将深入' + ereg.name + '腹地，耗时 <b style="color:#e3c98f">2个月</b>。此地危机四伏，极可能负伤，但也可能寻得遗迹线索与稀有材料。</p>'
 : '<p style="color:#D8DCD9;font-size:14px;line-height:1.9;text-align:left">你将花费 <b style="color:#e3c98f">1个月</b>在' + ereg.name + '外围搜寻。虽无大造化，但保底有所收获。</p>') +
-(ec.mode === 'deep'? '<p style="color:#e08a8a;font-size:13px">此地危机四伏，强行深入恐致气血受损，是否前往？</p>': '') +
+(ec.mode === 'ruin'? '<div style="margin:4px 0 2px"><span style="color:#e3c98f;border:1px solid rgba(199,160,89,.6);border-radius:999px;padding:2px 12px;font-size:12px">📜 遗迹线索 -1</span></div>': '') +
 '<div style="display:flex;gap:8px;margin-top:14px"><button data-act="exploreConfirmYes" style="' + C.btn + ';background:rgba(199,160,89,.2);border:1px solid #C7A059;color:#e3c98f">' + (ec.mode === 'ruin'? '开启遗迹': ec.mode === 'deep'? '确定深入': '确定前往') + '</button>' +
 '<button data-act="exploreConfirmNo" style="' + C.btn + '">' + (ec.mode === 'ruin'? '暂不探查': ec.mode === 'deep'? '从长计议': '取消') + '</button></div></div></div>';
 }

@@ -1389,6 +1389,17 @@ return '<div style="position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-fi
 '<div style="font-family:\'Songti SC\',STSong,serif;font-size:19px;font-weight:700;text-align:center;color:#C7A059;letter-spacing:1px;margin-bottom:10px">' + title + '</div>' +
 '<p style="font-size:14px;line-height:1.7;margin:0 0 8px">' + body + '</p>' + buttonsHtml + '</div></div>';
 }
+function fxText(fx) {
+var names = { cult: '修为', stones: '灵石', herbs: '草药', pills: '聚气丹', ore: '矿石', dao: '道心', karma: '因果', luck: '气运', root: '根骨', insight: '悟性', lifeMonths: '寿元(月)'};
+return Object.keys(fx || {}).map(function (k) { return k === 'injury'? (fx[k] > 0? '进入[气息紊乱]': '气息平复'): (names[k] || k) + ' ' + (fx[k] > 0? '+': '') + fx[k];}).join('，');
+}
+function choiceBtn(act, i, ch) {
+var col = ch.fx && ch.fx.cult? '#5E9C76': (ch.fx && ch.fx.injury > 0? '#c96a5a': '#C7A059');
+var sub = fxText(ch.fx);
+return '<button data-act="' + act + '" data-arg="' + i + '" style="width:100%;box-sizing:border-box;background:#232826;color:#E0E0E0;border:1px solid rgba(199,160,89,.3);border-left:3px solid ' + col + ';border-radius:12px;padding:12px 14px;margin-top:9px;font:inherit;cursor:pointer;text-align:left">' +
+'<b style="font-size:15px">' + ch.label + '</b>' +
+(sub? '<span style="display:block;font-size:12px;color:#A3A3A3;margin-top:4px">' + sub + '</span>': '') + '</button>';
+}
 function modalBtn(act, arg, label, primary) {
 return '<button data-act="' + act + '"' + (arg!== null? ' data-arg="' + arg + '"': '') + ' style="width:100%;box-sizing:border-box;background:' + (primary? 'rgba(110,43,35,.45)': '#232826') + ';color:#E0E0E0;border:1px solid ' + (primary? 'rgba(201,106,90,.6)': 'rgba(199,160,89,.3)') + ';border-left:3px solid ' + (primary? '#c96a5a': '#C7A059') + ';border-radius:12px;padding:13px 14px;margin-top:9px;font:inherit;font-size:14px;cursor:pointer;text-align:left">' + label + '</button>';
 }
@@ -1715,14 +1726,14 @@ modalBtn('offlineClaim', '2', '激励翻倍领取（试玩版直接翻倍）', t
 } else if (app.extra.morning!== null && app.extra.morning!== undefined) {
 var me = MORNING_EVENTS[app.extra.morning];
 h += modal('\u3010\u6d1e\u5e9c\u6668\u95f4\u00b7' + me.kind + '\u3011', esc(me.text),
-me.choices.map(function (c, i) { return modalBtn('morning', String(i), c.label, i === me.choices.length - 1);}).join(''));
+me.choices.map(function (c, i) { return choiceBtn('morning', i, c);}).join(''));
 } else if (app.extra.techEvent) {
 var te = app.extra.techEvent;
 if (te === 'good') h += modal('', '灵光乍现，功法运转忽然通畅。如何把握这一瞬？',
 modalBtn('techEvent', 'now', '立即消化（熟练度+15）', false) +
 modalBtn('techEvent', 'later', '保留感悟（下次参悟熟练度+30%）', true));
 else if (te === 'fire') h += modal('', '真气忽然紊乱，经脉隐隐作痛。',
-modalBtn('techEvent', 'push', '硬撑冲关（熟练度+20，伤势+1）', false) +
+modalBtn('techEvent', 'push', '硬撑冲关（熟练度+20，进入[气息紊乱]）', false) +
 modalBtn('techEvent', 'stop', '停功调息（无事发生）', true));
 else h += modal('', '耳边似有低语，扰你心神。',
 modalBtn('techEvent', 'push', '守心硬撑（熟练度+20，道心-3）', false) +
@@ -1848,14 +1859,14 @@ modalBtn('restartYes', null, '确认重开', true) + modalBtn('restartNo', null,
 } else if (app.extra.chainEvent) {
 var cev = CHAIN_DEFS[app.extra.chainEvent];
 var cbtns = '';
-cev.choices.forEach(function (ch, i) { cbtns += modalBtn('chain', i, ch.label, false);});
+cev.choices.forEach(function (ch, i) { cbtns += choiceBtn('chain', i, ch);});
 h += modal('', esc(cev.text), cbtns);
 } else if (g.pendingEvent!== null && g.pendingEvent!== undefined) {
 var ev = typeof g.pendingEvent === 'string'
 ? (GENDER_EVENTS[g.playerGender || '男'] || [])[parseInt(g.pendingEvent.split(':')[1], 10)]
 : Logic.EVENTS[g.pendingEvent];
 var btns = '';
-ev.choices.forEach(function (ch, i) { btns += modalBtn('event', i, ch.label, false);});
+ev.choices.forEach(function (ch, i) { btns += choiceBtn('event', i, ch);});
 h += modal('【' + ev.title + '】', esc(ev.text), btns);
 } else if (g.pendingRescue) {
 h += modal('突破失败', '真气反噬，修为损失' + g.pendingRescue.lost + '。冥冥中似有一线生机……',

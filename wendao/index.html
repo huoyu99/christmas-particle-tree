@@ -1597,11 +1597,13 @@ modalBtn('marketDeal', null, '确认' + (side === 'sell' ? '出售' : '购买') 
 }
 
 if (app.tab !== 'action') h += '<button data-act="tab" data-arg="action" style="width:100%;background:none;border:none;color:#8a948e;font:inherit;font-size:13px;padding:12px 0 6px;cursor:pointer">[ 返回行动 ]</button></div></div></div>';
+if (!app.extra.sectView) {
 h += '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-top:12px">';
 [['action', '行动'], ['build', '经营洞府'], ['market', '坊市'], ['bag', '功法法宝']].forEach(function (t) {
 h += '<button data-act="tab" data-arg="' + t[0] + '" style="' + C.btn + (app.tab === t[0]? ';background:#3f7d6b;border-color:#3f7d6b;color:#fff': '') + '">' + t[1] + '</button>';
 });
 h += '</div>';
+}
 
  if (app.extra.offline) {
 var off = app.extra.offline;

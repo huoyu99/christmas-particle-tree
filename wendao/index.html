@@ -568,7 +568,7 @@ var PETS = {
 qingluan: { name: '青鸾', evo: '青鸾灵使', func: '灵植', grade: '灵兽', rate: 30, desc: '主打草药产出（基础月产 8 株）', yield: 'herbs'},
 linghu: { name: '灵狐', evo: '九尾灵狐', func: '聚财', grade: '灵兽', rate: 30, desc: '主打灵石产出（基础月产 12 枚）', yield: 'stones'},
 xuangui: { name: '玄龟', evo: '玄甲灵龟', func: '静修', grade: '灵兽', rate: 30, desc: '主打修为产出（每月随当前境界提升）', yield: 'cult'},
-danlu: { name: '丹炉灵鼠', evo: '丹火灵鼠', func: '炼丹', grade: '异兽', rate: 0, desc: '炼丹辅助：每月首次炼丹多产概率随等级提升，5级进化后炼丹失败返还草药', yield: 'none'},
+danlu: { name: '丹炉灵鼠', evo: '丹火灵鼠', func: '炼丹', grade: '异兽', rate: 0, desc: '炼丹辅助：每月首次每月首次炼丹多产机缘随品阶提升，5级进化后炼丹失败返还草药', yield: 'none'},
 qilin: { name: '火麒麟幼崽', evo: '火麒麟', func: '祥瑞', grade: '异兽', rate: 10, desc: '均衡双产（基础月产草药 4 株、灵石 6 枚）', yield: 'both'}
 };
 function petDisplayName(pet) {
@@ -581,7 +581,7 @@ if (pet.type === 'qingluan') return '当前月产草药 ' + Math.round(8 * mult)
 if (pet.type === 'linghu') return '当前月产灵石 ' + Math.round(12 * mult) + ' 枚';
 if (pet.type === 'xuangui') return '当前月产修为约 ' + Math.round(Logic.stageOf(g).base * 0.4 * mult);
 if (pet.type === 'qilin') return '当前月产草药 ' + Math.round(4 * mult) + ' 株、灵石 ' + Math.round(6 * mult) + ' 枚';
-if (pet.type === 'danlu') return '炼丹多产概率 ' + Math.round(([0,0.10,0.15,0.20,0.25,0.35][Math.min(pet.level,5)]) * 100) + '%';
+if (pet.type === 'danlu') return '炼丹多产机缘 ' + Math.round(([0,0.10,0.15,0.20,0.25,0.35][Math.min(pet.level,5)]) * 100) + '%';
 return '';
 }
 function petGrade(pet) {
@@ -885,7 +885,7 @@ return { text: text, check: step.check, fx: step.fx, reward: step.reward };
 });
 }
 var GOALS = [
-{ text: '目标：修炼到炼气五层，解锁招募弟子', check: function (g) { return g.stage >= 4;}, fx: { stones: 100}, reward: '灵石+100'},
+{ text: '目标：修炼到炼气五层，可招募弟子', check: function (g) { return g.stage >= 4;}, fx: { stones: 100}, reward: '灵石+100'},
 { text: '目标：聚灵阵升到2级', check: function (g) { return g.buildings.array >= 2;}, fx: { pills: 2}, reward: '聚气丹+2'},
 { text: '目标：攒够500灵石（为筑基丹做准备）', check: function (g) { return g.stones >= 500;}, fx: { dao: 3}, reward: '道心+3'},
 { text: '目标：突破筑基', check: function (g) { return g.stage >= 9;}, fx: { stones: 300}, reward: '灵石+300'},
@@ -1105,7 +1105,7 @@ if (!reg) return;
 if (g.stage < reg.need) { toast(reg.name + '需' + reg.needText + '，你现在' + Logic.stageOf(g).name); return;}
 if (g.pendingEvent!== null && g.pendingEvent!== undefined) { toast('先处理眼前的事'); return;}
 var months = mode === 'normal'? 1: (mode === 'deep'? 2: 3);
-if (mode === 'ruin' && x.clues < 1 && g.stage < 4) { toast('遗迹探查需持有线索（探索保底/事件链可得）或炼气五层'); return;}
+if (mode === 'ruin' && x.clues < 1 && g.stage < 4) { toast('遗迹探查需持有线索（探索或机缘可得）或炼气五层'); return;}
 if (mode === 'ruin' && x.clues > 0) x.clues -= 1;
 var bm = g.month, bc = g.cult, bp = g.pills;
 x._region = regionId;
@@ -1153,37 +1153,37 @@ x._region = null;
 save();
 }
 var CHAIN_DEFS = {
-gudong: { title: '事件链 · 残缺地图', text: '古洞遗蜕中带出的残缺地图，近日你越看越觉得指向断剑谷某处。地图边缘有一行小字：剑修坐化之地，非有缘者不入。',
+gudong: { title: '机缘 · 残缺地图', text: '古洞遗蜕中带出的残缺地图，近日你越看越觉得指向断剑谷某处。地图边缘有一行小字：剑修坐化之地，非有缘者不入。',
 choices: [
-{ label: '按图去断剑谷探查（耗2月）', fx: { stones: 120, cult: 60}, out: '按图索骥，找到剑修遗迹一角，得灵石与剑意感悟。事件链完结。', months: 2, ore: 3},
-{ label: '把地图卖给坊市', fx: { stones: 80}, out: '坊市掌柜出价八十灵石，地图易主。机缘让给了别人。事件链完结。'},
-{ label: '先收着，日后再说', fx: { dao: 2}, out: '地图压在箱底，机缘未至。事件链暂告段落。'}]},
-sanxiu: { title: '事件链 · 故人再会', text: '当年你救过的散修寻上门来，伤已痊愈，还带了谢礼。他说：滴水之恩，涌泉相报。往后东荒一带，有事招呼一声。',
+{ label: '按图去断剑谷探查（耗2月）', fx: { stones: 120, cult: 60}, out: '按图索骥，找到剑修遗迹一角，得灵石与剑意感悟。此段因果已了。', months: 2, ore: 3},
+{ label: '把地图卖给坊市', fx: { stones: 80}, out: '坊市掌柜出价八十灵石，地图易主。机缘让给了别人。此段因果已了。'},
+{ label: '先收着，日后再说', fx: { dao: 2}, out: '地图压在箱底，机缘未至。机缘未至，暂且按下。'}]},
+sanxiu: { title: '因果 · 故人再会', text: '当年你救过的散修寻上门来，伤已痊愈，还带了谢礼。他说：滴水之恩，涌泉相报。往后东荒一带，有事招呼一声。',
 choices: [
-{ label: '收下谢礼，结为知交', fx: { stones: 60, herbs: 8, karma: 4}, out: '两人把酒言欢，从此东荒多了一个可托付的人。事件链完结。'},
-{ label: '谢礼不必，情义记下', fx: { dao: 5, karma: 4}, out: '他深深一揖：道友高义。事件链完结。'}]},
-sanxiuBad: { title: '事件链 · 因果清算', text: '当年你见死不救的散修，如今竟筑基成功，找上门来。他站在山门外，冷冷道：当年之赐，今日来还。',
+{ label: '收下谢礼，结为知交', fx: { stones: 60, herbs: 8, karma: 4}, out: '两人把酒言欢，从此东荒多了一个可托付的人。此段因果已了。'},
+{ label: '谢礼不必，情义记下', fx: { dao: 5, karma: 4}, out: '他深深一揖：道友高义。此段因果已了。'}]},
+sanxiuBad: { title: '因果 · 旧账清算', text: '当年你见死不救的散修，如今竟筑基成功，找上门来。他站在山门外，冷冷道：当年之赐，今日来还。',
 choices: [
-{ label: '赔灵石了结恩怨（耗100灵石）', fx: { stones: -100, karma: 2}, out: '灵石奉上，恩怨两清。他转身离去，再未回头。事件链完结。'},
-{ label: '硬碰硬，斗一场', fx: { injury: 1, cult: 50, dao: 3}, out: '一场恶斗，你带伤逼退了他，斗法心得大涨。事件链完结。'},
-{ label: '闭门不见，装作不在', fx: { dao: -4, karma: -2}, out: '他在山门外站了一夜，天明离去。道心蒙尘。事件链完结。'}]},
-yaoshou: { title: '事件链 · 灵脉异动', text: '妖兽袭田的源头查清了：后山灵脉异动，灵气外泄引来妖兽。若布阵引导，灵田受益；若放任，妖兽还会再来。',
+{ label: '赔灵石了结恩怨（耗100灵石）', fx: { stones: -100, karma: 2}, out: '灵石奉上，恩怨两清。他转身离去，再未回头。此段因果已了。'},
+{ label: '硬碰硬，斗一场', fx: { injury: 1, cult: 50, dao: 3}, out: '一场恶斗，你带伤逼退了他，斗法心得大涨。此段因果已了。'},
+{ label: '闭门不见，装作不在', fx: { dao: -4, karma: -2}, out: '他在山门外站了一夜，天明离去。道心蒙尘。此段因果已了。'}]},
+yaoshou: { title: '机缘 · 灵脉异动', text: '妖兽袭田的源头查清了：后山灵脉异动，灵气外泄引来妖兽。若布阵引导，灵田受益；若放任，妖兽还会再来。',
 choices: [
-{ label: '花80灵石布阵引脉入田', fx: { stones: -80, herbs: 15}, out: '灵脉入田，草药疯长。事件链完结。'},
-{ label: '斩断灵脉，一劳永逸', fx: { stones: 50, karma: -2}, out: '灵脉断，妖兽散，你顺手采了些灵石。事件链完结。'},
-{ label: '放任自然', fx: { dao: 3}, out: '天道自有安排。事件链完结。'}]},
-guren: { title: '事件链 · 故人命运', text: '故人来信之后数月，你终于得知他的下落：他已在东荒站稳脚跟，托人带话——当年之约，他一直记得。',
+{ label: '花80灵石布阵引脉入田', fx: { stones: -80, herbs: 15}, out: '灵脉入田，草药疯长。此段因果已了。'},
+{ label: '斩断灵脉，一劳永逸', fx: { stones: 50, karma: -2}, out: '灵脉断，妖兽散，你顺手采了些灵石。此段因果已了。'},
+{ label: '放任自然', fx: { dao: 3}, out: '天道自有安排。此段因果已了。'}]},
+guren: { title: '前尘 · 故人命运', text: '故人来信之后数月，你终于得知他的下落：他已在东荒站稳脚跟，托人带话——当年之约，他一直记得。',
 choices: [
 { label: '回信相约，来日再会', fx: { dao: 4, karma: 3}, out: '有些人，走散了还会重逢。这段缘分已了，化作一枚道心印记，将随你转入下一世。'},
-{ label: '寄些灵石资助（耗50灵石）', fx: { stones: -50, karma: 5}, out: '雪中送炭，情义更重。事件链完结。'}]},
-gurenBad: { title: '事件链 · 故人命运', text: '故人来信你未赴约。数月后传来消息：他遭了变故，远走他乡，临行前托人问你一句——为何不来？',
+{ label: '寄些灵石资助（耗50灵石）', fx: { stones: -50, karma: 5}, out: '雪中送炭，情义更重。此段因果已了。'}]},
+gurenBad: { title: '前尘 · 故人命运', text: '故人来信你未赴约。数月后传来消息：他遭了变故，远走他乡，临行前托人问你一句——为何不来？',
 choices: [
-{ label: '托人带去灵石与歉意（耗60灵石）', fx: { stones: -60, karma: 2, dao: -2}, out: '歉意送到，人已远去。有些遗憾，只能带入下一世。事件链完结。'},
-{ label: '沉默以对', fx: { dao: -4}, out: '你望着山外，久久无言。事件链完结。'}]},
-sectTrial: { title: '事件链 · 师门考验', text: '宗门长老召见：你入门以来勤勉有加。今日考验你一件事——下山查访灵脉异动，回来复命。',
+{ label: '托人带去灵石与歉意（耗60灵石）', fx: { stones: -60, karma: 2, dao: -2}, out: '歉意送到，人已远去。有些遗憾，只能带入下一世。此段因果已了。'},
+{ label: '沉默以对', fx: { dao: -4}, out: '你望着山外，久久无言。此段因果已了。'}]},
+sectTrial: { title: '道心试炼 · 师门考验', text: '宗门长老召见：你入门以来勤勉有加。今日考验你一件事——下山查访灵脉异动，回来复命。',
 choices: [
-{ label: '领命下山（耗2月）', fx: { cult: 60, dao: 3}, out: '查访归来，长老点头：可堪造就。宗门贡献大涨。事件链推进。', months: 2, contrib: 30},
-{ label: '推说修炼要紧', fx: { cult: 40, dao: -2}, out: '长老淡淡道：也罢。事件链暂告段落。'}]}
+{ label: '领命下山（耗2月）', fx: { cult: 60, dao: 3}, out: '查访归来，长老点头：可堪造就。宗门贡献大涨。师门因果更深一层。', months: 2, contrib: 30},
+{ label: '推说修炼要紧', fx: { cult: 40, dao: -2}, out: '长老淡淡道：也罢。机缘未至，暂且按下。'}]}
 };
 function maybeChainEvent(g) {
 var x = app.extra;
@@ -1265,7 +1265,7 @@ h += sec('境界与突破',
 '炼气一层 → 炼气九层 → 筑基 → 金丹。修为攒满后点「突破」，可选稳扎稳打 / 冒险冲关 / 服丹辅助。' +
 '炼气九层突破筑基需筑基丹（或聚灵阵3级），筑基圆满结丹需结丹灵物。突破失败会掉修为，伤势也会加重。');
 h += sec('行动与经营',
-'打坐涨修为，打理灵田收草药，炼丹把草药变聚气丹，山河探索四区域碰机缘也可能受伤（青竹山/落霞坊开局，断剑谷炼气三层，寒潭秘境筑基初期；普通1月/深入2月/遗迹2-3月，连续3次无收获第4次保底），闭关修为×1.5但耗半年。' +
+'打坐涨修为，打理灵田收草药，炼丹把草药变聚气丹，山河探索四区域碰机缘也可能受伤（青竹山/落霞坊开局，断剑谷炼气三层，寒潭秘境筑基初期；普通1月/深入2月/遗迹2-3月，连续3次无收获，第4次机缘必至），闭关修为×1.5但耗半年。' +
 '经营洞府扩建灵田、聚灵阵、丹房、洞府；炼气五层后可招募弟子（各有姓名、出身与特质）被动产出。两条材料链：草药→炼丹，矿石→炼器（探索可采、坊市可买）。坊市卖草药、丹药、矿石赚灵石，行情每年波动。<br>' +
 '关掉游戏洞府也在运转：上线可领取离线累积（12小时后衰减、48小时封顶，可激励翻倍）；每天首次上线还有「洞府晨间」机缘抉择。');
 h += sec('功法',
@@ -1276,7 +1276,7 @@ h += sec('法宝',
 '青锋剑助探索，玄龟盾减伤，聚灵珠助打坐，乾坤袋增产，照心镜稳道心。一次装备一件，可随时切换；强化升阶耗灵石+矿石，效果随阶数成长。');
 h += sec('灵宠',
 '灵宠蛋来自机遇拾取或坊市购买，在「功法法宝」页孵化：青鸾产草药，灵狐寻灵石，玄龟助修炼，火麒麟幼崽双产。' +
-'喂草药涨经验升级，产出随等级提升；5级进化为成年形态，产出再翻倍。只能养一只，换宠需放生旧宠。');
+'喂草药养灵性进阶，产出随品阶提升；5级进化为成年形态，产出再翻倍。只能养一只，换宠需放生旧宠。');
 h += sec('传承与转世',
 '寿元耗尽或身死后可转世重修。按生前境界折算转世天赋点（炼气圆满2点、筑基初期4点、筑基圆满6点、金丹初期8点、金丹圆满10点），' +
 '用点数自选多项遗产：前世积蓄（1点）、因果清减（1点）、道心记忆（2点）、灵宠传承（2点）、法宝残片（2点）、根骨天赋（3点）、功法记忆（3点）。这一世修得越高，下一世开局越自由。');
@@ -1406,7 +1406,7 @@ h += '<button data-act="action" data-arg="' + a[0] + '"' + (dis? ' disabled': ''
 h += '</div>';
 if (app.extra.exploreView) {
 h += '<div class="wd-backdrop" data-close="explore" style="position:fixed;inset:0;background:rgba(8,10,8,.62);z-index:20;overflow-y:auto;padding:20px 12px;box-sizing:border-box;display:flex;align-items:center;justify-content:center"><div style="width:100%;max-width:540px;max-height:100%;overflow-y:auto;background:#efe3c8;color:#2b2620;border-radius:18px;padding:16px 14px;box-shadow:0 12px 40px rgba(0,0,0,.5)"><div style="display:flex;align-items:center;margin-bottom:6px"><button data-act="exploreClose" style="' + C.btn + ';width:auto;padding:5px 13px;border-radius:999px;flex:0 0 auto;font-size:17px;line-height:1.2\">\u2190</button><b style="font-size:19px;flex:1;text-align:center">山河探索</b><span style="flex:0 0 48px"></span></div>' +
-'<span style="display:block;font-size:12px;color:' + C.subInk + ';margin:3px 0 8px">选择地点执行一次探索。持有线索 ' + (app.extra.clues || 0) + ' 条（遗迹探查可用）。连续3次无收获，第4次保底。</span>';
+'<span style="display:block;font-size:12px;color:' + C.subInk + ';margin:3px 0 8px">选择地点执行一次探索。持有线索 ' + (app.extra.clues || 0) + ' 条（遗迹探查可用）。连续3次无收获，第4次机缘必至。</span>';
 REGIONS.forEach(function (reg) {
 var locked = g.stage < reg.need;
 h += '<div style="border-top:1px solid #d8cbae;padding:9px 0"><b>' + reg.name + '</b>' +
@@ -1458,7 +1458,7 @@ h += '<div class="wd-page wd-backdrop" data-close="tab" style="position:fixed;in
 var cap = g.buildings.cave + 2;
 h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f3ead8;color:#2b2620;border-radius:14px;padding:12px 14px;margin-bottom:10px">' +
 '<div><b style="font-size:16px">记名弟子 ' + app.extra.disciples + '/' + cap + '人</b>' +
-'<span style="display:block;font-size:12px;color:' + C.subInk + ';margin-top:3px;line-height:1.5">每人每月产草药2、灵石3。炼气五层后可招募，洞府等级决定上限。</span></div>' +
+'<span style="display:block;font-size:12px;color:' + C.subInk + ';margin-top:3px;line-height:1.5">每人每月产草药2、灵石3。炼气五层后可招募，洞府品阶决定上限。</span></div>' +
 '<button data-act="recruit" style="' + C.btn + ';width:96px;flex:0 0 96px' + ((g.stage < 4 || app.extra.disciples >= cap || g.stones < 200)? ';opacity:.55': '') + '">招募<br><small>200灵石</small></button></div>';
 ensureExtra();
 if (app.extra.discipleList.length) {
@@ -1509,10 +1509,10 @@ return '<div style="display:flex;justify-content:space-between;align-items:cente
 h += card('<b style="font-size:16px">灵宠' + (bx.pet? ' · ' + petDisplayName(bx.pet) + ' ' + bx.pet.level + '级': '') + '</b>' +
 (bx.pet? '<span style="display:block;font-size:12px;color:#7a5a17;margin-top:2px">' + petGrade(bx.pet) + '</span>': '') +
 '<span style="display:block;font-size:12px;color:' + C.subInk + ';margin:3px 0 8px;line-height:1.5">' +
-(bx.pet? PETS[bx.pet.type].desc + '。' + petYieldText(bx.pet, g) + '，经验 ' + bx.pet.exp + '/50' + (bx.pet.level < 5? '，5级进化为' + PETS[bx.pet.type].evo + '产出翻倍': '') + '，10级满级。'
+(bx.pet? PETS[bx.pet.type].desc + '。' + petYieldText(bx.pet, g) + '，灵性 ' + bx.pet.exp + '/50' + (bx.pet.level < 5? '，5级进化为' + PETS[bx.pet.type].evo + '产出翻倍': '') + '，十阶圆满。'
 : '暂无灵宠。灵宠蛋现有 ' + bx.petEggs + ' 枚，机遇可拾得，也可购买。') + '</span>' +
 (bx.pet
-? '<button data-act="feedPet" ' + (bx.pet.level >= 10? 'disabled': '') + ' style="' + C.btn + (bx.pet.level >= 10? ';opacity:.45': '') + '">' + (bx.pet.level >= 10? '已满级（10级）': '喂养（' + (5 * bx.pet.level) + '草药，经验+25）') + '</button>' +
+? '<button data-act="feedPet" ' + (bx.pet.level >= 10? 'disabled': '') + ' style="' + C.btn + (bx.pet.level >= 10? ';opacity:.45': '') + '">' + (bx.pet.level >= 10? '已臻圆满（十阶）': '喂养（' + (5 * bx.pet.level) + '草药，灵性+25）') + '</button>' +
 '<button data-act="releasePet" style="' + C.btn + ';margin-top:8px">放生灵宠</button>'
 : '<button data-act="hatch" ' + (bx.petEggs > 0? '': 'disabled') + ' style="' + C.btn + (bx.petEggs > 0? '': ';opacity:.45') + '">孵化灵宠蛋（现有' + bx.petEggs + '枚）</button>' +
 '<button data-act="buyEgg" style="' + C.btn + ';margin-top:8px">购买灵宠蛋（150灵石）</button>' +
@@ -1525,7 +1525,7 @@ return '<div style="font-size:13px;margin-top:7px;' + (got? '': 'opacity:.45') +
 '<span style="display:block;font-size:12px;color:' + C.subInk + '">' + '<b style="color:#965f14">' + p.grade + '</b> · 孵化率' + p.rate + '% · ' + p.desc + '</span></div>';
 }).join('');
 }).join('') +
-'<span style="display:block;font-size:12px;color:' + C.subInk + ';margin-top:8px"><b>图鉴奖励</b><br>集齐 2 类：灵石 100<br>集齐 4 类：灵石 200 + 草药 10 + 灵宠蛋·异种 ×1<br>（保底：连续 5 次未出火麒麟，第 6 次概率升至 25%）</span>');
+'<span style="display:block;font-size:12px;color:' + C.subInk + ';margin-top:8px"><b>集齐之赏</b><br>集齐 2 类：灵石 100<br>集齐 4 类：灵石 200 + 草药 10 + 灵宠蛋·异种 ×1<br>（天道有常：连续 5 次未出火麒麟，第 6 次机缘大增）</span>');
 } else {
 h += '<div class="wd-page wd-backdrop" data-close="tab" style="position:fixed;inset:0;background:#191d1a;z-index:20;overflow:hidden;padding:14px 16px;box-sizing:border-box"><div style="max-width:540px;margin:0 auto;height:100%;display:flex;flex-direction:column"><div style="display:flex;align-items:center;margin-bottom:10px"><button data-act="tab" data-arg="action" style="' + C.btn + ';width:auto;padding:5px 13px;border-radius:999px;flex:0 0 auto;font-size:17px;line-height:1.2\">\u2190</button><b style="font-size:19px;flex:1;text-align:center">坊市</b><span style="flex:0 0 48px"></span></div><div style="flex:1;overflow-y:auto;min-height:0">';
 ensureExtra();
@@ -1783,11 +1783,11 @@ else if (act === 'feedPet') {
 ensureExtra();
 if (!app.extra.pet) { toast('暂无灵宠'); return; }
 var feedCost = 5 * app.extra.pet.level;
-if (app.extra.pet.level >= 10) { toast('灵宠已满级'); }
+if (app.extra.pet.level >= 10) { toast('灵宠已臻圆满'); }
 else if (g.herbs < feedCost) { toast('草药不足，需要' + feedCost + '株');}
 else {
 g.herbs -= feedCost; app.extra.pet.exp += 25; app.extra.pet.fed = (app.extra.pet.fed || 0) + feedCost;
-var msgP = '喂养' + PETS[app.extra.pet.type].name + '，经验+25。';
+var msgP = '喂养' + PETS[app.extra.pet.type].name + '，灵性+25。';
 if (app.extra.pet.exp >= 50) {
 app.extra.pet.exp -= 50; app.extra.pet.level += 1;
 msgP = (app.extra.pet.level === 5? '灵宠进化为成年形态，产出翻倍！': '灵宠升至' + app.extra.pet.level + '级！') + petYieldText(app.extra.pet, g) + '。\n' + msgP;

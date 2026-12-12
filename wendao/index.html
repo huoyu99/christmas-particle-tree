@@ -964,7 +964,6 @@ if (actionId === 'explore' && x.technique === 'jian') g.stones += 30;
 if (actionId === 'alchemy' && x.technique === 'danxin' && g.pills > beforePills) g.pills += 1;
 if (actionId === 'farm' && x.technique === 'danxin') g.herbs += 2;
 if (x.shentong === 'sword' && actionId === 'explore') g.cult += 40;
-if (actionId === 'explore' && Math.random() < 0.6) { g.ore = (g.ore || 0) + 2; logWeb(g, '探索途中采得矿石。（矿石 +2）'); }
 ensureExtra();
 if (g.ore === undefined) g.ore = 0;
 var tl = x.techLevel || 1;
@@ -1116,6 +1115,23 @@ var REGIONS = [
 ];
 var SECT_RANKS = ['未入宗门', '记名弟子', '外门弟子', '内门弟子', '真传弟子'];
 function regionById(id) { return REGIONS.filter(function (r) { return r.id === id;})[0];}
+var RUIN_EVENTS = [
+{ title: '残破聚灵阵', text: '遗迹深处一座残破聚灵阵仍在运转，灵气浓郁得几乎凝成雾。', choices: [
+{ label: '盘坐修炼', fx: { cult: 150 }, out: '灵气灌体，修为大进。（修为 +150）'},
+{ label: '拆取阵石', fx: { stones: 200 }, out: '阵石入手，价值不菲。（灵石 +200）'}]},
+{ title: '玉简遗篇', text: '石台上有一枚玉简，神识探入，是一篇残缺的功法心得。', choices: [
+{ label: '参悟玉简', fx: { dao: 5, cult: 80 }, out: '心得入心，道心更稳。（道心 +5，修为 +80）'},
+{ label: '收起带走', fx: { stones: 120 }, out: '玉简可售予坊市。（灵石 +120）'}]},
+{ title: '守陵妖兽', text: '沉睡的守陵妖兽被惊动，低吼着堵住去路。', choices: [
+{ label: '正面一战', fx: { stones: 250, injury: 1 }, out: '斩妖得宝，气血受损。（灵石 +250，进入[气息紊乱]）'},
+{ label: '绕道退走', fx: { herbs: 10 }, out: '绕道时采得灵草。（草药 +10）'}]},
+{ title: '上古禁制', text: '一道上古禁制横亘前方，灵光流转，强行破解恐伤道心。', choices: [
+{ label: '强行破解', fx: { stones: 300, dao: -5 }, out: '禁制破开，宝光四溢。（灵石 +300，道心 -5）'},
+{ label: '参悟禁制', fx: { dao: 6 }, out: '观禁制纹路，道心精进。（道心 +6）'}]},
+{ title: '无名石像', text: '一尊石像立于甬道尽头，底座刻着：献祭灵石，或以血为引。', choices: [
+{ label: '献祭灵石100', fx: { stones: -100, cult: 200 }, out: '石像移开，灵气涌出。（灵石 -100，修为 +200）'},
+{ label: '以血为引', fx: { injury: 1, stones: 280 }, out: '血光一闪，暗格开启。（进入[气息紊乱]，灵石 +280）'},
+{ label: '转身离开', fx: { herbs: 15 }, out: '外围采得灵草。（草药 +15）'}]}];
 function doExplore(g, regionId, mode) {
 ensureExtra();
 var x = app.extra, reg = regionById(regionId);
@@ -1160,7 +1176,7 @@ g.month += months; g.lifeMonths -= months;
 if (g.lifeMonths <= 0 &&!g.over) { g.over = true; g.ending = '寿元耗尽，身死道消。长生之路，止步于' + Logic.stageOf(g).name + '。';}
 var evRate = 0.30 + g.luck * 0.03 + 0.25;
 var evHit = false;
-if (!g.over && Math.random() < evRate) {
+if (mode !== 'ruin' && !g.over && Math.random() < evRate) {
 g.pendingEvent = pickPoolEvent(g, 'explore');
 sanitizeEvent(g);
 evHit = g.pendingEvent!== null && g.pendingEvent!== undefined;
@@ -1169,7 +1185,11 @@ if (got || evHit) x.regionPity[regionId] = 0;
 else x.regionPity[regionId] = (x.regionPity[regionId] || 0) + 1;
 afterAction(g, bm, bc, bp, 'explore', _bi);
 x._region = null;
-x.exploreResult = g.log.slice(_logBefore).map(function (e) { return e.replace(/^【[^】]*】/, '');}).join('\n');
+var _logs = g.log.slice(_logBefore).map(function (e) { return e.replace(/^【[^】]*】/, '');}).join('\n');
+if (mode === 'ruin' && !g.over) {
+x.ruinPending = { logs: _logs, region: reg.name };
+x.ruinEvent = RUIN_EVENTS[Math.floor(Math.random() * RUIN_EVENTS.length)];
+} else x.exploreResult = _logs;
 save();
 }
 var CHAIN_DEFS = {
@@ -1391,7 +1411,7 @@ h += '<div style="font-family:\'Songti SC\',STSong,serif;font-size:22px;font-wei
 h += '<div style="font-size:12px;color:' + C.muted + ';margin-top:2px">天元历' + year + '年 · ' + (g.month % 12 + 1) + '月' + (app.extra.yearTag? ' <span style="color:' + (/旱|兽潮/.test(app.extra.yearTag)? '#e08a8a;border:1px solid rgba(201,106,106,.6)': /丰|潮汐/.test(app.extra.yearTag)? '#8fceA6;border:1px solid rgba(94,156,118,.6)': '#e3c98f;border:1px solid rgba(199,160,89,.6)') + ';border-radius:999px;padding:0 8px;font-size:11px">' + app.extra.yearTag + '</span>': '') + (g.rebirths? ' · 第' + (g.rebirths + 1) + '世': '') + '</div></div>';
 h += '<div style="position:relative;flex:0 0 auto"><button data-act="menuToggle" style="' + C.btn + ';width:auto;padding:6px 14px;font-size:14px;border-radius:999px">≡ 菜单</button>' +
 (app.extra.menuView? '<div style="position:absolute;right:0;top:42px;z-index:40;background:#1E2220;border:1px solid rgba(199,160,89,.4);border-radius:12px;padding:6px;min-width:140px;box-shadow:0 12px 32px rgba(0,0,0,.6)">' +
-'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.23</button>' +
+'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.24</button>' +
 '<button data-act="help" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">玩法说明</button>' +
 '<button data-act="restart" style="display:block;width:100%;background:none;border:0;color:#c96a6a;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">重开</button></div>': '') + '</div></div>';
 var ratio = Math.min(100, Math.round(g.cult / st.need * 100));
@@ -1469,15 +1489,25 @@ if (app.extra.exploreConfirm) {
 var ec = app.extra.exploreConfirm, ereg = regionById(ec.regionId);
 var emode = { normal: ['稳妥探索', 1], deep: ['深入险地', 2], ruin: ['遗迹探查', 3]}[ec.mode];
 h += '<div class="wd-backdrop" data-close="exploreConfirm" style="position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(3px);z-index:90;display:flex;align-items:center;justify-content:center;padding:20px"><div style="width:min(92vw,420px);background:#1E2220;border:1px solid rgba(199,160,89,.45);border-radius:16px;padding:20px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.6)">' +
-'<div style="font-family:Songti SC,serif;font-size:19px;color:#C7A059;letter-spacing:2px">【' + ereg.name + '】</div>' +
-'<p style="color:#D8DCD9;font-size:14px;line-height:1.8">确定进行' + emode[0] + '吗？（耗时：' + emode[1] + ' 个月）</p>' +
+'<div style="font-family:Songti SC,serif;font-size:19px;color:#C7A059;letter-spacing:2px">【' + ereg.name + (ec.mode === 'ruin'? ' · 地下遗迹': '') + '】</div>' +
+(ec.mode === 'ruin'
+? '<p style="color:#D8DCD9;font-size:14px;line-height:1.9;text-align:left">传闻此处曾是古修斗法之地，危机四伏，但也藏有惊世机缘。探查将耗时 <b style="color:#e3c98f">3个月</b>，随时可能遭遇未知的凶险。</p>'
+: '<p style="color:#D8DCD9;font-size:14px;line-height:1.8">确定进行' + emode[0] + '吗？（耗时：' + emode[1] + ' 个月）</p>') +
 (ec.mode === 'deep'? '<p style="color:#e08a8a;font-size:13px">此地危机四伏，强行深入恐致气血受损，是否前往？</p>': '') +
-'<div style="display:flex;gap:8px;margin-top:14px"><button data-act="exploreConfirmYes" style="' + C.btn + ';background:rgba(199,160,89,.2);border:1px solid #C7A059;color:#e3c98f">确定前往</button>' +
-'<button data-act="exploreConfirmNo" style="' + C.btn + '">取消</button></div></div></div>';
+'<div style="display:flex;gap:8px;margin-top:14px"><button data-act="exploreConfirmYes" style="' + C.btn + ';background:rgba(199,160,89,.2);border:1px solid #C7A059;color:#e3c98f"' + (ec.mode === 'ruin'? '确定踏入遗迹': '确定前往') + '</button>' +
+'<button data-act="exploreConfirmNo" style="' + C.btn + '"' + (ec.mode === 'ruin'? '再作准备': '取消') + '</button></div></div></div>';
+}
+if (app.extra.ruinEvent) {
+var rev = app.extra.ruinEvent;
+h += '<div style="position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(3px);z-index:95;display:flex;align-items:center;justify-content:center;padding:20px"><div style="width:min(92vw,440px);background:#1E2220;border:1px solid rgba(199,160,89,.5);border-radius:16px;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.6)">' +
+'<div style="font-family:Songti SC,serif;font-size:18px;color:#C7A059;letter-spacing:2px;text-align:center">【遗迹 · ' + rev.title + '】</div>' +
+'<p style="color:#E0E0E0;font-size:14px;line-height:1.9">' + rev.text + '</p>' +
+rev.choices.map(function (ch, i) { return '<button data-act="ruinChoice" data-arg="' + i + '" style="' + C.btn + ';margin-top:9px;padding:13px">' + ch.label + '</button>';}).join('') +
+'</div></div>';
 }
 if (app.extra.exploreResult) {
 h += '<div class="wd-backdrop" data-close="exploreResult" style="position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(3px);z-index:90;display:flex;align-items:center;justify-content:center;padding:20px"><div style="width:min(92vw,440px);background:#1E2220;border:1px solid rgba(199,160,89,.45);border-radius:16px;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.6)">' +
-'<div style="font-family:Songti SC,serif;font-size:18px;color:#C7A059;letter-spacing:2px;text-align:center">探 索 所 获</div>' +
+'<div style="font-family:Songti SC,serif;font-size:18px;color:#C7A059;letter-spacing:2px;text-align:center">' + (app.extra.exploreResultTitle || '探 索 所 获') + '</div>' +
 app.extra.exploreResult.split('\n').map(function (e) { var hl = e.indexOf('线索 +1') >= 0; return '<p style="color:' + (hl? '#67C23A;font-weight:700': '#E0E0E0') + ';font-size:14px;line-height:1.8;margin:10px 0;padding-left:1.2em;text-indent:-1.2em"><span style="color:#C7A059;font-size:16px">·</span> ' + colorizeLog(e) + '</p>';}).join('') +
 '<button data-act="exploreResultClose" style="' + C.btn + ';margin-top:12px;background:rgba(199,160,89,.2);border:1px solid #C7A059;color:#e3c98f">收下机缘，退出</button></div></div>';
 }
@@ -2288,7 +2318,16 @@ else if (act === 'exploreClose') { app.extra.exploreView = false; save();}
 else if (act === 'exploreGo') { var pp = arg.split(':'); doExplore(g, pp[0], pp[1]);}
 else if (act === 'exploreConfirmYes') { var ec2 = app.extra.exploreConfirm; app.extra._exploreConfirmed = true; doExplore(g, ec2.regionId, ec2.mode);}
 else if (act === 'exploreConfirmNo') { app.extra.exploreConfirm = null; save();}
-else if (act === 'exploreResultClose') { app.extra.exploreResult = null; app.extra.exploreView = false; save();}
+else if (act === 'ruinChoice') {
+var rev2 = app.extra.ruinEvent, rch = rev2.choices[parseInt(arg, 10)];
+applyFxWeb(g, rch.fx);
+logWeb(g, '【遗迹 · ' + rev2.title + '】' + rch.out);
+app.extra.exploreResult = (app.extra.ruinPending? app.extra.ruinPending.logs + '\n': '') + '【遗迹 · ' + rev2.title + '】' + rch.out + '\n耗时：3个月';
+app.extra.exploreResultTitle = '遗迹探查 · 结算';
+app.extra.ruinEvent = null; app.extra.ruinPending = null;
+checkProgress(g); save();
+}
+else if (act === 'exploreResultClose') { app.extra.exploreResult = null; app.extra.exploreResultTitle = null; app.extra.exploreView = false; save();}
 else if (act === 'chain') {
 ensureExtra();
 var cid = app.extra.chainEvent;
@@ -2385,7 +2424,7 @@ if (e.detail && e.detail.state) { app = e.detail.state; render();}
 checkOffline();
 maybeMorning();
 render();
-try { var lastV = localStorage.getItem('wendao-version'); if (lastV !== 'v0.23') { localStorage.setItem('wendao-version', 'v0.23'); toast('已更新至 v0.23'); } } catch (e) {}
+try { var lastV = localStorage.getItem('wendao-version'); if (lastV !== 'v0.24') { localStorage.setItem('wendao-version', 'v0.24'); toast('已更新至 v0.24'); } } catch (e) {}
 })();
 </script>
 

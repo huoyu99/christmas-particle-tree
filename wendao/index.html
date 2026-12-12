@@ -1467,7 +1467,7 @@ var req = app.extra.sectRank === 1? {stage: 2, stageName: '炼气三层', val: a
 var stagePct = Math.min(100, Math.round(g.stage / req.stage * 100));
 var valPct = Math.min(100, Math.round(req.val / req.need * 100));
 h += '<b style="display:block;font-size:15px;margin:18px 0 8px;font-family:serif;color:#C7A059">【晋升' + nextRank + '】</b>' +
-'<div style="font-size:13px;line-height:2">境界要求：≥ ' + req.stageName + '（当前 ' + Logic.stageOf(g).name + '）' + (g.stage >= req.stage? ' <span style="color:#5E9C76">✓ 已满足</span>': ' <span style="color:#c96a6a">（未满足）</span>') +
+'<div style="font-size:13px;line-height:2">境界要求：' + req.stageName + '（当前 ' + Logic.stageOf(g).name + '）' + (g.stage >= req.stage? ' <span style="color:#5E9C76">✓ 已满足</span>': ' <span style="color:#c96a6a">（未满足）</span>') +
 '<div style="height:8px;background:#232a27;border-radius:99px;overflow:hidden"><div style="height:100%;width:' + stagePct + '%;background:' + (g.stage >= req.stage? '#5E9C76': '#C7A059') + '"></div></div>' +
 req.valName + '：' + req.val + ' → ' + req.need +
 '<div style="height:8px;background:#232a27;border-radius:99px;overflow:hidden"><div style="height:100%;width:' + valPct + '%;background:' + (req.val >= req.need? '#5E9C76': 'linear-gradient(90deg,#8a6d35,#e8cf8f)') + '"></div></div></div>' +

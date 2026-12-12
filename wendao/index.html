@@ -412,7 +412,7 @@ breakChoice: false, introChoice: null, pendingOrigin: null, playerName: '沈青'
 techLevel: 1, techExp: 0, treasures: [], equipped: null, pet: null, petEggs: 0,
 lastSeen: 0, offline: null, morning: null, lastMorning: '', legacySel: [], discipleList: [],
 marketSide: 'sell', marketDetail: null, marketTrip: false, techEvent: null, techBuff: false,
-petDex: {}, petPity: 0, dexReward: 0, exploreView: false, regionProg: {}, regionPity: {}, chains: {}, chainEvent: null, sectRank: 0, contrib: 0, commissions: [], commYear: -1, commDone: 0, clues: 0};
+petDex: {}, petPity: 0, dexReward: 0, exploreView: false, regionProg: {}, regionPity: {}, chains: {}, chainEvent: null, sectRank: 0, contrib: 0, commissions: [], commYear: -1, commDone: 0, clues: 0, specialEggs: 0, lastAlchemyMonth: -1};
 }
 var defaults = { game: null, tab: 'action', legacy: null, carry: null, confirmRestart: false, toast: '', phase: 'origin', extra: defaultExtra()};
 var app = window.hatchWidget.getState(defaults);
@@ -553,10 +553,11 @@ bag: { name: '乾坤袋', desc: '打理灵田、坊市收益提升'},
 mirror: { name: '照心镜', desc: '疗伤静心道心额外+2，突破更稳'}
 };
 var PETS = {
-qingluan: { name: '青鸾', evo: '青鸾灵使', func: '灵植', attr: '木/风', grade: '灵兽', rate: 30, desc: '草药8/月起（专项，火麒麟的2倍）', yield: 'herbs'},
-linghu: { name: '灵狐', evo: '九尾灵狐', func: '聚财', attr: '幻/灵', grade: '灵兽', rate: 30, desc: '灵石12/月起（专项，火麒麟的2倍）', yield: 'stones'},
-xuangui: { name: '玄龟', evo: '玄甲灵龟', func: '静修', attr: '水/土', grade: '灵兽', rate: 30, desc: '修为境界基数×0.4/月起（随境界浮动）', yield: 'cult'},
-qilin: { name: '火麒麟幼崽', evo: '火麒麟', func: '祥瑞', attr: '火/祥瑞', grade: '异兽', rate: 10, desc: '草药4+灵石6/月起（双产均衡省心）', yield: 'both'}
+qingluan: { name: '青鸾', evo: '青鸾灵使', func: '灵植', attr: '木/风', grade: '灵兽', rate: 30, desc: '主打草药产出（基础月产 8 株）', yield: 'herbs'},
+linghu: { name: '灵狐', evo: '九尾灵狐', func: '聚财', attr: '幻/灵', grade: '灵兽', rate: 30, desc: '主打灵石产出（基础月产 12 枚）', yield: 'stones'},
+xuangui: { name: '玄龟', evo: '玄甲灵龟', func: '静修', attr: '水/土', grade: '灵兽', rate: 30, desc: '主打修为产出（每月随当前境界提升）', yield: 'cult'},
+danlu: { name: '丹炉灵鼠', evo: '丹火灵鼠', func: '炼丹', attr: '火/丹', grade: '异兽', rate: 0, desc: '炼丹辅助：每月首次炼丹多产概率随等级提升，5级进化后炼丹失败返还草药', yield: 'none'},
+qilin: { name: '火麒麟幼崽', evo: '火麒麟', func: '祥瑞', attr: '火/祥瑞', grade: '异兽', rate: 10, desc: '均衡双产（基础月产草药 4 株、灵石 6 枚）', yield: 'both'}
 };
 function petDisplayName(pet) {
 var p = PETS[pet.type];
@@ -599,6 +600,8 @@ if (!x.commissions) x.commissions = [];
 if (x.commYear === undefined) x.commYear = -1;
 if (x.commDone === undefined) x.commDone = 0;
 if (x.clues === undefined) x.clues = 0;
+if (x.specialEggs === undefined) x.specialEggs = 0;
+if (x.lastAlchemyMonth === undefined) x.lastAlchemyMonth = -1;
 }
 function grantTreasure(g, source) {
 var x = app.extra; ensureExtra();
@@ -953,6 +956,12 @@ else if (x.pet.type === 'qilin') { g.herbs += Math.round(4 * petMult) * months; 
 if (!g.over && months > 0 && Math.random() < 0.06) {
 if (Math.random() < 0.5) grantTreasure(g, '探索途中偶得机缘');
 else grantPetEgg(g, '山野间拾得');
+}
+if (x.pet && x.pet.type === 'danlu' && actionId === 'alchemy' && x.lastAlchemyMonth !== g.month) {
+x.lastAlchemyMonth = g.month;
+var danRate = [0, 0.10, 0.15, 0.20, 0.25, 0.35][x.pet.level] || 0.10;
+if (g.pills > beforePills && Math.random() < danRate) { g.pills += 1; logWeb(g, '丹炉灵鼠帮忙控火，这一炉多出一枚丹。（聚气丹 +1）'); }
+else if (g.pills <= beforePills && x.pet.level >= 5) { g.herbs += 1; logWeb(g, '丹火灵鼠从药渣里扒回一株草药。（草药 +1）'); }
 }
 if (x.shentong === 'life' && actionId === 'retreat') g.lifeMonths += 2;
 // 弟子被动产出
@@ -1405,7 +1414,7 @@ h += '<div style="display:flex;justify-content:space-between;align-items:center;
 '<span style="display:block;font-size:12px;color:' + C.subInk + ';margin-top:3px;line-height:1.5">' + b.desc + '</span></div>';
 if (lv >= b.max) h += '<button disabled style="' + C.btn + ';width:96px;flex:0 0 96px;opacity:.45">已满级</button>';
 else h += '<button data-act="upgrade" data-arg="' + b.id + '"' + (g.stones < b.costs[lv]? ' disabled': '') +
-' style="' + C.btn + ';width:96px;flex:0 0 96px' + (g.stones < b.costs[lv]? ';opacity:.45': '') + '">扩建<br><small>' + b.costs[lv] + '灵石·1月</small></button>';
+' style="' + C.btn + ';width:112px;flex:0 0 112px;white-space:nowrap' + (g.stones < b.costs[lv]? ';opacity:.45': '') + '">扩建<br><small>' + b.costs[lv] + '灵石 · 1月</small></button>';
 h += '</div>';
 });
 
@@ -1441,16 +1450,17 @@ h += card('<b style="font-size:16px">灵宠' + (bx.pet? ' · ' + petDisplayName(
 ? '<button data-act="feedPet" style="' + C.btn + '">喂养（5草药）</button>' +
 '<button data-act="releasePet" style="' + C.btn + ';margin-top:8px">放生灵宠</button>'
 : '<button data-act="hatch" ' + (bx.petEggs > 0? '': 'disabled') + ' style="' + C.btn + (bx.petEggs > 0? '': ';opacity:.45') + '">孵化灵宠蛋（现有' + bx.petEggs + '枚）</button>' +
-'<button data-act="buyEgg" style="' + C.btn + ';margin-top:8px">购买灵宠蛋（150灵石）</button>'));
+'<button data-act="buyEgg" style="' + C.btn + ';margin-top:8px">购买灵宠蛋（150灵石）</button>' +
+(bx.specialEggs > 0 ? '<button data-act="hatchSpecial" style="' + C.btn + ';margin-top:8px">孵化灵宠蛋·异种（现有' + bx.specialEggs + '枚）</button>' : '')));
 h += card('<b style="font-size:16px">灵宠图鉴（' + Object.keys(bx.petDex || {}).length + '/4类）</b>' +
 ['灵植', '聚财', '静修', '祥瑞'].map(function (fn) {
 return Object.keys(PETS).filter(function (id) { return PETS[id].func === fn;}).map(function (id) {
 var p = PETS[id], got = bx.petDex && bx.petDex[id];
-return '<div style="font-size:13px;margin-top:7px;' + (got? '': 'opacity:.45') + '"><b>' + fn + '类 · ' + (got? p.name + ' → ' + p.evo: '？？？') + '</b>' +
-'<span style="display:block;font-size:12px;color:' + C.subInk + '">' + p.attr + ' · ' + p.grade + ' · 孵化率' + p.rate + '% · ' + p.desc + (got? '': '（未孵化）') + '</span></div>';
+return '<div style="font-size:13px;margin-top:7px;' + (got? '': 'opacity:.45') + '"><b>' + fn + '类 · ' + (p.name + (got? ' → ' + p.evo: '（未孵化）')) + '</b>' +
+'<span style="display:block;font-size:12px;color:' + C.subInk + '">' + p.attr + ' · ' + p.grade + ' · 孵化率' + p.rate + '% · ' + p.desc + '</span></div>';
 }).join('');
 }).join('') +
-'<span style="display:block;font-size:12px;color:' + C.subInk + ';margin-top:8px">集齐2类奖灵石100，集齐四类奖灵石200+草药10。连续5次未出火麒麟，第6次概率升至25%。</span>');
+'<span style="display:block;font-size:12px;color:' + C.subInk + ';margin-top:8px"><b>图鉴奖励</b><br>集齐 2 类：灵石 100<br>集齐 4 类：灵石 200 + 草药 10 + 灵宠蛋·异种 ×1<br>（保底：连续 5 次未出火麒麟，第 6 次概率升至 25%）</span>');
 } else {
 ensureExtra();
 var side = app.extra.marketSide;
@@ -1660,9 +1670,18 @@ if (pid === 'qilin') app.extra.petPity = 0; else app.extra.petPity += 1;
 app.extra.pet = { type: pid, level: 1, exp: 0};
 app.extra.petDex[pid] = 1;
 logWeb(g, '' + PETS[pid].func + '类 · ' + PETS[pid].attr + ' · ' + PETS[pid].grade + '。蛋壳裂开，' + PETS[pid].name + '认你为主。' + PETS[pid].desc + '。');
-var dexCount = Object.keys(app.extra.petDex).length;
+var dexCount = ['qingluan','linghu','xuangui','qilin'].filter(function (id) { return app.extra.petDex[id]; }).length;
 if (dexCount >= 2 && app.extra.dexReward < 1) { app.extra.dexReward = 1; g.stones += 100; logWeb(g, '集齐2类灵宠，灵石+100。');}
-if (dexCount >= 4 && app.extra.dexReward < 2) { app.extra.dexReward = 2; g.stones += 200; g.herbs += 10; logWeb(g, '集齐四类灵宠，灵石+200，草药+10。');}
+if (dexCount >= 4 && app.extra.dexReward < 2) { app.extra.dexReward = 2; g.stones += 200; g.herbs += 10; app.extra.specialEggs += 1; logWeb(g, '集齐四类灵宠，灵石+200，草药+10，另得灵宠蛋·异种一枚。');}
+}
+save();
+}
+else if (act === 'hatchSpecial') {
+ensureExtra();
+if (app.extra.specialEggs > 0 && !app.extra.pet) {
+app.extra.specialEggs -= 1;
+app.extra.pet = { type: 'danlu', level: 1, exp: 0 };
+logWeb(g, '异种蛋裂开，一只通体丹香的小鼠钻了出来——丹炉灵鼠认你为主。炼丹时它会在旁帮忙。');
 }
 save();
 }

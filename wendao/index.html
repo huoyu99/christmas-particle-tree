@@ -3,7 +3,7 @@
 <style>html,body{height:100%;overflow:hidden}.wd-page{background:rgba(8,10,8,.62)!important;padding:20px 12px!important;display:flex;align-items:center;justify-content:center}
 .wd-page>div{background:#efe3c8;border-radius:18px;padding:14px 14px 6px;height:auto!important;max-height:100%;box-shadow:0 12px 40px rgba(0,0,0,.5);color:#2b2620}
 .wd-page b{color:#2b2620}
-#wd-root{display:flex;flex-direction:column;height:calc(100dvh - 28px);overflow-y:auto}#wd-root>*{flex-shrink:0}#wd-scroll{flex:1;overflow-y:auto;min-height:0}</style><div id="wd-root" style="box-sizing:border-box;max-width:540px;margin:0 auto;position:relative;background:#121514;color:#D8DCD9;border-radius:16px;padding:18px 16px;font-family:inherit"></div>
+#wd-root{display:flex;flex-direction:column;height:calc(100dvh - 28px);overflow-y:auto}#wd-root>*{flex-shrink:0}#wd-scroll{flex:1;overflow-y:auto;min-height:0}@keyframes wd-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}.wd-ring-spin{animation:wd-spin 14s linear infinite}.wd-ring-spin-r{animation:wd-spin 20s linear infinite reverse}</style><div id="wd-root" style="box-sizing:border-box;max-width:540px;margin:0 auto;position:relative;background:#121514;color:#D8DCD9;border-radius:16px;padding:18px 16px;font-family:inherit"></div>
 <script>
 var Logic = (function () {
 // 《问道长生》核心逻辑：纯函数式状态推进，可在 Node 下跑模拟测试。
@@ -1613,18 +1613,19 @@ return '<button data-act="breakMode" data-arg="' + mode + '"' + (dis? ' disabled
 }
 h += '<div style="position:absolute;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:5;border-radius:16px">' +
 '<div style="position:relative;background:#1E2220;color:#D8DCD9;border:1px solid ' + (info.rate < 20? 'rgba(168,75,75,.7)': (info.rate + 16 + sectBonus >= 95? '#e8cf8f': 'rgba(199,160,89,.45)')) + ';border-radius:18px;padding:20px;width:100%;max-width:430px;box-sizing:border-box;box-shadow:0 0 24px ' + (info.rate < 20? 'rgba(168,75,75,.35)': (info.rate + 16 + sectBonus >= 95? 'rgba(232,207,143,.45)': 'rgba(199,160,89,.18)')) + ',0 12px 40px rgba(0,0,0,.5);overflow:hidden">' +
-'<span style="position:absolute;top:-26px;left:-26px;width:92px;height:92px;border:1px solid rgba(199,160,89,.14);border-radius:50%;pointer-events:none"></span>' +
-'<span style="position:absolute;top:-14px;left:-14px;width:68px;height:68px;border:1px dashed rgba(199,160,89,.12);border-radius:50%;pointer-events:none"></span>' +
-'<span style="position:absolute;bottom:-26px;right:-26px;width:92px;height:92px;border:1px solid rgba(199,160,89,.14);border-radius:50%;pointer-events:none"></span>' +
-'<span style="position:absolute;bottom:-14px;right:-14px;width:68px;height:68px;border:1px dashed rgba(199,160,89,.12);border-radius:50%;pointer-events:none"></span>' +
-'<div style="position:relative;font-family:\'Songti SC\',STSong,serif;font-size:20px;font-weight:700;text-align:center;color:' + (info.rate < 20? '#e08a7a': '#C7A059') + ';letter-spacing:2px">' + (info.rate < 20? '【强闯死关 · ' + st.name + '】': (info.rate + 16 + sectBonus >= 95? '【水到渠成 · ' + st.name + '】': '【突破关头 · ' + st.name + '】')) + '</div>' +
+'<span class="' + (info.isMajor? 'wd-ring-spin': '') + '" style="position:absolute;top:-26px;left:-26px;width:92px;height:92px;border:1px solid rgba(199,160,89,.14);border-radius:50%;pointer-events:none"></span>' +
+'<span class="' + (info.isMajor? 'wd-ring-spin-r': '') + '" style="position:absolute;top:-14px;left:-14px;width:68px;height:68px;border:1px dashed rgba(199,160,89,.12);border-radius:50%;pointer-events:none"></span>' +
+'<span class="' + (info.isMajor? 'wd-ring-spin': '') + '" style="position:absolute;bottom:-26px;right:-26px;width:92px;height:92px;border:1px solid rgba(199,160,89,.14);border-radius:50%;pointer-events:none"></span>' +
+'<span class="' + (info.isMajor? 'wd-ring-spin-r': '') + '" style="position:absolute;bottom:-14px;right:-14px;width:68px;height:68px;border:1px dashed rgba(199,160,89,.12);border-radius:50%;pointer-events:none"></span>' +
+'<div style="position:relative;font-family:\'Songti SC\',STSong,serif;font-size:20px;font-weight:700;text-align:center;color:' + (info.rate < 20? '#e08a7a': (info.isMajor? '#c9a0e8': '#C7A059')) + ';letter-spacing:2px' + (info.isMajor && info.rate >= 20? ';text-shadow:0 0 14px rgba(160,110,220,.55)': '') + '">' + (info.rate < 20? '【强闯死关 · ' + st.name + '】': (info.rate + 16 + sectBonus >= 95? '【水到渠成 · ' + st.name + '】': '【突破关头 · ' + st.name + '】')) + '</div>' +
 '<p style="font-size:13px;text-align:center;color:#8a948e;margin:6px 0 12px">真气已至瓶颈，气海翻涌，抉择在此一举。</p>' +
+(info.isMajor? '<p style="font-size:12px;text-align:center;color:rgba(201,106,90,.75);letter-spacing:3px;margin:-6px 0 12px">[ 天道无情，此举九死一生 ]</p>': '') +
 '<div style="height:14px;border-radius:999px;background:rgba(0,0,0,.55);border:1px solid rgba(199,160,89,.3);overflow:hidden;position:relative">' +
-'<i style="display:block;height:100%;width:' + info.rate + '%;background:linear-gradient(90deg,#8a3324,#C7A059,#e8cf8f);border-radius:999px"></i>' +
+'<i style="display:block;height:100%;width:' + info.rate + '%;background:' + (info.rate < 40? 'linear-gradient(90deg,#8a3324,#c96a5a)': (info.rate <= 70? 'linear-gradient(90deg,#a8842f,#d9a441)': 'linear-gradient(90deg,#3f7d5c,#5E9C76)')) + ';border-radius:999px"></i>' +
 '<em style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;color:#F0E6D2;text-shadow:0 1px 2px rgba(0,0,0,.8)">当前胜率 ' + info.rate + '%' + (sectBonus? '（含宗门护法 +' + sectBonus + '%）': '') + '</em></div>' +
 (g.injury >= 2? '<p style="font-size:13px;text-align:center;color:#e08a7a;font-weight:700;margin:10px 0 0">重伤之躯，强行冲关恐有性命之危！</p>': '') +
 breakOpt('steady', '稳扎稳打', '成功率提升至 ' + rSteady + '%', '#7fb894', '#2A2F2D', 'rgba(94,156,118,.5)', false) +
-breakOpt('pill', '服丹辅助', g.pills > 0? '消耗【聚气丹】×1 · 成功率提升至 ' + rPill + '%': '缺少聚气丹', g.pills > 0? '#F0E6D2': '#7A8580', g.pills > 0? '#7A5E35': '#232826', g.pills > 0? '#C7A059': 'rgba(255,255,255,.08)', false) +
+breakOpt('pill', '服丹辅助', g.pills > 0? '消耗【聚气丹】×1 · 成功率提升至 ' + rPill + '%': '缺少【聚气丹】 · 成功率提升至 ' + rPill + '%', g.pills > 0? '#F0E6D2': '#7A8580', g.pills > 0? '#7A5E35': '#232826', g.pills > 0? '#C7A059': 'rgba(255,255,255,.08)', g.pills < 1) +
 breakOpt('risky', '冒险冲关', '成功率降至 ' + rRisky + '% · 破釜沉舟，成功额外得灵石80', '#e08a7a', '#2A2F2D', 'rgba(168,75,75,.55)', false) +
 '<button data-act="breakCancel" style="width:100%;background:none;border:none;color:#8a948e;font:inherit;font-size:13px;padding:12px 0 2px;cursor:pointer">[ 暂不突破 ]</button>' +
 '</div></div>';

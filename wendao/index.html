@@ -1453,7 +1453,7 @@ h += '</div></div>';
 if (app.extra.exploreConfirm) {
 var ec = app.extra.exploreConfirm, ereg = regionById(ec.regionId);
 var emode = { normal: ['稳妥探索', 1], deep: ['深入险地', 2], ruin: ['遗迹探查', 3]}[ec.mode];
-h += '<div class="wd-backdrop" data-close="exploreConfirm" style="position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(3px);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px"><div style="width:min(92vw,420px);background:#1E2220;border:1px solid rgba(199,160,89,.45);border-radius:16px;padding:20px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.6)">' +
+h += '<div class="wd-backdrop" data-close="exploreConfirm" style="position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(3px);z-index:90;display:flex;align-items:center;justify-content:center;padding:20px"><div style="width:min(92vw,420px);background:#1E2220;border:1px solid rgba(199,160,89,.45);border-radius:16px;padding:20px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.6)">' +
 '<div style="font-family:Songti SC,serif;font-size:19px;color:#C7A059;letter-spacing:2px">【' + ereg.name + '】</div>' +
 '<p style="color:#D8DCD9;font-size:14px;line-height:1.8">确定进行' + emode[0] + '吗？（耗时：' + emode[1] + ' 个月）</p>' +
 (ec.mode === 'deep'? '<p style="color:#e08a8a;font-size:13px">此地危机四伏，强行深入恐致气血受损，是否前往？</p>': '') +
@@ -1461,7 +1461,7 @@ h += '<div class="wd-backdrop" data-close="exploreConfirm" style="position:fixed
 '<button data-act="exploreConfirmNo" style="' + C.btn + '">取消</button></div></div></div>';
 }
 if (app.extra.exploreResult) {
-h += '<div class="wd-backdrop" data-close="exploreResult" style="position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(3px);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px"><div style="width:min(92vw,440px);background:#1E2220;border:1px solid rgba(199,160,89,.45);border-radius:16px;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.6)">' +
+h += '<div class="wd-backdrop" data-close="exploreResult" style="position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(3px);z-index:90;display:flex;align-items:center;justify-content:center;padding:20px"><div style="width:min(92vw,440px);background:#1E2220;border:1px solid rgba(199,160,89,.45);border-radius:16px;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.6)">' +
 '<div style="font-family:Songti SC,serif;font-size:18px;color:#C7A059;letter-spacing:2px;text-align:center">探 索 所 获</div>' +
 app.extra.exploreResult.split('\n').map(function (e) { var hl = e.indexOf('线索 +1') >= 0; return '<p style="color:' + (hl? '#67C23A;font-weight:700': '#E0E0E0') + ';font-size:14px;line-height:1.8;margin:10px 0;padding-left:1.2em;text-indent:-1.2em"><span style="color:#C7A059;font-size:16px">·</span> ' + colorizeLog(e) + '</p>';}).join('') +
 '<button data-act="exploreResultClose" style="' + C.btn + ';margin-top:12px;background:rgba(199,160,89,.2);border:1px solid #C7A059;color:#e3c98f">收下机缘，退出</button></div></div>';

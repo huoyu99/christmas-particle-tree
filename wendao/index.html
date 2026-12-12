@@ -1496,7 +1496,7 @@ return '<div style="display:flex;justify-content:space-between;align-items:cente
 '<button data-act="upgradeTreasure" data-arg="' + t.id + '" style="' + C.btn + ';width:auto;padding:8px 12px;font-size:13px">强化<br><small>' + (150 * t.level) + '灵石+' + (3 * t.level) + '矿石</small></button>' +
 '</span></div>';
 }).join(''): '<span style="display:block;font-size:12px;color:' + C.subInk + ';margin-top:4px">暂无法宝。探索有机遇掉落，也可炼制。</span>') +
-'<button data-act="forge" style="' + C.btn + ';margin-top:10px">炼制法宝（创造 · 200灵石+5矿石 · 1月）</button>');
+'<button data-act="forge" style="' + C.btn + ';margin-top:10px">炼制法宝（200灵石+5矿石 · 1月 · 成功率' + Math.min(90, 60 + g.insight * 3) + '%）</button>');
 h += card('<b style="font-size:16px">灵宠' + (bx.pet? ' · ' + petDisplayName(bx.pet) + ' ' + bx.pet.level + '级': '') + '</b>' +
 (bx.pet? '<span style="display:block;font-size:12px;color:#7a5a17;margin-top:2px">' + petGrade(bx.pet) + '</span>': '') +
 '<span style="display:block;font-size:12px;color:' + C.subInk + ';margin:3px 0 8px;line-height:1.5">' +
@@ -1707,7 +1707,15 @@ ensureExtra();
 if (g.stones < 200 || (g.ore || 0) < 5) { toast('需要200灵石+5矿石（探索/坊市可得）');}
 else {
 g.stones -= 200; g.ore -= 5; g.month += 1; g.lifeMonths -= 1;
+var forgeRate = Math.min(90, 60 + g.insight * 3);
+if (Math.random() * 100 < forgeRate) {
+var beforeT = app.extra.treasures.length;
 grantTreasure(g, '你开炉炼制，亲手创造');
+toast(app.extra.treasures.length > beforeT? '炼制成功：获得法宝「' + TREASURES[app.extra.treasures[app.extra.treasures.length - 1].id].name + '」': '炼制成功：法宝已有，折成灵石 +100');
+} else {
+logWeb(g, '开炉炼制，火候失控，材料化作飞灰。（灵石 -200，矿石 -5）');
+toast('炼制失败：材料损毁\n灵石 -200，矿石 -5');
+}
 if (g.lifeMonths <= 0 &&!g.over) { g.over = true; g.ending = '寿元耗尽，身死道消。';}
 save();
 }

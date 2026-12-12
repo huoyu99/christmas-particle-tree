@@ -3,7 +3,7 @@
 <style>html,body{height:100%;overflow:hidden}.wd-page{background:rgba(8,10,8,.62)!important;padding:20px 12px!important;display:flex;align-items:center;justify-content:center}
 .wd-page>div{width:min(92vw,540px);box-sizing:border-box;background:#1E2220;border:1px solid rgba(199,160,89,.3);border-radius:18px;padding:14px 14px 6px;height:min(86dvh,780px)!important;max-height:100%;box-shadow:0 12px 40px rgba(0,0,0,.5);color:#D8DCD9}
 .wd-page b{color:#D8DCD9}
-#wd-root{display:flex;flex-direction:column;height:calc(100dvh - 28px);overflow-y:auto}#wd-root>*{flex-shrink:0}#wd-scroll{flex:1;overflow-y:auto;min-height:0}@keyframes wd-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}@keyframes wd-slide-down{from{transform:translateY(-100%);opacity:0}to{transform:translateY(0);opacity:1}}@keyframes wd-flash{0%,100%{box-shadow:0 0 0 rgba(199,160,89,0)}50%{box-shadow:0 0 18px rgba(199,160,89,.85);border-color:#e8cf8f}}.wd-flash{animation:wd-flash .7s ease-in-out 3}.wd-breathe{animation:wd-flash 1.6s ease-in-out infinite}.wd-ring-spin{animation:wd-spin 14s linear infinite}.wd-ring-spin-r{animation:wd-spin 20s linear infinite reverse}</style><div id="wd-root" style="box-sizing:border-box;max-width:540px;margin:0 auto;position:relative;background:#121514;color:#D8DCD9;border-radius:16px;padding:18px 16px;font-family:inherit"></div>
+#wd-root{display:flex;flex-direction:column;height:calc(100dvh - 28px);overflow-y:auto}#wd-root>*{flex-shrink:0}#wd-scroll{flex:1;overflow-y:auto;min-height:0}@keyframes wd-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}@keyframes wd-slide-down{from{transform:translateY(-100%);opacity:0}to{transform:translateY(0);opacity:1}}@keyframes wd-flash{0%,100%{box-shadow:0 0 0 rgba(199,160,89,0)}50%{box-shadow:0 0 18px rgba(199,160,89,.85);border-color:#e8cf8f}}.wd-flash{animation:wd-flash .7s ease-in-out 3}.wd-breathe{animation:wd-flash 1.6s ease-in-out infinite}@keyframes wd-slide-up{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}.wd-ring-spin{animation:wd-spin 14s linear infinite}.wd-ring-spin-r{animation:wd-spin 20s linear infinite reverse}</style><div id="wd-root" style="box-sizing:border-box;max-width:540px;margin:0 auto;position:relative;background:#121514;color:#D8DCD9;border-radius:16px;padding:18px 16px;font-family:inherit"></div>
 <script>
 var Logic = (function () {
 // 《问道长生》核心逻辑：纯函数式状态推进，可在 Node 下跑模拟测试。
@@ -1367,10 +1367,11 @@ h += '<div style="font-family:\'Songti SC\',STSong,serif;font-size:22px;font-wei
 '<div style="font-family:\'Songti SC\',STSong,serif;font-size:17px;font-weight:700;color:#C7A059;margin-top:1px;letter-spacing:3px">' + st.name +
 (app.extra.sectJoined? ' <button data-act="sectOpen" style="font:inherit;font-size:12px;letter-spacing:1px;background:rgba(199,160,89,.12);border:1px solid #C7A059;color:#e8cf8f;border-radius:999px;padding:2px 10px;cursor:pointer;vertical-align:2px">太玄剑宗·' + SECT_RANKS[app.extra.sectRank || 1] + '</button>': '') + '</div>';
 h += '<div style="font-size:12px;color:' + C.muted + ';margin-top:2px">天元历' + year + '年 · 第' + (g.month % 12 + 1) + '月' + (g.rebirths? ' · 第' + (g.rebirths + 1) + '世': '') + '</div></div>';
-h += '<div style="display:flex;gap:6px;flex:0 0 auto">' +
-'<button data-act="forceRefresh" style="' + C.btn + ';width:auto;padding:6px 12px;font-size:13px;border-radius:999px">刷新 v0.1</button>' +
-'<button data-act="help" style="' + C.btn + ';width:auto;padding:6px 14px;font-size:13px;border-radius:999px">玩法说明</button>' +
-'<button data-act="restart" style="' + C.btn + ';width:auto;padding:6px 14px;font-size:13px;border-radius:999px">重开</button></div></div>';
+h += '<div style="position:relative;flex:0 0 auto"><button data-act="menuToggle" style="' + C.btn + ';width:auto;padding:6px 14px;font-size:14px;border-radius:999px">≡ 菜单</button>' +
+(app.extra.menuView? '<div style="position:absolute;right:0;top:42px;z-index:40;background:#1E2220;border:1px solid rgba(199,160,89,.4);border-radius:12px;padding:6px;min-width:140px;box-shadow:0 12px 32px rgba(0,0,0,.6)">' +
+'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.2</button>' +
+'<button data-act="help" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">玩法说明</button>' +
+'<button data-act="restart" style="display:block;width:100%;background:none;border:0;color:#c96a6a;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">重开</button></div>': '') + '</div></div>';
 var ratio = Math.min(100, Math.round(g.cult / st.need * 100));
 var cultFull = g.cult >= st.need;
 h += '<div style="display:flex;gap:8px;align-items:center;margin:10px 0 6px"><div style="flex:1;height:16px;border-radius:999px;background:#1E2220;border:1px solid ' + (cultFull? '#C7A059': 'rgba(199,160,89,.25)') + ';overflow:hidden;position:relative' + (cultFull? ';box-shadow:0 0 12px rgba(199,160,89,.45)': '') + '">' +
@@ -1387,30 +1388,31 @@ h += '<div data-act="guideTap" style="border:1px dashed rgba(94,156,118,.55);bac
 '<div style="color:' + C.muted + ';font-size:12px">功法 ' + techName + (app.extra.shentong? ' · 神通已悟': '') +
 '　弟子 ' + app.extra.disciples + '人　坊市行情 ×' + app.extra.trend + '</div></div>';
 h += '<div style="font-size:11px;color:#5c665f;letter-spacing:3px;margin:12px 0 4px">[ 修仙随记 ]</div>' +
-'<div id="wd-log" style="background:#141716;color:#D8DCD9;border:1px solid rgba(199,160,89,.14);border-radius:14px;padding:12px 14px 22px;height:104px;overflow-y:auto;font-size:13px;line-height:1.8;box-shadow:inset 0 2px 12px rgba(0,0,0,.65);-webkit-mask-image:linear-gradient(to bottom,transparent 0,black 14%,black 78%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,black 14%,black 78%,transparent 100%)">' +
+'<div id="wd-log" style="background:#141716;color:#D8DCD9;border:1px solid rgba(199,160,89,.14);border-radius:14px;padding:12px 14px 22px;flex:1;min-height:140px;overflow-y:auto;font-size:13px;line-height:1.8;box-shadow:inset 0 2px 12px rgba(0,0,0,.65);-webkit-mask-image:linear-gradient(to bottom,transparent 0,black 14%,black 78%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,black 14%,black 78%,transparent 100%)">' +
 g.log.map(function (e, i) { var last = i === g.log.length - 1; return '<p style="margin:0 0 14px' + (last? ';background:rgba(199,160,89,.07);border-left:2px solid #C7A059;padding:4px 8px;border-radius:0 8px 8px 0': '') + '">' + colorizeLog(e) + '</p>';}).join('') + '</div>';
 
-if (app.tab === 'action') {
-var acts = [
-['meditate', '打坐', '1月 · 修为约+' + Logic.meditateGain(g)],
-['farm', '打理灵田', '1月 · 收草药'],
-['alchemy', '炼丹', '1月 · 耗草药3'],
-['exploreView', '山河探索', '四区域 · 机缘与危险'],
-['heal', '疗伤静心', '1月 · 道心+2'],
-['retreat', '闭关', '6月 · 修为×1.5'],
-['pill', '服聚气丹', '现有' + g.pills + '枚'],
-['techTab', '参悟功法', '功法法宝页']
+if (app.tab === 'action' && app.extra.actionSheet) {
+var groups = [
+['修炼', [['meditate', '打坐', '1月 · 修为约+' + Logic.meditateGain(g)], ['retreat', '闭关', '6月 · 修为×1.5'], ['pill', '服聚气丹', '拥有' + g.pills + '枚 · 瞬间涨修为']]],
+['探索与经营', [['exploreView', '山河探索', '四区域 · 机缘与危险'], ['farm', '打理灵田', '1月 · 收草药'], ['alchemy', '炼丹', '1月 · 耗草药3']]],
+['其他', [['heal', '疗伤静心', '1月 · 道心+2'], ['techTab', '参悟功法', '跳转至功法页']]]
 ];
-h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">';
-acts.forEach(function (a) {
-var hot = false;
-var dis = false;
-h += '<button data-act="action" data-arg="' + a[0] + '"' + (dis? ' disabled': '') + ' style="' + C.btn + ';min-height:50px;padding:8px 10px' +
-(hot? ';background:#7A5E35;border-color:#C7A059;color:#F0E6D2;box-shadow:0 0 14px rgba(199,160,89,.35)': '') + (dis? ';opacity:.55;color:#7A8580': '') + '">' +
-'<b style="display:block;font-size:16px">' + a[1] + '</b>' +
-'<span style="font-size:11px;color:' + (hot? '#E8D9B8': C.muted) + '">' + a[2] + '</span></button>';
+h += '<div class="wd-backdrop" data-close="sheet" style="position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);z-index:25;display:flex;align-items:flex-end;justify-content:center">' +
+'<div style="width:min(100vw,560px);max-height:86dvh;overflow-y:auto;background:#1a1f1d;border-top:1px solid rgba(199,160,89,.45);border-radius:20px 20px 0 0;padding:16px 16px 20px;box-sizing:border-box;animation:wd-slide-up .3s ease-out">' +
+'<div style="text-align:center"><b style="font-family:serif;font-size:18px;color:#C7A059;letter-spacing:3px">选择行动</b>' +
+'<span style="display:block;font-size:12px;color:' + C.subInk + ';margin-top:3px">当前寿元：' + lifeText(g) + '</span></div>';
+groups.forEach(function (gr) {
+h += '<div style="display:flex;align-items:center;gap:10px;margin:16px 0 8px"><span style="flex:1;height:1px;background:rgba(199,160,89,.25)"></span><span style="font-size:13px;color:#C7A059;letter-spacing:2px">' + gr[0] + '</span><span style="flex:1;height:1px;background:rgba(199,160,89,.25)"></span></div>' +
+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">';
+gr[1].forEach(function (a) {
+h += '<button data-act="action" data-arg="' + a[0] + '" style="' + C.btn + ';min-height:56px;padding:10px 12px;text-align:left;position:relative">' +
+'<b style="display:block;font-size:16px">' + a[1] + '<span style="float:right;color:#C7A059">›</span></b>' +
+'<span style="font-size:11px;color:' + C.muted + '">' + a[2] + '</span></button>';
 });
 h += '</div>';
+});
+h += '<div style="text-align:center;margin-top:18px"><button data-act="sheetClose" style="background:none;border:0;color:' + C.subInk + ';font-size:14px;cursor:pointer">[ 收起面板 ]</button></div></div></div>';
+}
 if (app.extra.exploreView) {
 h += '<div class="wd-backdrop" data-close="explore" style="position:fixed;inset:0;background:rgba(8,10,8,.62);z-index:20;overflow-y:auto;padding:20px 12px;box-sizing:border-box;display:flex;align-items:center;justify-content:center"><div style="width:min(92vw,540px);max-height:86dvh;overflow-y:auto;background:#1E2220;border:1px solid rgba(199,160,89,.3);color:#D8DCD9;border-radius:18px;padding:16px 14px;box-shadow:0 12px 40px rgba(0,0,0,.5)"><div style="display:flex;align-items:center;margin-bottom:6px"><button data-act="exploreClose" style="' + C.btn + ';width:auto;padding:5px 13px;border-radius:999px;flex:0 0 auto;font-size:17px;line-height:1.2\">\u2190</button><b style="font-size:19px;flex:1;text-align:center">山河探索</b><span style="flex:0 0 48px"></span></div>' +
 '<span style="display:block;font-size:12px;color:' + C.subInk + ';margin:3px 0 8px">选择地点执行一次探索。持有线索 ' + (app.extra.clues || 0) + ' 条（遗迹探查可用）。连续3次无收获，第4次机缘必至。</span>';
@@ -1481,7 +1483,7 @@ h += '<div style="font-size:12px;color:' + C.subInk + ';margin-top:16px;line-hei
 '</div></div>';
 }
 
-} else if (app.tab === 'build') {
+if (app.tab === 'build') {
 h += '<div class="wd-page wd-backdrop" data-close="tab" style="position:fixed;inset:0;background:#191d1a;z-index:20;overflow:hidden;padding:14px 16px;box-sizing:border-box"><div style="max-width:540px;margin:0 auto;height:100%;display:flex;flex-direction:column"><div style="display:flex;align-items:center;margin-bottom:10px"><button data-act="tab" data-arg="action" style="' + C.btn + ';width:auto;padding:5px 13px;border-radius:999px;flex:0 0 auto;font-size:17px;line-height:1.2\">\u2190</button><b style="font-size:19px;flex:1;text-align:center">经营洞府</b><span style="flex:0 0 48px"></span></div><div style="flex:1;overflow-y:auto;min-height:0">';
 var cap = g.buildings.cave + 2;
 h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:#1E2220;color:#D8DCD9;border:1px solid rgba(199,160,89,.3);border-radius:14px;padding:12px 14px;margin-bottom:10px">' +
@@ -1775,6 +1777,7 @@ if (e.target.classList && e.target.classList.contains('wd-backdrop')) {
 var closeKind = e.target.getAttribute('data-close');
 ensureExtra();
 if (closeKind === 'explore') app.extra.exploreView = false;
+else if (closeKind === 'sheet') app.extra.actionSheet = false;
 else if (closeKind === 'sectEx') app.extra.sectExConfirm = null;
 else if (closeKind === 'sect') app.extra.sectView = false;
 else app.tab = 'action';
@@ -2002,8 +2005,11 @@ logWeb(g, '本次坊市之行耗时1月，后续交易不再耗时，离开坊�
 afterAction(g, bmM, bcM, bpM, 'market');
 save(); toast(r.msg);
 }
-else if (act === 'tab') { ensureExtra(); if (arg!== 'market') app.extra.marketTrip = false; app.tab = arg; save();}
+else if (act === 'menuToggle') { ensureExtra(); app.extra.menuView = !app.extra.menuView; save(); }
+else if (act === 'sheetClose') { app.extra.actionSheet = false; save(); }
+else if (act === 'tab') { ensureExtra(); if (arg === 'action') { app.tab = 'action'; app.extra.actionSheet = !app.extra.actionSheet; } else { if (arg!== 'market') app.extra.marketTrip = false; app.tab = arg; app.extra.actionSheet = false; } save();}
  else if (act === 'action') {
+app.extra.actionSheet = false;
 if (arg === 'exploreView') { ensureExtra(); app.extra.exploreView =!app.extra.exploreView; save();}
 else if (arg === 'breakthrough') {
 var bi = Logic.breakthroughInfo(g);

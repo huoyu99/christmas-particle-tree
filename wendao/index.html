@@ -1545,29 +1545,35 @@ h += '<div style="font-size:13px;color:' + C.muted + ';margin:8px 0 6px">' + grp
 items.forEach(function (item) {
 var price = marketPrice(item, side), own = item.get(g);
 var afford = side === 'sell' ? own > 0 : g.stones >= price;
-h += '<button data-act="marketItem" data-arg="' + item.id + '" style="display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:#1E2220;color:#D8DCD9;border:1px solid rgba(199,160,89,.3);border:none;border-radius:14px;padding:12px 14px;margin-bottom:8px;font:inherit;cursor:pointer' + (afford ? '' : ';opacity:.55') + '">' +
-'<span><b style="font-size:16px">' + item.name + '</b>' +
-'<span style="display:block;font-size:12px;color:' + C.subInk + ';margin-top:3px">持有 ' + own + item.unit + ' · ' + item.desc + '</span></span>' +
-'<span style="text-align:right;flex:0 0 auto"><b>' + price + '灵石/' + item.unit + '</b>' +
-(side === 'sell' && own > 0 ? '<span style="display:block;font-size:12px;color:' + C.subInk + '">全卖约' + price * own + '</span>' : '') +
-(side === 'buy' && !afford ? '<span style="display:block;font-size:12px;color:#b03a2e">还差' + (price - g.stones) + '</span>' : '') +
-'</span></button>';
+var trendHint = item.group === '突破道具'? '': (app.extra.trend > 1? '<span style="display:block;font-size:11px;color:#e08a7a">↗ 行情偏高</span>': (app.extra.trend < 1? '<span style="display:block;font-size:11px;color:#7fb894">↘ 行情偏低</span>': '<span style="display:block;font-size:11px;color:#5c665f">- 行情平稳</span>'));
+h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:#1E2220;color:#D8DCD9;border:1px solid rgba(199,160,89,.3);border-radius:14px;padding:12px 14px;margin-bottom:8px' + (afford ? '' : ';opacity:.55') + '">' +
+'<button data-act="marketItem" data-arg="' + item.id + '" style="flex:1;text-align:left;background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:0"><b style="font-size:16px">' + item.name + '</b>' +
+'<span style="display:block;font-size:12px;color:' + C.subInk + ';margin-top:3px">持有 ' + own + item.unit + ' · ' + item.desc + '</span></button>' +
+'<span style="text-align:right;flex:0 0 auto"><b style="font-size:16px;color:#FFFFFF">' + price + ' 灵石/' + item.unit + '</b>' + trendHint +
+(side === 'sell' && own > 0 ? '<span style="display:block;font-size:12px;color:' + C.subInk + '">全卖约 ' + price * own + '</span>' +
+'<button data-act="marketQuickSell" data-arg="' + item.id + '" style="margin-top:6px;background:#7A5E35;color:#F0E6D2;border:1px solid #C7A059;border-radius:999px;padding:5px 14px;font:inherit;font-size:12px;font-weight:700;cursor:pointer">一键全卖</button>' : '') +
+(side === 'buy' && !afford ? '<span style="display:block;font-size:12px;color:#e08a7a">还差 ' + (price - g.stones) + '</span>' : '') +
+'</span></div>';
 });
 });
 h += '<div style="text-align:center;font-size:12px;color:' + C.muted + '">灵石只能靠经营赚取，不可充值。</div>';
 if (app.extra.marketDetail) {
 var md3 = app.extra.marketDetail, mi = marketItem(md3.item);
 var mprice = marketPrice(mi, side);
+var trendColor = app.extra.trend > 1? '#e08a7a': (app.extra.trend < 1? '#7fb894': '#8a948e');
 h += modal('【' + (side === 'sell' ? '出售' : '购买') + ' · ' + mi.name + '】',
-mi.desc + '<br>持有 ' + mi.get(g) + mi.unit + '　行情 ×' + app.extra.trend + '<br>' +
-'卖出价 ' + (mi.sell ? marketPrice(mi, 'sell') : '不可出售') + '　买入价 ' + marketPrice(mi, 'buy') + '<br>' +
-'数量 <b>' + md3.qty + '</b> ' + mi.unit + '，合计 <b>' + mprice * md3.qty + '灵石</b>' +
-(app.extra.marketTrip ? '（本次坊市之行已耗时，不再扣月）' : '（成交后本次坊市之行耗时1月）'),
-'<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:4px">' +
-modalBtn('marketQty', '-10', '-10', false) + modalBtn('marketQty', '-1', '-1', false) +
-modalBtn('marketQty', '1', '+1', false) + modalBtn('marketQty', '10', '+10', false) + '</div>' +
-modalBtn('marketQty', 'max', side === 'sell' ? '全部出售' : '买到上限', false) +
-modalBtn('marketDeal', null, '确认' + (side === 'sell' ? '出售' : '购买') + '（' + mprice * md3.qty + '灵石）', true) +
+'<span style="color:#8a948e;font-size:12px">' + mi.desc + '</span>' +
+'<span style="display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:10px;font-size:13px;text-align:left">' +
+'<span>持有：<b>' + mi.get(g) + ' ' + mi.unit + '</b></span>' +
+'<span>行情：<b style="color:' + trendColor + '">×' + app.extra.trend + '</b></span>' +
+'<span>买入价：<b>' + marketPrice(mi, 'buy') + ' 灵石</b></span>' +
+'<span>卖出价：<b>' + (mi.sell ? marketPrice(mi, 'sell') + ' 灵石' : '不可出售') + '</b></span></span>',
+'<div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 2px">' +
+'<button data-act="marketQty" data-arg="-1" style="' + C.btn + ';width:44px;padding:8px 0;font-size:18px">-</button>' +
+'<b style="font-size:20px;min-width:76px;text-align:center">' + md3.qty + ' ' + mi.unit + '</b>' +
+'<button data-act="marketQty" data-arg="1" style="' + C.btn + ';width:44px;padding:8px 0;font-size:18px">+</button>' +
+'<button data-act="marketQty" data-arg="max" style="background:none;border:none;color:#C7A059;font:inherit;font-size:13px;cursor:pointer;padding:6px 2px">最大化</button></div>' +
+modalBtn('marketDeal', null, '确认' + (side === 'sell' ? '出售' : '购买') + '（<b style="color:#e8cf8f">' + mprice * md3.qty + ' 灵石</b>）' + (app.extra.marketTrip? '': ' <span style="font-size:11px;opacity:.75">耗时1月</span>'), true) +
 modalBtn('marketClose', null, '取消', false));
 }
 }
@@ -1912,8 +1918,24 @@ save();
 else if (act === 'marketSide') { ensureExtra(); app.extra.marketSide = arg; app.extra.marketDetail = null; save();}
 else if (act === 'marketItem') {
 ensureExtra();
+var mItem = marketItem(arg);
+if (app.extra.marketSide === 'buy' && g.stones < marketPrice(mItem, 'buy')) {
+app.extra.marketSide = 'sell'; app.extra.marketDetail = null; save();
+toast('灵石不足，还差 ' + (marketPrice(mItem, 'buy') - g.stones) + ' 灵石，已为你转到出售页换取灵石');
+return;
+}
 app.extra.marketDetail = { item: arg, qty: 1};
 save();
+}
+else if (act === 'marketQuickSell') {
+ensureExtra();
+var qItem = marketItem(arg);
+var qr = marketDeal(g, arg, qItem.get(g));
+if (!qr.ok) { toast(qr.msg); return;}
+var bmQ = g.month, bcQ = g.cult, bpQ = g.pills;
+if (!app.extra.marketTrip) { app.extra.marketTrip = true; advanceWeb(g); logWeb(g, '本次坊市之行耗时1月，后续交易不再耗时，离开坊市后重置。');}
+afterAction(g, bmQ, bcQ, bpQ, 'market');
+save(); toast(qr.msg);
 }
 else if (act === 'marketQty') {
 ensureExtra();

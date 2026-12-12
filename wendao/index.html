@@ -1438,13 +1438,13 @@ h += '<div style="min-height:100dvh;background:#121514;margin:-14px;padding:16px
 '<div style="display:flex;gap:14px;align-items:center;background:#1E2220;border:1px solid rgba(199,160,89,.3);border-radius:16px;padding:16px">' +
 '<div style="flex:0 0 64px;width:64px;height:64px;border-radius:50%;border:2px solid #C7A059;display:flex;align-items:center;justify-content:center;font-family:serif;font-size:26px;color:#C7A059;background:radial-gradient(circle,rgba(199,160,89,.18),transparent 70%)">剑</div>' +
 '<div><b style="font-size:20px;font-family:serif;color:#C7A059">【太玄剑宗】</b><b style="font-size:18px;font-family:serif"> ' + SECT_RANKS[app.extra.sectRank] + '</b>' +
-'<span style="display:block;font-size:13px;color:' + C.subInk + ';margin-top:6px">宗门贡献 <b style="color:#C7A059;font-size:16px">' + app.extra.contrib + '</b> ｜ 已完成委托 ' + app.extra.commDone + ' 项</span></div></div>' +
+'<span style="display:block;font-size:13px;color:' + C.subInk + ';margin-top:6px">当前身份：' + SECT_RANKS[app.extra.sectRank] + ' ｜ 月俸灵石 ' + [0,5,10,20,35][app.extra.sectRank] + ' ｜ 已完成委托 ' + app.extra.commDone + ' 项</span></div></div>' +
 '<b style="display:block;font-size:15px;margin:18px 0 8px;font-family:serif;color:#C7A059">【年度委托 · 告示栏】</b>';
 (app.extra.commissions || []).forEach(function (c, i) {
 h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;background:#1E2220;border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:' + (c.done? '8px 14px;opacity:.5': '14px') + '"><div style="font-size:14px;line-height:1.7"><b>' + c.name + '</b>' +
 '<span style="display:block;color:' + C.subInk + ';font-size:13px">报酬：灵石 <b style="color:#C7A059">' + c.stones + '</b> · 贡献 <b style="color:#5E9C76">+' + c.contrib + '</b></span></div>' +
 (c.done? '<span style="flex:0 0 auto;color:#5E9C76;border:1px solid rgba(94,156,118,.5);border-radius:999px;padding:4px 14px;font-size:13px">✓ 已结算</span>'
-: '<button data-act="commission" data-arg="' + i + '" style="' + C.btn + ';width:96px;flex:0 0 96px;padding:10px 0;font-size:14px;white-space:nowrap;background:rgba(94,156,118,.18);border:1px solid #5E9C76;color:#bfe6cc">前往交付</button>') + '</div>';
+: '<button data-act="commission" data-arg="' + i + '" style="' + C.btn + ';width:96px;flex:0 0 96px;padding:10px 0;font-size:14px;white-space:nowrap;background:none;border:1px solid #C7A059;color:#e8cf8f;box-shadow:0 0 10px rgba(199,160,89,.35)">[ 前往交付 ]</button>') + '</div>';
 });
 if (app.extra.sectExConfirm) {
 var exNames = {ore: ['矿石 ×3', 10], tech: ['功法线索', 15], clue: ['机缘线索', 20], dao: ['传承感悟', 25], foundation: ['筑基丹', 60], golden: ['结丹灵物', 150]};
@@ -1467,11 +1467,12 @@ var req = app.extra.sectRank === 1? {stage: 2, stageName: '炼气三层', val: a
 var stagePct = Math.min(100, Math.round(g.stage / req.stage * 100));
 var valPct = Math.min(100, Math.round(req.val / req.need * 100));
 h += '<b style="display:block;font-size:15px;margin:18px 0 8px;font-family:serif;color:#C7A059">【晋升' + nextRank + '】</b>' +
-'<div style="font-size:13px;line-height:2">境界：' + Logic.stageOf(g).name + ' → ' + req.stageName + (g.stage >= req.stage? ' <span style="color:#5E9C76">（已满足）</span>': ' <span style="color:#c96a6a">（未满足）</span>') +
+'<div style="font-size:13px;line-height:2">境界要求：≥ ' + req.stageName + '（当前 ' + Logic.stageOf(g).name + '）' + (g.stage >= req.stage? ' <span style="color:#5E9C76">✓ 已满足</span>': ' <span style="color:#c96a6a">（未满足）</span>') +
 '<div style="height:8px;background:#232a27;border-radius:99px;overflow:hidden"><div style="height:100%;width:' + stagePct + '%;background:' + (g.stage >= req.stage? '#5E9C76': '#C7A059') + '"></div></div>' +
 req.valName + '：' + req.val + ' → ' + req.need +
 '<div style="height:8px;background:#232a27;border-radius:99px;overflow:hidden"><div style="height:100%;width:' + valPct + '%;background:' + (req.val >= req.need? '#5E9C76': 'linear-gradient(90deg,#8a6d35,#e8cf8f)') + '"></div></div></div>' +
-(!rankBlock? '<div style="text-align:center;color:#8fcea6;font-size:14px;margin-top:10px">道心稳固，已满足晋升条件。</div>': '') +
+(!rankBlock? '<div style="text-align:center;color:#8fcea6;font-size:14px;margin-top:10px">道心稳固，已满足晋升条件。</div>'
+: '<div style="text-align:center;color:#e8cf8f;font-size:13px;margin-top:10px">[ ' + (g.stage >= req.stage && req.val < req.need? '境界已达标，还需' + req.valName + ' ' + (req.need - req.val) + ' 即可晋升': req.val >= req.need && g.stage < req.stage? req.valName + '已达标，还需突破至' + req.stageName + '即可晋升': '境界与' + req.valName + '均未达标') + ' ]</div>') +
 '<button data-act="sectRankUp"' + (rankBlock? ' disabled': '') + ' style="' + C.btn + ';width:100%;padding:14px;font-size:16px;margin-top:12px' + (!rankBlock? ';background:linear-gradient(180deg,#8a6d35,#6b5326);border:1px solid #C7A059;color:#ffe9b8;box-shadow:0 0 16px rgba(199,160,89,.5);font-weight:700': ';opacity:.4;filter:grayscale(.6)') + '">申请晋升' + (rankBlock? '（条件未满足）': '') + '</button>';
 }
 h += '<div style="font-size:12px;color:' + C.subInk + ';margin-top:16px;line-height:1.9">【' + SECT_RANKS[app.extra.sectRank] + '待遇】<br>· 每月领取月俸灵石 ' + [0,5,10,20,35][app.extra.sectRank] + (app.extra.sectRank >= 3? '、草药 1 株': '') + '<br>' +

@@ -686,8 +686,12 @@
      that rotates by itself, and a fully frozen scene reads as
      broken, not as an accessibility accommodation. */
   function autoRotSpeed() { // rad/s
-    return reduced ? (exploded ? 0.11 : 0.12)
-                   : (exploded ? 0.20 : 0.22); // ~29s / ~31s a turn
+    // Fast enough to see at a glance: the particle cone is nearly
+    // rotationally symmetric, so a very slow spin reads as "not
+    // rotating" even though rotY is advancing. ~22s a turn normally,
+    // ~37s on reduced-motion devices — still plainly moving.
+    return reduced ? (exploded ? 0.16 : 0.17)
+                   : (exploded ? 0.26 : 0.28);
   }
   function advanceAutoRotation(dt) {
     // Watchdog: a pointerup lost outside the canvas must not leave
@@ -1693,32 +1697,46 @@
   });
 
   var frameAngle = 0;
+  // Orbit radius (world units) for one frame, hugging the scene
+  // instead of circling far outside it. Aggregated: the radius
+  // follows the tree cone at the frame's own height (wide near the
+  // base, narrow near the top), so each frame's inner edge sits just
+  // off the branches. Exploded: the radius follows the nebula
+  // ellipsoid's rim at that height, nestled into its edge rather
+  // than floating beyond it. Capped so frames stay on screen and,
+  // on phones, clear the right-hand button column.
+  function frameOrbitRadius(f) {
+    var v = Math.max(0, Math.min(1, (f.yOff + 1.55) / 2.95));
+    var treeR = treeRadius(v) * 0.88 + 0.38;   // ~0.69 top .. ~1.26 base
+    var dy = (f.yOff - SPH_CY) / (SPH_R * 0.94);
+    var rim = SPH_R * 1.24 * Math.sqrt(Math.max(0.18, 1 - dy * dy));
+    var nebR = rim * 0.84 + 0.14;              // ~1.40 top .. ~1.72 middle
+    var r = (treeR + (nebR - treeR) * morph) * f.rMul;
+    var cap = (W * (W < 640 ? 0.27 : 0.42)) / S;
+    return Math.min(r, cap);
+  }
   function updateFrames(dt) {
     // Frame orbit turns in sync with the tree / nebula: positions go
     // through project(), so the auto-rotation (rotY) plus any drag or
     // hand rotation carries the whole orbit along. frameAngle adds a
     // modest extra drift in the same direction, for a total of
-    // ~0.38 rad/s around the tree (~17s a lap) and ~0.32 rad/s around
-    // the nebula (~20s a lap) — clearly moving, in step with the
+    // ~0.38 rad/s around the tree (~17s a lap) and ~0.34 rad/s around
+    // the nebula (~18s a lap) — clearly moving, in step with the
     // scene rather than whizzing around it. Like the base spin, this
     // never stops; reduced-motion devices just drift more slowly.
-    frameAngle += dt * (reduced ? 0.07 : (exploded ? 0.12 : 0.16));
-    // Orbit radius in world units, capped so frames stay on screen and,
-    // on phones, their centres clear the right-hand button column.
-    // Aggregated: orbit around the tree. Exploded: orbit just outside
-    // the sphere surface (SPH_R), capped to stay on screen / clear of
-    // the button column on phones.
-    var R = Math.min(1.95 + morph * 0.32, (W * (W < 640 ? 0.30 : 0.43)) / S);
+    frameAngle += dt * (reduced ? 0.05 : (exploded ? 0.08 : 0.10));
     for (var i = 0; i < frameObjs.length; i++) {
       var f = frameObjs[i];
       var a = f.angle + frameAngle;
-      var r = R * f.rMul;
+      var r = frameOrbitRadius(f);
       var bob = Math.sin(time * 1.3 + i * 1.7) * 0.045;
       project(Math.cos(a) * r, f.yOff + bob, Math.sin(a) * r, P);
       // Front of the tree is negative z in project(): t = 1 in front of
       // the tree, 0 directly behind it.
       var t = Math.min(1, Math.max(0, (-P.z / r + 1) / 2));
-      var scale = (0.56 + 0.58 * t) * (0.92 + morph * 0.18);
+      // Slightly smaller than before, so a frame swinging across the
+      // front (now on a tighter orbit) doesn't cover the tree's core.
+      var scale = (0.52 + 0.50 * t) * (0.94 + morph * 0.12);
       f.sx = P.x; f.sy = P.y; f.front = t; // for pinch-to-open nearest frame
       var tiltDeg = Math.cos(a + rotY) * 8;
       f.el.style.transform = "translate(" + P.x + "px," + P.y + "px) translate(-50%,-50%) rotate(" + tiltDeg + "deg) scale(" + scale + ")";
@@ -2705,17 +2723,17 @@
       }
       rotVel = 0; dragging = false; handOn = false; demoOn = false;
       exploded = false;
-      check("tree auto-rotates with no input (2s)", spinFor(2) > 0.2);
+      check("tree auto-rotates visibly with no input (2s)", spinFor(2) > 0.28);
       exploded = true; rotVel = 0;
-      check("nebula auto-rotates with no input (2s)", spinFor(2) > 0.18);
+      check("nebula auto-rotates visibly with no input (2s)", spinFor(2) > 0.28);
       handOn = true; demoOn = true; exploded = false; rotVel = 0;
       check("auto-rotation continues in gesture + demo mode",
-        spinFor(2) > 0.2);
+        spinFor(2) > 0.28);
       handOn = false; demoOn = false;
       pointers.set(-1, { x: 0, y: 0 }); // a real drag in progress
       dragging = true; rotVel = 0;
       check("auto-rotation continues under manual drag",
-        spinFor(1) > 0.1 && dragging === true);
+        spinFor(1) > 0.14 && dragging === true);
       pointers.delete(-1);
       check("stuck dragging flag is cleared by the watchdog",
         (advanceAutoRotation(1 / 60), dragging === false));
@@ -2723,6 +2741,18 @@
       check("opposing inertia decays back into auto-rotation",
         spinFor(3) > 0.02 && Math.abs(rotVel) < 0.001);
       rotVel = 0; dragging = false;
+
+      // --- photo frames hug the tree / nebula rim ---
+      morph = 0;
+      var treeRadii = frameObjs.map(frameOrbitRadius);
+      morph = 1;
+      var nebRadii = frameObjs.map(frameOrbitRadius);
+      check("frames orbit close to the tree cone, not far outside it",
+        Math.max.apply(null, treeRadii) < 1.45
+        && Math.min.apply(null, treeRadii) > 0.6
+        && treeRadii[0] > treeRadii[5]); // base wider than top
+      check("frames nestle at the nebula rim when exploded",
+        Math.max.apply(null, nebRadii) < 1.92);
     } finally {
       exploded = saved.exploded; morph = saved.morph;
       morphFrom = saved.morphFrom; morphTo = saved.morphTo;

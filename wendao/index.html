@@ -1372,7 +1372,7 @@ h += '<div style="font-family:\'Songti SC\',STSong,serif;font-size:22px;font-wei
 h += '<div style="font-size:12px;color:' + C.muted + ';margin-top:2px">天元历' + year + '年 · 第' + (g.month % 12 + 1) + '月' + (g.rebirths? ' · 第' + (g.rebirths + 1) + '世': '') + '</div></div>';
 h += '<div style="position:relative;flex:0 0 auto"><button data-act="menuToggle" style="' + C.btn + ';width:auto;padding:6px 14px;font-size:14px;border-radius:999px">≡ 菜单</button>' +
 (app.extra.menuView? '<div style="position:absolute;right:0;top:42px;z-index:40;background:#1E2220;border:1px solid rgba(199,160,89,.4);border-radius:12px;padding:6px;min-width:140px;box-shadow:0 12px 32px rgba(0,0,0,.6)">' +
-'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.14</button>' +
+'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.15</button>' +
 '<button data-act="help" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">玩法说明</button>' +
 '<button data-act="restart" style="display:block;width:100%;background:none;border:0;color:#c96a6a;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">重开</button></div>': '') + '</div></div>';
 var ratio = Math.min(100, Math.round(g.cult / st.need * 100));
@@ -1398,7 +1398,7 @@ var ts = (e.match(/^【([^】]*月·[初中末])】/) || [])[1] || '';
 var prevTs = i? ((g.log[i-1].match(/^【([^】]*月·[初中末])】/) || [])[1] || ''): '';
 var body = ts? e.replace(/^【[^】]*月·[初中末]】/, ''): e;
 return (ts && ts !== prevTs? '<div style="color:#7A8580;font-size:11px;letter-spacing:2px;margin:14px 0 2px">' + ts + '</div>': '') +
-'<p style="margin:0 0 8px;color:#E0E0E0' + (last? ';background:rgba(199,160,89,.07);border-left:2px solid #C7A059;padding:6px 10px;border-radius:0 8px 8px 0': '') + '">' + colorizeLog(body) + '</p>';}).join('') + '</div>' +
+'<p style="margin:0 0 8px;padding-left:2em;color:#E0E0E0' + (last? ';background:rgba(199,160,89,.07);border-left:2px solid #C7A059;padding:6px 10px;border-radius:0 8px 8px 0': '') + '">' + colorizeLog(body) + '</p>';}).join('') + '</div>' +
 '<div style="display:flex;gap:6px;margin-top:8px;overflow-x:auto">' +
 [['meditate','打坐'],['exploreView','探索'],['farm','打理灵田'],['retreat','闭关']].map(function (a) { return '<button data-act="action" data-arg="' + a[0] + '" style="' + C.btn + ';flex:1;padding:9px 4px;font-size:13px;white-space:nowrap;border-radius:999px">' + a[1] + '</button>';}).join('') +
 '<button data-act="sheetOpen" style="' + C.btn + ';flex:1;padding:9px 4px;font-size:13px;white-space:nowrap;border-radius:999px;color:#e8cf8f;border:1px solid rgba(199,160,89,.5)">更多▾</button></div>';
@@ -2320,7 +2320,7 @@ if (e.detail && e.detail.state) { app = e.detail.state; render();}
 checkOffline();
 maybeMorning();
 render();
-try { var lastV = localStorage.getItem('wendao-version'); if (lastV !== 'v0.14') { localStorage.setItem('wendao-version', 'v0.14'); toast('已更新至 v0.14'); } } catch (e) {}
+try { var lastV = localStorage.getItem('wendao-version'); if (lastV !== 'v0.15') { localStorage.setItem('wendao-version', 'v0.15'); toast('已更新至 v0.15'); } } catch (e) {}
 })();
 </script>
 

@@ -1376,7 +1376,7 @@ h += '<div style="font-family:\'Songti SC\',STSong,serif;font-size:22px;font-wei
 h += '<div style="font-size:12px;color:' + C.muted + ';margin-top:2px">天元历' + year + '年 · ' + (g.month % 12 + 1) + '月' + (app.extra.yearTag? ' <span style="color:' + (/旱|兽潮/.test(app.extra.yearTag)? '#e08a8a;border:1px solid rgba(201,106,106,.6)': /丰|潮汐/.test(app.extra.yearTag)? '#8fceA6;border:1px solid rgba(94,156,118,.6)': '#e3c98f;border:1px solid rgba(199,160,89,.6)') + ';border-radius:999px;padding:0 8px;font-size:11px">' + app.extra.yearTag + '</span>': '') + (g.rebirths? ' · 第' + (g.rebirths + 1) + '世': '') + '</div></div>';
 h += '<div style="position:relative;flex:0 0 auto"><button data-act="menuToggle" style="' + C.btn + ';width:auto;padding:6px 14px;font-size:14px;border-radius:999px">≡ 菜单</button>' +
 (app.extra.menuView? '<div style="position:absolute;right:0;top:42px;z-index:40;background:#1E2220;border:1px solid rgba(199,160,89,.4);border-radius:12px;padding:6px;min-width:140px;box-shadow:0 12px 32px rgba(0,0,0,.6)">' +
-'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.21</button>' +
+'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.22</button>' +
 '<button data-act="help" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">玩法说明</button>' +
 '<button data-act="restart" style="display:block;width:100%;background:none;border:0;color:#c96a6a;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">重开</button></div>': '') + '</div></div>';
 var ratio = Math.min(100, Math.round(g.cult / st.need * 100));
@@ -1716,10 +1716,12 @@ var secTexts = [
 '剑冢深处，一柄古剑悬于石台，剑意逼人。',
 '剑冢核心，剑灵残影睁开双眼，注视着你。'
 ];
-h += modal('【秘境 · 剑冢】第' + (sec.step + 1) + '重', secTexts[sec.step] + '（已得机缘 ' + sec.loot + '）',
-modalBtn('secret', 'safe', '稳妥探索（小机缘）', false) +
-modalBtn('secret', 'risky', '深入险地（大机缘，可能受伤）', true) +
-modalBtn('secret', 'leave', '见好就收，离开秘境', false));
+h += modal('【秘境 · 剑冢】第' + (sec.step + 1) + '重', secTexts[sec.step] +
+'<span style="display:block;margin-top:10px;font-size:15px">当前已得机缘：<b style="color:#C7A059;font-size:22px">' + sec.loot + '</b></span>' +
+(sec.step >= 2? '<span style="display:block;margin-top:6px;color:#e0a458;font-size:12px">已至剑冢核心，谨慎探寻收益已大减，建议强行探秘。</span>': ''),
+modalBtn('secret', 'safe', '谨慎探寻<br><small style="color:#8a948e">耗时1月 · 必定获得少量机缘</small>', false) +
+'<button data-act="secret" data-arg="risky" style="' + C.btn + ';margin-top:9px;padding:13px;background:rgba(110,43,35,.55);border:1px solid #c96a5a;color:#f0d8d0">强行探秘<br><small style="color:#e0a8a0">耗时1月 · 大概率得大机缘，失败将气血受损</small></button>' +
+modalBtn('secret', 'leave', sec.loot > 0? '见好就收，离开秘境': '<span style="color:#e08a8a">放弃机缘，空手而归</span>', false));
 } else if (app.extra.yearEvent) {
 var ye = app.extra.yearEvent;
 var ybtns = '';
@@ -2124,16 +2126,19 @@ save();
 }
 else if (act === 'secret') {
 var sec2 = app.extra.secret;
+if (arg === 'leave' && sec2.loot === 0 && !sec2.leaveConfirm) { sec2.leaveConfirm = true; save(); toast('你目前毫无收获，确定要空手离开吗？再点一次确认'); return;}
 if (arg === 'leave' || sec2.step >= 3) {
 g.stones += sec2.loot; g.cult += sec2.loot;
 logWeb(g, '【秘境归来 · 剑冢】满载而归。（灵石 +' + sec2.loot + '，修为 +' + sec2.loot + '）');
 app.extra.secret = null;
 } else if (arg === 'safe') {
+g.month += 1; g.lifeMonths -= 1;
 sec2.loot += 20 + sec2.step * 15; sec2.step++;
 if (sec2.step >= 3) { g.stones += sec2.loot; g.cult += sec2.loot; logWeb(g, '【秘境归来 · 剑冢】探索圆满。（灵石 +' + sec2.loot + '，修为 +' + sec2.loot + '）'); app.extra.secret = null;}
 } else {
+g.month += 1; g.lifeMonths -= 1;
 if (Math.random() < 0.65) { sec2.loot += 60 + sec2.step * 40; logWeb(g, '【秘境险地】险中得宝。');}
-else { g.injury = Math.min(3, g.injury + 1); logWeb(g, '【秘境险地】剑气伤人，你带伤后退。（伤势 +1）');}
+else { g.injury = 1; logWeb(g, '【秘境险地】剑气伤人，你带伤后退。（进入[气息紊乱]）');}
 sec2.step++;
 if (sec2.step >= 3) { g.stones += sec2.loot; g.cult += sec2.loot; logWeb(g, '【秘境归来 · 剑冢】探索圆满。（灵石 +' + sec2.loot + '，修为 +' + sec2.loot + '）'); app.extra.secret = null;}
 }
@@ -2365,7 +2370,7 @@ if (e.detail && e.detail.state) { app = e.detail.state; render();}
 checkOffline();
 maybeMorning();
 render();
-try { var lastV = localStorage.getItem('wendao-version'); if (lastV !== 'v0.21') { localStorage.setItem('wendao-version', 'v0.21'); toast('已更新至 v0.21'); } } catch (e) {}
+try { var lastV = localStorage.getItem('wendao-version'); if (lastV !== 'v0.22') { localStorage.setItem('wendao-version', 'v0.22'); toast('已更新至 v0.22'); } } catch (e) {}
 })();
 </script>
 

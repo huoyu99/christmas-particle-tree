@@ -42,7 +42,7 @@ var BUILDINGS = [
 { id: 'field', name: '灵田', desc: '打理灵田时草药产量提升', max: 5, costs: [60, 140, 300, 600, 1200]},
 { id: 'array', name: '聚灵阵', desc: '打坐/闭关修为 +25%/级；3级可代筑基丹', max: 5, costs: [80, 180, 380, 760, 1500]},
 { id: 'alchemy', name: '丹房', desc: '炼丹成功率与产量提升', max: 5, costs: [70, 160, 340, 680, 1350]},
-{ id: 'cave', name: '洞府', desc: '疗伤效果提升，事件危机减轻', max: 5, costs: [50, 120, 260, 540, 1100]}
+{ id: 'cave', name: '洞府', desc: '庇护之所，等级越高灵气越浓郁。在洞府中休养时，气血受损的惩罚越低。', max: 5, costs: [50, 120, 260, 540, 1100]}
 ];
 
 // 事件：choices[].fx 为数值变动，out 为结果文本。数值在括号里低调标注由 UI 拼。
@@ -162,7 +162,7 @@ if (s.log.length > 60) s.log = s.log.slice(s.log.length - 60);
 function stageOf(s) { return STAGES[s.stage];}
 
 function meditateGain(s) {
-var injuryFactor = [1, 0.7, 0.4, 0.2][s.injury];
+var injuryFactor = s.injury > 0? Math.min(0.95, 0.7 + s.buildings.cave * 0.05): 1;
 var g = stageOf(s).base * (1 + s.root * 0.1) * (1 + s.buildings.array * 0.25) * injuryFactor;
 return Math.round(g);
 }
@@ -185,7 +185,7 @@ s.cult = Math.max(0, s.cult + (fx.cult || 0));
 s.dao = clamp(s.dao + (fx.dao || 0), 0, 100);
 s.karma = clamp(s.karma + (fx.karma || 0), -100, 100);
 s.lifeMonths += (fx.life || 0);
-s.injury = clamp(s.injury + (fx.injury || 0), 0, 3);
+s.injury = clamp(s.injury + (fx.injury || 0), 0, 1);
 return notes;
 }
 
@@ -248,9 +248,8 @@ if (roll > 0.85) { s.stones += 90; s.herbs += 6; msg = '历练归来，满载而
 else if (roll > 0.45) { var g2 = Math.round(meditateGain(s) * 1.2); s.cult += g2; s.herbs += 3; msg = '山中历练，偶有所得。（修为 +' + g2 + '，草药 +3，寿元 -2月）';}
 else if (roll > 0.2) { s.stones += 30; msg = '历练平平，采了些山货换灵石。（灵石 +30，寿元 -2月）';}
 else {
-s.injury = clamp(s.injury + 1, 0, 3);
+s.injury = 1;
 msg = '历练遇险，带伤而归。（伤势 +1，寿元 -2月）';
-if (s.injury >= 3 && rng() < 0.25) { s.lifeMonths = Math.min(s.lifeMonths, 0);}
 }
 pushLog(s, msg); advance(s, 2, rng, 0.25);
 } else if (actionId === 'heal') {
@@ -358,7 +357,7 @@ return { ok: true, success: true, msg: msg};
 }
 var lost = Math.round(s.cult * (isMajor? 0.5: 0.3));
 s.cult -= lost;
-s.injury = clamp(s.injury + 1, 0, 3);
+s.injury = 1;
 if (isMajor) { s.lifeMonths -= 60; s.dao = clamp(s.dao - 5, 0, 100);}
 s.pendingRescue = { lost: lost};
 msg = '突破失败，真气反噬。（修为 -' + lost + '，伤势 +1' + (isMajor? '，寿元 -5年': '') + '）';
@@ -559,7 +558,7 @@ danxin: { name: '丹霞心经', desc: '炼丹多得1枚，打理灵田多得草�
 };
 var TREASURES = {
 sword: { name: '青锋剑', desc: '探索额外得灵石与修为'},
-shield: { name: '玄龟盾', desc: '探索/事件伤势减轻'},
+shield: { name: '玄龟盾', desc: '遇险时50%免于气血受损'},
 pearl: { name: '聚灵珠', desc: '打坐/闭关额外得修为'},
 bag: { name: '乾坤袋', desc: '打理灵田、坊市收益提升'},
 mirror: { name: '照心镜', desc: '疗伤静心道心额外+2，突破更稳'}
@@ -680,7 +679,7 @@ var DISCIPLE_ORIGINS = ['坊市流民', '破落散修之后', '山下猎户之�
 var DISCIPLE_TRAITS = [
 { name: '勤勉', desc: '灵田产出+1/月'},
 { name: '机灵', desc: '每月多寻灵石'},
-{ name: '孤僻', desc: '道心稳固，疗伤更有效'},
+{ name: '孤僻', desc: '心境沉稳，每月道心+1'},
 { name: '霉运', desc: '偶尔招来小麻烦，也偶尔撞大运'},
 { name: '丹痴', desc: '炼丹时偶有心得'}
 ];
@@ -853,7 +852,7 @@ market: { text: '指引：去「坊市」做一次交易', check: function (g, x
 breakthrough: { text: '指引：修为满后点「突破」到炼气二层', check: function (g) { return g.stage >= 1; }, fx: { dao: 3 }, reward: '道心+3' },
 upgrade: { text: '指引：去「经营洞府」扩建任意建筑', check: function (g, x) { return x.counts.upgrade >= 1; }, fx: { stones: 50 }, reward: '灵石+50' },
 explore: { text: '指引：去山河探索一次，看看外面的世界', check: function (g, x) { return x.counts.explore >= 1; }, fx: { herbs: 5 }, reward: '草药+5' },
-heal: { text: '指引：疗伤静心一次，稳住道心', check: function (g, x) { return x.counts.heal >= 1; }, fx: { dao: 2 }, reward: '道心+2' }
+heal: { text: '指引：闭关一次，静心悟道', check: function (g, x) { return x.counts.retreat >= 1; }, fx: { dao: 2 }, reward: '道心+2' }
 };
 var TUTORIAL_ORDER = {
 poor: ['meditate', 'explore', 'farm', 'alchemy', 'market', 'breakthrough', 'upgrade'],
@@ -867,7 +866,7 @@ var TUTORIAL_TEXT = {
 'poor:explore': '指引：凭你的气运，探索一次碰碰机缘',
 'family:upgrade': '指引：家族聚灵阵已备好，再扩建一处建筑',
 'family:market': '指引：去坊市卖货，替家族周转灵石',
-'sect:heal': '指引：疗伤静心，稳住道心（师门根基）',
+'sect:heal': '指引：闭关静修，稳住道心（师门根基）',
 'sect:farm': '指引：打理荒废的宗门灵田',
 'orphan:farm': '指引：先打理灵田，自给自足',
 'orphan:alchemy': '指引：炼一次丹，山里人也要会炼药',
@@ -939,7 +938,7 @@ var pool = [
 var e = pool[Math.floor(Math.random() * pool.length)];
 return { title: '【第' + year + '年 · ' + e.name + '】', text: e.text, choices: e.choices};
 }
-function afterAction(g, beforeMonth, beforeCult, beforePills, actionId) {
+function afterAction(g, beforeMonth, beforeCult, beforePills, actionId, beforeInjury) {
 var x = app.extra;
 x.counts[actionId] = (x.counts[actionId] || 0) + 1;
 var months = Math.max(0, g.month - beforeMonth);
@@ -964,8 +963,8 @@ if (eq) {
 if (eq.id === 'pearl' && (actionId === 'meditate' || actionId === 'retreat')) g.cult += 8 * eq.level;
 if (eq.id === 'sword' && actionId === 'explore') { g.stones += 20 * eq.level; g.cult += 15 * eq.level;}
 if (eq.id === 'bag' && actionId === 'farm') g.herbs += 3 * eq.level;
-if (eq.id === 'mirror' && actionId === 'heal') g.dao = Math.min(100, g.dao + 2 * eq.level);
-if (eq.id === 'shield' && g.injury > 0 && Math.random() < 0.3) g.injury -= 1;
+if (eq.id === 'mirror' && (actionId === 'meditate' || actionId === 'retreat')) g.dao = Math.min(100, g.dao + 2 * eq.level);
+if (eq.id === 'shield' && g.injury > 0 && beforeInjury === 0 && Math.random() < 0.5) { g.injury = 0; logWeb(g, '玄龟盾灵光一闪，护住了你的气血。'); }
 }
 if (x.pet && months > 0) {
 var pl = x.pet.level, py = PETS[x.pet.type].yield;
@@ -986,6 +985,7 @@ if (g.pills > beforePills && Math.random() < danRate) { g.pills += 1; logWeb(g, 
 else if (g.pills <= beforePills && x.pet.level >= 5) { g.herbs += 1; logWeb(g, '丹火灵鼠从药渣里扒回一株草药。（草药 +1）'); }
 }
 if (x.shentong === 'life' && actionId === 'retreat') g.lifeMonths += 2;
+if (x.technique === 'changchun' && beforeInjury > 0 && (actionId === 'meditate' || actionId === 'retreat')) g.cult += Math.round(Math.max(0, g.cult - beforeCult) * 0.2);
 // 弟子被动产出
 if (x.disciples > 0 && months > 0) {
 g.herbs += x.disciples * 2 * months;
@@ -995,6 +995,7 @@ x.discipleList.forEach(function (d) {
 if (d.trait === '勤勉') g.herbs += months;
 if (d.trait === '机灵') g.stones += 2 * months;
 if (d.trait === '丹痴' && actionId === 'alchemy') g.cult += 5;
+if (d.trait === '孤僻') g.dao = Math.min(100, g.dao + months);
 if (d.trait === '霉运' && Math.random() < 0.1) { g.herbs = Math.max(0, g.herbs - 2); logWeb(g, '弟子' + d.name + '霉运发作，打翻了药篓。（草药 -2）');}
 });
 }
@@ -1012,10 +1013,10 @@ if (!x.yearEvent &&!g.over) x.yearEvent = makeYearEvent(year);
 }
 var stNow = Logic.stageOf(g);
 if (g.cult > stNow.need) g.cult = stNow.need;
-if (!g.over && actionId !== 'heal' && g.injury > 0 && months > 0 && Math.random() < [0, 0.002, 0.01, 0.04][g.injury]) {
-g.over = true;
-g.ending = '带伤行动，伤势骤然发作，倒在了半路上。这一世止步于' + stNow.name + '，来世再续长生路。';
-logWeb(g, '伤势发作，你眼前一黑，再没能站起来。');
+if (g.injury > 1) g.injury = 1;
+if (!g.over && beforeInjury > 0 && months > 0) {
+g.injury = 0;
+logWeb(g, '你闭目调息，气血渐渐平复，气息已恢复如初。（[气息紊乱]状态解除）');
 }
 var bInfo = Logic.breakthroughInfo(g);
 if (!g.over && bInfo.ready && x.breakNotified !== g.stage) {
@@ -1148,7 +1149,7 @@ evHit = g.pendingEvent!== null && g.pendingEvent!== undefined;
 if (got || evHit) x.regionPity[regionId] = 0;
 else x.regionPity[regionId] = (x.regionPity[regionId] || 0) + 1;
 x.exploreView = false;
-afterAction(g, bm, bc, bp, 'explore');
+afterAction(g, bm, bc, bp, 'explore', _bi);
 x._region = null;
 save();
 }
@@ -1371,7 +1372,7 @@ h += '<div style="font-family:\'Songti SC\',STSong,serif;font-size:22px;font-wei
 h += '<div style="font-size:12px;color:' + C.muted + ';margin-top:2px">天元历' + year + '年 · 第' + (g.month % 12 + 1) + '月' + (g.rebirths? ' · 第' + (g.rebirths + 1) + '世': '') + '</div></div>';
 h += '<div style="position:relative;flex:0 0 auto"><button data-act="menuToggle" style="' + C.btn + ';width:auto;padding:6px 14px;font-size:14px;border-radius:999px">≡ 菜单</button>' +
 (app.extra.menuView? '<div style="position:absolute;right:0;top:42px;z-index:40;background:#1E2220;border:1px solid rgba(199,160,89,.4);border-radius:12px;padding:6px;min-width:140px;box-shadow:0 12px 32px rgba(0,0,0,.6)">' +
-'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.11</button>' +
+'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.12</button>' +
 '<button data-act="help" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">玩法说明</button>' +
 '<button data-act="restart" style="display:block;width:100%;background:none;border:0;color:#c96a6a;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">重开</button></div>': '') + '</div></div>';
 var ratio = Math.min(100, Math.round(g.cult / st.need * 100));
@@ -1382,7 +1383,7 @@ h += '<div style="display:flex;gap:8px;align-items:center;margin:10px 0 6px"><di
 (cultFull? '<button data-act="action" data-arg="breakthrough" style="flex:0 0 auto;background:' + (info.isMajor? '#6e2b23': '#7A5E35') + ';color:#F0E6D2;border:1px solid ' + (info.isMajor? '#c96a5a': '#C7A059') + ';border-radius:999px;padding:7px 18px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 0 14px ' + (info.isMajor? 'rgba(201,106,90,.55)': 'rgba(199,160,89,.5)') + '">' + (info.isMajor? '强行突破': '突破') + (info.ready? ' ' + info.rate + '%': '') + '</button>': '') +
 '</div>';
 h += '<div style="font-size:12px;line-height:1.7;color:#8a948e;white-space:nowrap;overflow:hidden">⌛寿元 <b style="color:#C7A059;font-size:14px">' + lifeText(g) + '</b>　◆灵石 <b style="color:#C7A059;font-size:14px">' + g.stones + '</b>　❀草药 <b style="color:#D8DCD9;font-size:14px">' + g.herbs + '</b>　⬢矿石 <b style="color:#D8DCD9;font-size:14px">' + (g.ore || 0) + '</b>　●聚气丹 <b style="color:#D8DCD9;font-size:14px">' + g.pills + '</b></div>';
-h += '<div style="font-size:11px;color:#5c665f;margin-top:1px">根骨' + g.root + ' 悟性' + g.insight + ' 气运' + g.luck + ' 道心' + g.dao + ' 因果' + g.karma + (g.injury? ' <span style="color:#e8a0a0;border:1px solid rgba(201,106,106,.65);border-radius:999px;padding:0 8px;font-size:11px">' + injuryName + '</span>': ' <span style="color:#8fbf9f">' + injuryName + '</span>') +
+h += '<div style="font-size:11px;color:#5c665f;margin-top:1px">根骨' + g.root + ' 悟性' + g.insight + ' 气运' + g.luck + ' 道心' + g.dao + ' 因果' + g.karma + (g.injury? ' <span style="color:#e8a0a0;border:1px solid rgba(201,106,106,.65);border-radius:999px;padding:0 8px;font-size:11px">气息紊乱</span>': '') +
  (g.foundationPill? ' 筑基丹×' + g.foundationPill: '') + (g.goldenItem? ' 结丹灵物×' + g.goldenItem: '') + '</div>';
 if (app.tab === 'main') {
 var techName = { changchun: '长春功', jian: '太玄剑典', danxin: '丹霞心经'}[app.extra.technique] || '引气诀·残';
@@ -1405,7 +1406,7 @@ if (app.tab === 'main' && app.extra.actionSheet) {
 var groups = [
 ['修炼', [['meditate', '打坐', '1月 · 修为约+' + Logic.meditateGain(g)], ['retreat', '闭关', '6月 · 修为×1.5'], ['pill', '服聚气丹', '拥有' + g.pills + '枚 · 瞬间涨修为']]],
 ['探索与经营', [['exploreView', '山河探索', '四区域 · 机缘与危险'], ['farm', '打理灵田', '1月 · 收草药'], ['alchemy', '炼丹', '1月 · 耗草药3']]],
-['其他', [['heal', '疗伤静心', '1月 · 道心+2'], ['techTab', '参悟功法', '跳转至功法页']]]
+['其他', [['techTab', '参悟功法', '跳转至功法页']]]
 ];
 h += '<div class="wd-backdrop" data-close="sheet" style="position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);z-index:25;display:flex;align-items:flex-end;justify-content:center">' +
 '<div style="width:min(100vw,560px);max-height:86dvh;overflow-y:auto;background:#1a1f1d;border-top:1px solid rgba(199,160,89,.45);border-radius:20px 20px 0 0;padding:16px 16px 20px;box-sizing:border-box;animation:wd-slide-up .3s ease-out">' +
@@ -1783,6 +1784,7 @@ if (log) log.scrollTop = log.scrollHeight;
 }
 
 root.addEventListener('click', function (e) {
+var _bi = app.game? app.game.injury: 0;
 if (e.target.classList && e.target.classList.contains('wd-backdrop')) {
 var closeKind = e.target.getAttribute('data-close');
 ensureExtra();
@@ -1823,7 +1825,7 @@ app.extra.techEvent = good? 'good': (Math.random() < 0.5? 'fire': 'demon');
 }
 logWeb(g, '' + msgS);
 if (g.lifeMonths <= 0 &&!g.over) { g.over = true; g.ending = '寿元耗尽，身死道消。';}
-afterAction(g, bmS, bcS, bpS, 'study');
+afterAction(g, bmS, bcS, bpS, 'study', _bi);
 save();
 }
 else if (act === 'forge') {
@@ -1978,7 +1980,7 @@ var qr = marketDeal(g, arg, qItem.get(g));
 if (!qr.ok) { toast(qr.msg); return;}
 var bmQ = g.month, bcQ = g.cult, bpQ = g.pills;
 if (!app.extra.marketTrip) { app.extra.marketTrip = true; advanceWeb(g); logWeb(g, '本次坊市之行耗时1月，后续交易不再耗时，离开坊市后重置。');}
-afterAction(g, bmQ, bcQ, bpQ, 'market');
+afterAction(g, bmQ, bcQ, bpQ, 'market', _bi);
 save(); toast(qr.msg);
 }
 else if (act === 'marketQty') {
@@ -2012,7 +2014,7 @@ app.extra.marketTrip = true;
 advanceWeb(g);
 logWeb(g, '本次坊市之行耗时1月，后续交易不再耗时，离开坊市后重置。');
 }
-afterAction(g, bmM, bcM, bpM, 'market');
+afterAction(g, bmM, bcM, bpM, 'market', _bi);
 save(); toast(r.msg);
 }
 else if (act === 'goHome') { app.tab = 'main'; app.extra.actionSheet = false; save(); }
@@ -2035,7 +2037,7 @@ toast('修为已至瓶颈，需突破后方可继续积累'); return;
 else {
 var bm = g.month, bc = g.cult, bp = g.pills;
 var r1 = Logic.doAction(g, arg);
-if (r1.ok) afterAction(g, bm, bc, bp, arg);
+if (r1.ok) afterAction(g, bm, bc, bp, arg, _bi);
 commit(r1);
 }
 }
@@ -2052,7 +2054,7 @@ g.insight += delta;
 var r2 = Logic.breakthrough(g);
 g.insight -= delta;
 if (r2.ok && r2.success && arg === 'risky') { g.stones += 80; logWeb(g, '【冒险冲关】险中求胜，另有收获。（灵石 +80）');}
-if (r2.ok) afterAction(g, bm2, bc2, bp2, 'breakthrough');
+if (r2.ok) afterAction(g, bm2, bc2, bp2, 'breakthrough', _bi);
 commit(r2);
 if (r2.ok) toast(r2.success? '突破成功：晋入' + Logic.stageOf(g).name + (arg === 'risky'? '\n冒险冲关，灵石 +80': ''): '突破失败：真气反噬，修为受损');
 }
@@ -2121,7 +2123,7 @@ checkProgress(g); save();
 else if (act === 'upgrade') {
 var bm3 = g.month, bc3 = g.cult, bp3 = g.pills;
 var r3 = Logic.upgrade(g, arg);
-if (r3.ok) afterAction(g, bm3, bc3, bp3, 'upgrade');
+if (r3.ok) afterAction(g, bm3, bc3, bp3, 'upgrade', _bi);
 commit(r3);
 }
 else if (act === 'market') {
@@ -2136,7 +2138,7 @@ if (isHerb) g.herbs = 0; else g.pills = 0;
 g.stones += gain;
 logWeb(g, '坊市出售' + (isHerb? '草药': '聚气丹') + '。（灵石 +' + gain + '，寿元 -1月）');
 advanceWeb(g);
-afterAction(g, bm4, bc4, bp4, 'market');
+afterAction(g, bm4, bc4, bp4, 'market', _bi);
 save();
 } else if (arg === 'buyOre' || arg === 'sellOre') {
 if (arg === 'buyOre') {
@@ -2150,11 +2152,11 @@ logWeb(g, '坊市出售矿石。（矿石 -' + g.ore + '，灵石 +' + og + '，
 g.ore = 0;
 }
 advanceWeb(g);
-afterAction(g, bm4, bc4, bp4, 'market');
+afterAction(g, bm4, bc4, bp4, 'market', _bi);
 save();
 } else {
 var r4 = Logic.market(g, arg);
-if (r4.ok) afterAction(g, bm4, bc4, bp4, 'market');
+if (r4.ok) afterAction(g, bm4, bc4, bp4, 'market', _bi);
 commit(r4);
 }
 }
@@ -2311,7 +2313,7 @@ if (e.detail && e.detail.state) { app = e.detail.state; render();}
 checkOffline();
 maybeMorning();
 render();
-try { var lastV = localStorage.getItem('wendao-version'); if (lastV !== 'v0.11') { localStorage.setItem('wendao-version', 'v0.11'); toast('已更新至 v0.11'); } } catch (e) {}
+try { var lastV = localStorage.getItem('wendao-version'); if (lastV !== 'v0.12') { localStorage.setItem('wendao-version', 'v0.12'); toast('已更新至 v0.12'); } } catch (e) {}
 })();
 </script>
 

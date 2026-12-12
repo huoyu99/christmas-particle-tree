@@ -1369,7 +1369,7 @@ h += '<div style="font-family:\'Songti SC\',STSong,serif;font-size:22px;font-wei
 h += '<div style="font-size:12px;color:' + C.muted + ';margin-top:2px">天元历' + year + '年 · 第' + (g.month % 12 + 1) + '月' + (g.rebirths? ' · 第' + (g.rebirths + 1) + '世': '') + '</div></div>';
 h += '<div style="position:relative;flex:0 0 auto"><button data-act="menuToggle" style="' + C.btn + ';width:auto;padding:6px 14px;font-size:14px;border-radius:999px">≡ 菜单</button>' +
 (app.extra.menuView? '<div style="position:absolute;right:0;top:42px;z-index:40;background:#1E2220;border:1px solid rgba(199,160,89,.4);border-radius:12px;padding:6px;min-width:140px;box-shadow:0 12px 32px rgba(0,0,0,.6)">' +
-'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.2</button>' +
+'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.3</button>' +
 '<button data-act="help" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">玩法说明</button>' +
 '<button data-act="restart" style="display:block;width:100%;background:none;border:0;color:#c96a6a;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">重开</button></div>': '') + '</div></div>';
 var ratio = Math.min(100, Math.round(g.cult / st.need * 100));
@@ -1484,7 +1484,7 @@ h += '<div style="font-size:12px;color:' + C.subInk + ';margin-top:16px;line-hei
 }
 
 if (app.tab === 'build') {
-h += '<div class="wd-page wd-backdrop" data-close="tab" style="position:fixed;inset:0;background:#191d1a;z-index:20;overflow:hidden;padding:14px 16px;box-sizing:border-box"><div style="max-width:540px;margin:0 auto;height:100%;display:flex;flex-direction:column"><div style="display:flex;align-items:center;margin-bottom:10px"><button data-act="tab" data-arg="action" style="' + C.btn + ';width:auto;padding:5px 13px;border-radius:999px;flex:0 0 auto;font-size:17px;line-height:1.2\">\u2190</button><b style="font-size:19px;flex:1;text-align:center">经营洞府</b><span style="flex:0 0 48px"></span></div><div style="flex:1;overflow-y:auto;min-height:0">';
+h += '<div class="wd-page wd-backdrop" data-close="tab" style="position:fixed;inset:0;background:#191d1a;z-index:20;overflow:hidden;padding:14px 16px;box-sizing:border-box"><div style="max-width:540px;margin:0 auto;height:100%;display:flex;flex-direction:column"><div style="display:flex;align-items:center;margin-bottom:10px"><button data-act="goHome" style="' + C.btn + ';width:auto;padding:5px 13px;border-radius:999px;flex:0 0 auto;font-size:17px;line-height:1.2\">\u2190</button><b style="font-size:19px;flex:1;text-align:center">经营洞府</b><span style="flex:0 0 48px"></span></div><div style="flex:1;overflow-y:auto;min-height:0">';
 var cap = g.buildings.cave + 2;
 h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:#1E2220;color:#D8DCD9;border:1px solid rgba(199,160,89,.3);border-radius:14px;padding:12px 14px;margin-bottom:10px">' +
 '<div><b style="font-size:16px">记名弟子 ' + app.extra.disciples + '/' + cap + '人</b>' +
@@ -1511,7 +1511,7 @@ h += '</div>';
 });
 
 } else if (app.tab === 'bag') {
-h += '<div class="wd-page wd-backdrop" data-close="tab" style="position:fixed;inset:0;background:#191d1a;z-index:20;overflow:hidden;padding:14px 16px;box-sizing:border-box"><div style="max-width:540px;margin:0 auto;height:100%;display:flex;flex-direction:column"><div style="display:flex;align-items:center;margin-bottom:10px"><button data-act="tab" data-arg="action" style="' + C.btn + ';width:auto;padding:5px 13px;border-radius:999px;flex:0 0 auto;font-size:17px;line-height:1.2\">\u2190</button><b style="font-size:19px;flex:1;text-align:center">功法法宝</b><span style="flex:0 0 48px"></span></div><div style="flex:1;overflow-y:auto;min-height:0">';
+h += '<div class="wd-page wd-backdrop" data-close="tab" style="position:fixed;inset:0;background:#191d1a;z-index:20;overflow:hidden;padding:14px 16px;box-sizing:border-box"><div style="max-width:540px;margin:0 auto;height:100%;display:flex;flex-direction:column"><div style="display:flex;align-items:center;margin-bottom:10px"><button data-act="goHome" style="' + C.btn + ';width:auto;padding:5px 13px;border-radius:999px;flex:0 0 auto;font-size:17px;line-height:1.2\">\u2190</button><b style="font-size:19px;flex:1;text-align:center">功法法宝</b><span style="flex:0 0 48px"></span></div><div style="flex:1;overflow-y:auto;min-height:0">';
 ensureExtra();
 var bx = app.extra;
 var card = function (inner) {
@@ -1557,7 +1557,7 @@ return '<div style="font-size:13px;margin-top:7px;' + (got? '': 'opacity:.45') +
 }).join('') +
 '<span style="display:block;font-size:12px;color:' + C.subInk + ';margin-top:8px"><b>集齐之赏</b><br>集齐 2 类：灵石 100<br>集齐 4 类：灵石 200 + 草药 10 + 灵宠蛋·异种 ×1<br>（天道有常：连续 5 次未出火麒麟，第 6 次机缘大增）</span>');
 } else {
-h += '<div class="wd-page wd-backdrop" data-close="tab" style="position:fixed;inset:0;background:#191d1a;z-index:20;overflow:hidden;padding:14px 16px;box-sizing:border-box"><div style="max-width:540px;margin:0 auto;height:100%;display:flex;flex-direction:column"><div style="display:flex;align-items:center;margin-bottom:10px"><button data-act="tab" data-arg="action" style="' + C.btn + ';width:auto;padding:5px 13px;border-radius:999px;flex:0 0 auto;font-size:17px;line-height:1.2\">\u2190</button><b style="font-size:19px;flex:1;text-align:center">坊市</b><span style="flex:0 0 48px"></span></div><div style="flex:1;overflow-y:auto;min-height:0">';
+h += '<div class="wd-page wd-backdrop" data-close="tab" style="position:fixed;inset:0;background:#191d1a;z-index:20;overflow:hidden;padding:14px 16px;box-sizing:border-box"><div style="max-width:540px;margin:0 auto;height:100%;display:flex;flex-direction:column"><div style="display:flex;align-items:center;margin-bottom:10px"><button data-act="goHome" style="' + C.btn + ';width:auto;padding:5px 13px;border-radius:999px;flex:0 0 auto;font-size:17px;line-height:1.2\">\u2190</button><b style="font-size:19px;flex:1;text-align:center">坊市</b><span style="flex:0 0 48px"></span></div><div style="flex:1;overflow-y:auto;min-height:0">';
 ensureExtra();
 var side = app.extra.marketSide;
 h += '<div style="background:#1E2220;color:#D8DCD9;border:1px solid rgba(199,160,89,.3);border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:13px;line-height:1.7">' +
@@ -1607,7 +1607,7 @@ modalBtn('marketDeal', null, '确认' + (side === 'sell' ? '出售' : '购买') 
 }
 }
 
-if (app.tab !== 'action') h += '<button data-act="tab" data-arg="action" style="width:100%;background:none;border:none;color:#8a948e;font:inherit;font-size:13px;padding:12px 0 6px;cursor:pointer">[ 返回行动 ]</button></div></div></div>';
+if (app.tab !== 'action') h += '<button data-act="goHome" style="width:100%;background:none;border:none;color:#8a948e;font:inherit;font-size:13px;padding:12px 0 6px;cursor:pointer">[ 返回行动 ]</button></div></div></div>';
 if (!app.extra.sectView) {
 h += '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-top:12px">';
 [['action', '行动'], ['build', '洞府'], ['market', '坊市'], ['bag', '功法']].forEach(function (t) {
@@ -2005,6 +2005,7 @@ logWeb(g, '本次坊市之行耗时1月，后续交易不再耗时，离开坊�
 afterAction(g, bmM, bcM, bpM, 'market');
 save(); toast(r.msg);
 }
+else if (act === 'goHome') { app.tab = 'action'; app.extra.actionSheet = false; save(); }
 else if (act === 'menuToggle') { ensureExtra(); app.extra.menuView = !app.extra.menuView; save(); }
 else if (act === 'sheetClose') { app.extra.actionSheet = false; save(); }
 else if (act === 'tab') { ensureExtra(); if (arg === 'action') { app.tab = 'action'; app.extra.actionSheet = !app.extra.actionSheet; } else { if (arg!== 'market') app.extra.marketTrip = false; app.tab = arg; app.extra.actionSheet = false; } save();}

@@ -1350,6 +1350,7 @@ return '<button data-act="' + act + '"' + (arg!== null? ' data-arg="' + arg + '"
 
 function renderMain(g) {
 var st = Logic.stageOf(g);
+g.log = g.log.map(function (e) { return /^【[^】]*月·[初中末]】/.test(e)? e: '【' + ['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'][g.month % 12] + '·' + ['初','中','末'][g.month % 3] + '】' + e;});
 if (g.cult > st.need) g.cult = st.need;
 var info = Logic.breakthroughInfo(g);
 var year = 3700 + Math.floor(g.month / 12);
@@ -1365,6 +1366,7 @@ h += '<div style="font-family:\'Songti SC\',STSong,serif;font-size:22px;font-wei
 '<div style="font-family:\'Songti SC\',STSong,serif;font-size:17px;font-weight:700;color:#C7A059;margin-top:1px;letter-spacing:3px">' + st.name + '</div>';
 h += '<div style="font-size:12px;color:' + C.muted + ';margin-top:2px">天元历' + year + '年 · 第' + (g.month % 12 + 1) + '月' + (g.rebirths? ' · 第' + (g.rebirths + 1) + '世': '') + '</div></div>';
 h += '<div style="display:flex;gap:6px;flex:0 0 auto">' +
+'<button data-act="forceRefresh" style="' + C.btn + ';width:auto;padding:6px 12px;font-size:13px;border-radius:999px">刷新</button>' +
 '<button data-act="help" style="' + C.btn + ';width:auto;padding:6px 14px;font-size:13px;border-radius:999px">玩法说明</button>' +
 '<button data-act="restart" style="' + C.btn + ';width:auto;padding:6px 14px;font-size:13px;border-radius:999px">重开</button></div></div>';
 var ratio = Math.min(100, Math.round(g.cult / st.need * 100));
@@ -2010,6 +2012,7 @@ if (r2.ok) afterAction(g, bm2, bc2, bp2, 'breakthrough');
 commit(r2);
 if (r2.ok) toast(r2.success? '突破成功：晋入' + Logic.stageOf(g).name + (arg === 'risky'? '\n冒险冲关，灵石 +80': ''): '突破失败：真气反噬，修为受损');
 }
+else if (act === 'forceRefresh') { location.href = location.pathname + '?t=' + Date.now(); }
 else if (act === 'guideTap') {
 var gt = guideText(g);
 var target = /修炼到/.test(gt)? 'meditate': (/炼丹|炼一次丹/.test(gt)? 'alchemy': (/经营洞府|扩建|聚灵阵|招募|弟子/.test(gt)? 'build': (/坊市|攒够|灵石/.test(gt)? 'market': (/突破/.test(gt)? 'breakthrough': (/打坐|引气|修炼|炼气五层|金丹/.test(gt)? 'meditate': (/灵田|种田/.test(gt)? 'farm': (/探索|历练/.test(gt)? 'exploreView': (/疗伤/.test(gt)? 'heal': (/闭关/.test(gt)? 'retreat': (/参悟|功法/.test(gt)? 'techTab': null))))))))));

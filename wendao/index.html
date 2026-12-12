@@ -1654,7 +1654,7 @@ else if (app.phase === 'intro') h = renderIntro();
 else if (!g) h = renderStart();
 else if (g.over) h = renderOver(g);
 else h = renderMain(g);
-if (app.toast) h += '<div style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,24,20,.92);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;line-height:1.5;z-index:999;max-width:78%;width:max-content;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35)">' + esc(app.toast) + '</div>';
+if (app.toast) h += '<div style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,24,20,.92);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;line-height:1.5;z-index:999;max-width:78%;width:max-content;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35)">' + app.toast.split('\n').map(esc).join('<br>') + '</div>';
 root.innerHTML = h;
 var log = document.getElementById('wd-log');
 if (log) log.scrollTop = log.scrollHeight;
@@ -1763,7 +1763,7 @@ g.herbs -= feedCost; app.extra.pet.exp += 25; app.extra.pet.fed = (app.extra.pet
 var msgP = '喂养' + PETS[app.extra.pet.type].name + '，经验+25。';
 if (app.extra.pet.exp >= 50) {
 app.extra.pet.exp -= 50; app.extra.pet.level += 1;
-msgP += (app.extra.pet.level === 5? '灵宠进化为成年形态，产出翻倍！': '灵宠升至' + app.extra.pet.level + '级！') + petYieldText(app.extra.pet, g) + '。';
+msgP += (app.extra.pet.level === 5? '灵宠进化为成年形态，产出翻倍！': '灵宠升至' + app.extra.pet.level + '级！') + '\n' + petYieldText(app.extra.pet, g) + '。';
 }
 logWeb(g, msgP); save(); toast(msgP);
 }

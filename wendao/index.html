@@ -1230,7 +1230,7 @@ return '<div style="background:#f3ead8;color:#2b2620;border-radius:14px;padding:
 '<div style="font-size:13px;line-height:1.75;color:#5b5240">' + body + '</div></div>';
 };
 var h = '<div style="position:relative;text-align:center;margin-bottom:4px">' +
-'<button data-act="helpBack" style="position:absolute;left:0;top:50%;transform:translateY(-50%);background:transparent;border:none;color:#f3ead8;font-size:24px;cursor:pointer;padding:4px 8px">\u2190</button>' +
+'<button data-act="helpBack" style="' + C.btn + ';position:absolute;left:0;top:50%;transform:translateY(-50%);width:auto;padding:7px 16px;border-radius:999px;font-size:14px">\u2190 返回</button>' +
 '<span style="font-size:24px;font-weight:700">玩法说明</span></div>' +
 '<div style="text-align:center;color:' + C.muted + ';font-size:13px;margin-bottom:14px">末法之世，寿元有限。（每个行动都会消耗时间）</div>';
 h += sec('五大属性',
@@ -1543,7 +1543,7 @@ modalBtn('marketClose', null, '取消', false));
 }
 }
 
-if (app.tab !== 'action') h += '</div></div></div>';
+if (app.tab !== 'action') h += '<button data-act="tab" data-arg="action" style="' + C.btn + ';margin:4px 0 10px;padding:13px">返回行动</button></div></div></div>';
 h += '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-top:12px">';
 [['action', '行动'], ['build', '经营洞府'], ['market', '坊市'], ['bag', '功法法宝']].forEach(function (t) {
 h += '<button data-act="tab" data-arg="' + t[0] + '" style="' + C.btn + (app.tab === t[0]? ';background:#3f7d6b;border-color:#3f7d6b;color:#fff': '') + '">' + t[1] + '</button>';

@@ -2012,7 +2012,7 @@ if (r2.ok) toast(r2.success? '突破成功：晋入' + Logic.stageOf(g).name + (
 }
 else if (act === 'guideTap') {
 var gt = guideText(g);
-var target = /打坐|引气/.test(gt)? 'meditate': (/灵田|种田|草药/.test(gt)? 'farm': (/炼丹/.test(gt)? 'alchemy': (/探索|历练/.test(gt)? 'exploreView': (/疗伤/.test(gt)? 'heal': (/闭关/.test(gt)? 'retreat': (/突破/.test(gt)? 'breakthrough': (/坊市/.test(gt)? 'market': (/参悟|功法/.test(gt)? 'techTab': null))))))));
+var target = /炼丹|炼一次丹/.test(gt)? 'alchemy': (/打坐|引气/.test(gt)? 'meditate': (/灵田|种田/.test(gt)? 'farm': (/探索|历练/.test(gt)? 'exploreView': (/疗伤/.test(gt)? 'heal': (/闭关/.test(gt)? 'retreat': (/突破/.test(gt)? 'breakthrough': (/坊市/.test(gt)? 'market': (/参悟|功法/.test(gt)? 'techTab': null))))))));
 if (target === 'market') { app.tab = 'market'; save(); return;}
 var tBtn = document.querySelector('button[data-arg="' + target + '"]');
 if (tBtn) { tBtn.classList.remove('wd-flash'); void tBtn.offsetWidth; tBtn.classList.add('wd-flash'); tBtn.scrollIntoView({ block: 'nearest', behavior: 'smooth'});}

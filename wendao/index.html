@@ -1449,9 +1449,9 @@ h += '<div style="display:flex;justify-content:space-between;align-items:center;
 if (app.extra.sectExConfirm) {
 var exNames = {ore: ['矿石 ×3', 10, '矿石入储物袋，可炼制强化法宝'], tech: ['功法线索', 15, '线索将指引你参悟功法，熟练大增'], clue: ['机缘线索', 20, '线索将指引你前往秘境寻找机缘'], dao: ['传承感悟', 25, '前辈感悟入心，道心提升'], foundation: ['筑基丹', 60, '突破筑基的必备丹药'], golden: ['结丹灵物', 150, '凝结金丹的必备灵物']};
 var exn = exNames[app.extra.sectExConfirm];
-h += '<div style="position:sticky;bottom:12px;z-index:5;margin-top:12px;background:#232a27;border:1px solid #C7A059;border-radius:14px;padding:14px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.55)"><span style="font-size:14px">消耗 <b style="color:#C7A059">' + exn[1] + ' 贡献</b>，换取【<b>' + exn[0] + '</b>】？</span><span style="display:block;font-size:12px;color:' + C.subInk + ';margin-top:4px">（' + exn[2] + '）</span>' +
+h += '<div class="wd-backdrop" data-close="sectEx" style="position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(3px);z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box"><div style="width:min(88vw,380px);background:#1E2220;border:1px solid #C7A059;border-radius:16px;padding:20px 18px;text-align:center;box-shadow:0 0 24px rgba(199,160,89,.25),0 12px 40px rgba(0,0,0,.6)"><b style="display:block;font-family:serif;font-size:17px;color:#C7A059;margin-bottom:10px">【兑换确认】</b><span style="font-size:14px">消耗 <b style="color:#C7A059">' + exn[1] + ' 贡献</b>，换取【<b>' + exn[0] + '</b>】？</span><span style="display:block;font-size:12px;color:' + C.subInk + ';margin-top:4px">（' + exn[2] + '）</span>' +
 '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button data-act="sectExchangeCancel" style="' + C.btn + ';padding:10px">取消</button>' +
-'<button data-act="sectExchange" data-arg="' + app.extra.sectExConfirm + '" style="' + C.btn + ';padding:10px;background:rgba(199,160,89,.2);border:1px solid #C7A059;color:#ffe9b8;font-weight:700">确认兑换</button></div></div>';
+'<button data-act="sectExchange" data-arg="' + app.extra.sectExConfirm + '" style="' + C.btn + ';padding:10px;background:rgba(199,160,89,.2);border:1px solid #C7A059;color:#ffe9b8;font-weight:700">确认兑换</button></div></div></div>';
 }
 h += '<b style="display:block;font-size:15px;margin:18px 0 8px;font-family:serif;color:#C7A059">【贡献兑换】</b>' +
 '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
@@ -1774,6 +1774,7 @@ if (e.target.classList && e.target.classList.contains('wd-backdrop')) {
 var closeKind = e.target.getAttribute('data-close');
 ensureExtra();
 if (closeKind === 'explore') app.extra.exploreView = false;
+else if (closeKind === 'sectEx') app.extra.sectExConfirm = null;
 else if (closeKind === 'sect') app.extra.sectView = false;
 else app.tab = 'action';
 save(); render(); return;

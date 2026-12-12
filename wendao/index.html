@@ -3,7 +3,7 @@
 <style>html,body{height:100%;overflow:hidden}.wd-page{background:rgba(8,10,8,.62)!important;padding:20px 12px!important;display:flex;align-items:center;justify-content:center}
 .wd-page>div{width:min(92vw,540px);box-sizing:border-box;background:#1E2220;border:1px solid rgba(199,160,89,.3);border-radius:18px;padding:14px 14px 6px;height:min(86dvh,780px)!important;max-height:100%;box-shadow:0 12px 40px rgba(0,0,0,.5);color:#D8DCD9}
 .wd-page b{color:#D8DCD9}
-#wd-root{display:flex;flex-direction:column;height:calc(100dvh - 28px);overflow-y:auto}#wd-root>*{flex-shrink:0}#wd-scroll{flex:1;overflow-y:auto;min-height:0}@keyframes wd-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}@keyframes wd-slide-down{from{transform:translateY(-100%);opacity:0}to{transform:translateY(0);opacity:1}}.wd-ring-spin{animation:wd-spin 14s linear infinite}.wd-ring-spin-r{animation:wd-spin 20s linear infinite reverse}</style><div id="wd-root" style="box-sizing:border-box;max-width:540px;margin:0 auto;position:relative;background:#121514;color:#D8DCD9;border-radius:16px;padding:18px 16px;font-family:inherit"></div>
+#wd-root{display:flex;flex-direction:column;height:calc(100dvh - 28px);overflow-y:auto}#wd-root>*{flex-shrink:0}#wd-scroll{flex:1;overflow-y:auto;min-height:0}@keyframes wd-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}@keyframes wd-slide-down{from{transform:translateY(-100%);opacity:0}to{transform:translateY(0);opacity:1}}@keyframes wd-flash{0%,100%{box-shadow:0 0 0 rgba(199,160,89,0)}50%{box-shadow:0 0 18px rgba(199,160,89,.85);border-color:#e8cf8f}}.wd-flash{animation:wd-flash .7s ease-in-out 3}.wd-ring-spin{animation:wd-spin 14s linear infinite}.wd-ring-spin-r{animation:wd-spin 20s linear infinite reverse}</style><div id="wd-root" style="box-sizing:border-box;max-width:540px;margin:0 auto;position:relative;background:#121514;color:#D8DCD9;border-radius:16px;padding:18px 16px;font-family:inherit"></div>
 <script>
 var Logic = (function () {
 // 《问道长生》核心逻辑：纯函数式状态推进，可在 Node 下跑模拟测试。
@@ -1377,12 +1377,14 @@ h += '<div style="font-size:13px;line-height:1.7">寿元 <b style="color:#C7A059
 h += '<div style="font-size:12px;color:' + C.muted + '">根骨' + g.root + ' 悟性' + g.insight + ' 气运' + g.luck + ' 道心' + g.dao + ' 因果' + g.karma + ' <span style="' + injuryStyle + '">' + injuryName + '</span>' +
  (g.foundationPill? ' 筑基丹×' + g.foundationPill: '') + (g.goldenItem? ' 结丹灵物×' + g.goldenItem: '') + '</div>';
 var techName = { changchun: '长春功', jian: '太玄剑典', danxin: '丹霞心经'}[app.extra.technique] || '引气诀·残';
-h += '<div style="border:1px solid rgba(199,160,89,.35);background:rgba(30,34,32,.8);border-radius:12px;padding:9px 12px;margin-top:10px;font-size:13px;line-height:1.6">' +
-'<span style="color:#C7A059;font-weight:700">' + guideText(g) + '</span>' +
+h += '<div data-act="guideTap" style="border:1px dashed rgba(94,156,118,.55);border-left:3px solid #5E9C76;background:rgba(46,70,54,.35);border-radius:12px;padding:9px 12px;margin-top:10px;font-size:13px;line-height:1.6;cursor:pointer">' +
+'<span style="color:#a5d6a7;font-weight:700">✦ ' + guideText(g) + '</span>' +
 '<div style="color:' + C.muted + ';font-size:12px">功法 ' + techName + (app.extra.shentong? ' · 神通已悟': '') +
 '　弟子 ' + app.extra.disciples + '人　坊市行情 ×' + app.extra.trend + (app.extra.sectJoined? '　宗门·' + SECT_RANKS[app.extra.sectRank || 1] + ' 贡献' + (app.extra.contrib || 0): '') + '</div></div>';
-h += '<div id="wd-log" style="background:#1E2220;color:#D8DCD9;border:1px solid rgba(199,160,89,.25);border-radius:14px;padding:12px 14px;height:104px;overflow-y:auto;font-size:13px;line-height:1.75;margin:12px 0;box-shadow:inset 0 2px 10px rgba(0,0,0,.55)">' +
-g.log.map(function (e) { return '<p style="margin:0 0 8px">' + colorizeLog(e) + '</p>';}).join('') + '</div>';
+h += '<div style="font-size:11px;color:#5c665f;letter-spacing:3px;margin:12px 0 4px">[ 修仙随记 ]</div>' +
+'<div style="position:relative"><div id="wd-log" style="background:#141716;color:#D8DCD9;border:1px solid rgba(255,255,255,.05);border-radius:14px;padding:12px 14px 22px;height:104px;overflow-y:auto;font-size:13px;line-height:1.8;box-shadow:inset 0 2px 10px rgba(0,0,0,.55)">' +
+g.log.map(function (e) { return '<p style="margin:0 0 12px">' + colorizeLog(e) + '</p>';}).join('') + '</div>' +
+'<div style="position:absolute;left:1px;right:1px;bottom:1px;height:26px;border-radius:0 0 14px 14px;background:linear-gradient(transparent,#141716);pointer-events:none"></div></div>';
 
 if (app.tab === 'action') {
 var acts = [
@@ -2007,6 +2009,14 @@ if (r2.ok && r2.success && arg === 'risky') { g.stones += 80; logWeb(g, '【冒�
 if (r2.ok) afterAction(g, bm2, bc2, bp2, 'breakthrough');
 commit(r2);
 if (r2.ok) toast(r2.success? '突破成功：晋入' + Logic.stageOf(g).name + (arg === 'risky'? '\n冒险冲关，灵石 +80': ''): '突破失败：真气反噬，修为受损');
+}
+else if (act === 'guideTap') {
+var gt = guideText(g);
+var target = /打坐|引气/.test(gt)? 'meditate': (/灵田|种田|草药/.test(gt)? 'farm': (/炼丹/.test(gt)? 'alchemy': (/探索|历练/.test(gt)? 'exploreView': (/疗伤/.test(gt)? 'heal': (/闭关/.test(gt)? 'retreat': (/突破/.test(gt)? 'breakthrough': (/坊市/.test(gt)? 'market': (/参悟|功法/.test(gt)? 'techTab': null))))))));
+if (target === 'market') { app.tab = 'market'; save(); return;}
+var tBtn = document.querySelector('button[data-arg="' + target + '"]');
+if (tBtn) { tBtn.classList.remove('wd-flash'); void tBtn.offsetWidth; tBtn.classList.add('wd-flash'); tBtn.scrollIntoView({ block: 'nearest', behavior: 'smooth'});}
+else toast(gt);
 }
 else if (act === 'techPick') { app.extra.techPick = arg; app.extra.techConfirm = false; save();}
 else if (act === 'techConfirm') { app.extra.techConfirm = true; save();}

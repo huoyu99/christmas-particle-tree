@@ -354,7 +354,6 @@ s.dao = clamp(s.dao + 2, 0, 100);
 if (s.stage >= 13) s.reachedGolden = true;
 msg = '突破成功！晋入' + stageOf(s).name + '，寿元大增。（寿元 +' + Math.round(stageOf(s).lifeBonus / 12) + '年）';
 pushLog(s, msg);
-advance(s, 1, rng, 0);
 return { ok: true, success: true, msg: msg};
 }
 var lost = Math.round(s.cult * (isMajor? 0.5: 0.3));
@@ -364,7 +363,6 @@ if (isMajor) { s.lifeMonths -= 60; s.dao = clamp(s.dao - 5, 0, 100);}
 s.pendingRescue = { lost: lost};
 msg = '突破失败，真气反噬。（修为 -' + lost + '，伤势 +1' + (isMajor? '，寿元 -5年': '') + '）';
 pushLog(s, msg);
-advance(s, 1, rng, -0.3);
 return { ok: true, success: false, msg: msg};
 }
 
@@ -1011,7 +1009,7 @@ x.trend = [0.8, 1, 1, 1.3][Math.floor(Math.random() * 4)];
 if (!x.yearEvent &&!g.over) x.yearEvent = makeYearEvent(year);
 }
 var stNow = Logic.stageOf(g);
-if (g.cult > stNow.need * 1.5) g.cult = Math.floor(stNow.need * 1.5);
+if (g.cult > stNow.need) g.cult = stNow.need;
 if (!g.over && actionId !== 'heal' && g.injury > 0 && months > 0 && Math.random() < [0, 0.002, 0.01, 0.04][g.injury]) {
 g.over = true;
 g.ending = '带伤行动，伤势骤然发作，倒在了半路上。这一世止步于' + stNow.name + '，来世再续长生路。';
@@ -1369,9 +1367,12 @@ h += '<div style="display:flex;gap:6px;flex:0 0 auto">' +
 '<button data-act="help" style="' + C.btn + ';width:auto;padding:6px 14px;font-size:13px;border-radius:999px">玩法说明</button>' +
 '<button data-act="restart" style="' + C.btn + ';width:auto;padding:6px 14px;font-size:13px;border-radius:999px">重开</button></div></div>';
 var ratio = Math.min(100, Math.round(g.cult / st.need * 100));
-h += '<div style="height:16px;border-radius:999px;background:#1E2220;border:1px solid rgba(199,160,89,.25);overflow:hidden;margin:10px 0 6px;position:relative">' +
-'<i style="display:block;height:100%;width:' + ratio + '%;background:linear-gradient(90deg,#3f7d5c,#5E9C76);border-radius:999px"></i>' +
-'<em style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;color:#D8DCD9">修为 ' + g.cult + ' / ' + st.need + '</em></div>';
+var cultFull = g.cult >= st.need;
+h += '<div style="display:flex;gap:8px;align-items:center;margin:10px 0 6px"><div style="flex:1;height:16px;border-radius:999px;background:#1E2220;border:1px solid ' + (cultFull? '#C7A059': 'rgba(199,160,89,.25)') + ';overflow:hidden;position:relative' + (cultFull? ';box-shadow:0 0 12px rgba(199,160,89,.45)': '') + '">' +
+'<i style="display:block;height:100%;width:' + ratio + '%;background:' + (cultFull? 'linear-gradient(90deg,#a8842f,#C7A059)': 'linear-gradient(90deg,#3f7d5c,#5E9C76)') + ';border-radius:999px"></i>' +
+'<em style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;color:#D8DCD9">修为 ' + g.cult + ' / ' + st.need + (cultFull? ' · 已至瓶颈': '') + '</em></div>' +
+(cultFull? '<button data-act="action" data-arg="breakthrough" style="flex:0 0 auto;background:#7A5E35;color:#F0E6D2;border:1px solid #C7A059;border-radius:999px;padding:7px 18px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 0 14px rgba(199,160,89,.5)">突破' + (info.ready? ' ' + info.rate + '%': '') + '</button>': '') +
+'</div>';
 h += '<div style="font-size:13px;line-height:1.7">寿元 <b style="color:#C7A059">' + lifeText(g) + '</b>　灵石 ' + g.stones + '　草药 ' + g.herbs + '　矿石 ' + (g.ore || 0) + '　聚气丹 ' + g.pills + '</div>';
 h += '<div style="font-size:12px;color:' + C.muted + '">根骨' + g.root + ' 悟性' + g.insight + ' 气运' + g.luck + ' 道心' + g.dao + ' 因果' + g.karma + ' <span style="' + injuryStyle + '">' + injuryName + '</span>' +
  (g.foundationPill? ' 筑基丹×' + g.foundationPill: '') + (g.goldenItem? ' 结丹灵物×' + g.goldenItem: '') + '</div>';
@@ -1392,12 +1393,12 @@ var acts = [
 ['heal', '疗伤静心', '1月 · 道心+2'],
 ['retreat', '闭关', '6月 · 修为×1.5'],
 ['pill', '服聚气丹', '现有' + g.pills + '枚'],
-['breakthrough', '突破', info.ready? '成功率' + info.rate + '%': info.blocker]
+['techTab', '参悟功法', '功法法宝页']
 ];
 h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">';
 acts.forEach(function (a) {
-var hot = a[0] === 'breakthrough' && info.ready;
-var dis = a[0] === 'breakthrough' &&!info.ready;
+var hot = false;
+var dis = false;
 h += '<button data-act="action" data-arg="' + a[0] + '"' + (dis? ' disabled': '') + ' style="' + C.btn + ';min-height:50px;padding:8px 10px' +
 (hot? ';background:#7A5E35;border-color:#C7A059;color:#F0E6D2;box-shadow:0 0 14px rgba(199,160,89,.35)': '') + (dis? ';opacity:.55;color:#7A8580': '') + '">' +
 '<b style="display:block;font-size:16px">' + a[1] + '</b>' +
@@ -1896,7 +1897,15 @@ save(); toast(r.msg);
 else if (act === 'tab') { ensureExtra(); if (arg!== 'market') app.extra.marketTrip = false; app.tab = arg; save();}
  else if (act === 'action') {
 if (arg === 'exploreView') { ensureExtra(); app.extra.exploreView =!app.extra.exploreView; save();}
-else if (arg === 'breakthrough') { app.extra.breakChoice = true; save();}
+else if (arg === 'breakthrough') {
+var bi = Logic.breakthroughInfo(g);
+if (!bi.ready) { toast(bi.blocker); return;}
+app.extra.breakChoice = true; save();
+}
+else if (arg === 'techTab') { app.tab = 'bag'; save();}
+else if ((arg === 'meditate' || arg === 'retreat' || arg === 'pill') && g.cult >= Logic.stageOf(g).need) {
+toast('修为已至瓶颈，需突破后方可继续积累'); return;
+}
 else {
 var bm = g.month, bc = g.cult, bp = g.pills;
 var r1 = Logic.doAction(g, arg);

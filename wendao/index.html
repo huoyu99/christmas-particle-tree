@@ -1546,9 +1546,9 @@ items.forEach(function (item) {
 var price = marketPrice(item, side), own = item.get(g);
 var afford = side === 'sell' ? own > 0 : g.stones >= price;
 var trendHint = item.group === '突破道具'? '': (app.extra.trend > 1? '<span style="display:block;font-size:11px;color:#e08a7a">↗ 行情偏高</span>': (app.extra.trend < 1? '<span style="display:block;font-size:11px;color:#7fb894">↘ 行情偏低</span>': '<span style="display:block;font-size:11px;color:#5c665f">- 行情平稳</span>'));
-h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:#1E2220;color:#D8DCD9;border:1px solid rgba(199,160,89,.3);border-radius:14px;padding:12px 14px;margin-bottom:8px' + (afford ? '' : ';opacity:.55') + '">' +
-'<button data-act="marketItem" data-arg="' + item.id + '" style="flex:1;text-align:left;background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:0"><b style="font-size:16px">' + item.name + '</b>' +
-'<span style="display:block;font-size:12px;color:' + C.subInk + ';margin-top:3px">持有 ' + own + item.unit + ' · ' + item.desc + '</span></button>' +
+h += '<div data-act="marketItem" data-arg="' + item.id + '" style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:#1E2220;color:#D8DCD9;border:1px solid rgba(199,160,89,.3);border-radius:14px;padding:12px 14px;margin-bottom:8px;cursor:pointer' + (afford ? '' : ';opacity:.55') + '">' +
+'<span style="flex:1"><b style="font-size:16px">' + item.name + '</b>' +
+'<span style="display:block;font-size:12px;color:' + C.subInk + ';margin-top:3px">持有 ' + own + item.unit + ' · ' + item.desc + '</span></span>' +
 '<span style="text-align:right;flex:0 0 auto"><b style="font-size:16px;color:#FFFFFF">' + price + ' 灵石/' + item.unit + '</b>' + trendHint +
 (side === 'sell' && own > 0 ? '<span style="display:block;font-size:12px;color:' + C.subInk + '">全卖约 ' + price * own + '</span>' +
 '<button data-act="marketQuickSell" data-arg="' + item.id + '" style="margin-top:6px;background:#7A5E35;color:#F0E6D2;border:1px solid #C7A059;border-radius:999px;padding:5px 14px;font:inherit;font-size:12px;font-weight:700;cursor:pointer">一键全卖</button>' : '') +
@@ -1750,7 +1750,7 @@ else if (closeKind === 'sect') app.extra.sectView = false;
 else app.tab = 'action';
 save(); render(); return;
 }
-var btn = e.target.closest('button[data-act]');
+var btn = e.target.closest('[data-act]');
 if (!btn || btn.disabled) return;
 var act = btn.getAttribute('data-act');
 var arg = btn.getAttribute('data-arg');

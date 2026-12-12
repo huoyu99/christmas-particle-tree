@@ -1532,11 +1532,11 @@ h += '<div class="wd-page wd-backdrop" data-close="tab" style="position:fixed;in
 ensureExtra();
 var side = app.extra.marketSide;
 h += '<div style="background:#1E2220;color:#D8DCD9;border:1px solid rgba(199,160,89,.3);border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:13px;line-height:1.7">' +
-'灵石 <b>' + g.stones + '</b>　今年行情 ×' + app.extra.trend + '<br>' +
-'<span style="color:' + C.subInk + '">一次坊市之行耗时1月（出售+购买合计），离开坊市后重置。' + (app.extra.marketTrip ? '本次已耗时，后续交易免费。' : '') + '</span></div>';
+'灵石 <b style="color:#C7A059">' + g.stones + '</b>　今年行情 <b style="color:' + (app.extra.trend > 1? '#e08a7a': (app.extra.trend < 1? '#7fb894': '#D8DCD9')) + '">×' + app.extra.trend + '</b><br>' +
+(app.extra.marketTrip ? '<span style="color:#C7A059">本次坊市之行已耗时 1 月，后续交易免费。</span>' : '<span style="color:' + C.subInk + '">一次坊市之行耗时 1 月，当前尚未耗时。</span>') + '</div>';
 h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">' +
 [['sell', '出售'], ['buy', '购买']].map(function (t) {
-return '<button data-act="marketSide" data-arg="' + t[0] + '" style="' + C.btn + (side === t[0] ? ';background:#3f7d6b;border-color:#3f7d6b;color:#fff' : '') + '">' + t[1] + '</button>';
+return '<button data-act="marketSide" data-arg="' + t[0] + '" style="' + C.btn + (side === t[0] ? (t[0] === 'sell'? ';background:#2e4636;border-color:#5E9C76;color:#a5d6a7': ';background:#7A5E35;border-color:#C7A059;color:#F0E6D2') : '') + '">' + t[1] + '</button>';
 }).join('') + '</div>';
 ['草药', '矿石', '丹药', '突破道具'].forEach(function (grp) {
 var items = MARKET_ITEMS.filter(function (i) { return i.group === grp && (side === 'buy' || i.sell > 0); });
@@ -1545,18 +1545,18 @@ h += '<div style="font-size:13px;color:' + C.muted + ';margin:8px 0 6px">' + grp
 items.forEach(function (item) {
 var price = marketPrice(item, side), own = item.get(g);
 var afford = side === 'sell' ? own > 0 : g.stones >= price;
-var trendHint = item.group === '突破道具'? '': (app.extra.trend > 1? '<span style="display:block;font-size:11px;color:#e08a7a">↗ 行情偏高</span>': (app.extra.trend < 1? '<span style="display:block;font-size:11px;color:#7fb894">↘ 行情偏低</span>': '<span style="display:block;font-size:11px;color:#5c665f">- 行情平稳</span>'));
+var trendHint = '';
 h += '<div data-act="marketItem" data-arg="' + item.id + '" style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:#1E2220;color:#D8DCD9;border:1px solid rgba(199,160,89,.3);border-radius:14px;padding:12px 14px;margin-bottom:8px;cursor:pointer' + (afford ? '' : ';opacity:.55') + '">' +
 '<span style="flex:1"><b style="font-size:16px">' + item.name + '</b>' +
 '<span style="display:block;font-size:12px;color:' + C.subInk + ';margin-top:3px">持有 ' + own + item.unit + ' · ' + item.desc + '</span></span>' +
-'<span style="text-align:right;flex:0 0 auto"><b style="font-size:16px;color:#FFFFFF">' + price + ' 灵石/' + item.unit + '</b>' + trendHint +
+'<span style="text-align:right;flex:0 0 auto"><b style="font-size:20px;color:' + (afford? '#C7A059': '#5c665f') + '">' + price + '</b> <span style="font-size:12px;color:#7A8580">灵石/' + item.unit + '</span>' + trendHint +
 (side === 'sell' && own > 0 ? '<span style="display:block;font-size:12px;color:' + C.subInk + '">全卖约 ' + price * own + '</span>' +
 '<button data-act="marketQuickSell" data-arg="' + item.id + '" style="margin-top:6px;background:#7A5E35;color:#F0E6D2;border:1px solid #C7A059;border-radius:999px;padding:5px 14px;font:inherit;font-size:12px;font-weight:700;cursor:pointer">一键全卖</button>' : '') +
-(side === 'buy' && !afford ? '<span style="display:block;font-size:12px;color:#e08a7a">还差 ' + (price - g.stones) + '</span>' : '') +
+(side === 'buy' && !afford ? '<span style="display:inline-block;font-size:12px;color:#e08a7a;border:1px solid rgba(201,106,90,.5);border-radius:999px;padding:1px 8px;margin-top:3px">还差 ' + (price - g.stones) + '</span>' : '') +
 '</span></div>';
 });
 });
-h += '<div style="text-align:center;font-size:12px;color:' + C.muted + '">灵石只能靠经营赚取，不可充值。</div>';
+
 if (app.extra.marketDetail) {
 var md3 = app.extra.marketDetail, mi = marketItem(md3.item);
 var mprice = marketPrice(mi, side);
@@ -1578,7 +1578,7 @@ modalBtn('marketDeal', null, '确认' + (side === 'sell' ? '出售' : '购买') 
 }
 }
 
-if (app.tab !== 'action') h += '<button data-act="tab" data-arg="action" style="' + C.btn + ';margin:4px 0 10px;padding:13px">返回行动</button></div></div></div>';
+if (app.tab !== 'action') h += '<button data-act="tab" data-arg="action" style="width:100%;background:none;border:none;color:#8a948e;font:inherit;font-size:13px;padding:12px 0 6px;cursor:pointer">[ 返回行动 ]</button></div></div></div>';
 h += '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-top:12px">';
 [['action', '行动'], ['build', '经营洞府'], ['market', '坊市'], ['bag', '功法法宝']].forEach(function (t) {
 h += '<button data-act="tab" data-arg="' + t[0] + '" style="' + C.btn + (app.tab === t[0]? ';background:#3f7d6b;border-color:#3f7d6b;color:#fff': '') + '">' + t[1] + '</button>';
@@ -1919,6 +1919,7 @@ else if (act === 'marketSide') { ensureExtra(); app.extra.marketSide = arg; app.
 else if (act === 'marketItem') {
 ensureExtra();
 var mItem = marketItem(arg);
+if (app.extra.marketSide === 'sell' && mItem.get(g) < 1) { toast('囊中羞涩，并未持有此物'); return;}
 if (app.extra.marketSide === 'buy' && g.stones < marketPrice(mItem, 'buy')) {
 app.extra.marketSide = 'sell'; app.extra.marketDetail = null; save();
 toast('灵石不足，还差 ' + (marketPrice(mItem, 'buy') - g.stones) + ' 灵石，已为你转到出售页换取灵石');

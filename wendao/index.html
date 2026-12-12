@@ -1009,7 +1009,7 @@ var year = Math.floor(g.month / 12);
 if (year > x.lastYear && g.month >= 12) {
 x.lastYear = year;
 x.trend = [0.8, 1, 1, 1.3][Math.floor(Math.random() * 4)];
-if (!x.yearEvent &&!g.over) x.yearEvent = makeYearEvent(year);
+if (!x.yearEvent &&!g.over) { x.yearEvent = makeYearEvent(year); x.yearTag = x.yearEvent.title.replace(/^【第\d+年 · /, '').replace(/】$/, '');}
 }
 var stNow = Logic.stageOf(g);
 if (g.cult > stNow.need) g.cult = stNow.need;
@@ -1373,10 +1373,10 @@ var h = '<div style="display:flex;justify-content:space-between;align-items:flex
 h += '<div style="font-family:\'Songti SC\',STSong,serif;font-size:22px;font-weight:700;letter-spacing:2px">' + esc(g.playerName || '沈青') + '<span style="font-size:13px;color:' + C.muted + '">（' + (g.playerGender || '男') + '）</span></div>' +
 '<div style="font-family:\'Songti SC\',STSong,serif;font-size:17px;font-weight:700;color:#C7A059;margin-top:1px;letter-spacing:3px">' + st.name + '<span style="font-size:13px;letter-spacing:1px;color:#e0a458"> · ⏳寿元 ' + lifeText(g) + '</span>' +
 (app.extra.sectJoined? ' <button data-act="sectOpen" style="font:inherit;font-size:12px;letter-spacing:1px;background:rgba(199,160,89,.12);border:1px solid #C7A059;color:#e8cf8f;border-radius:999px;padding:2px 10px;cursor:pointer;vertical-align:2px">太玄剑宗·' + SECT_RANKS[app.extra.sectRank || 1] + '</button>': '') + '</div>';
-h += '<div style="font-size:12px;color:' + C.muted + ';margin-top:2px">天元历' + year + '年 · 第' + (g.month % 12 + 1) + '月' + (g.rebirths? ' · 第' + (g.rebirths + 1) + '世': '') + '</div></div>';
+h += '<div style="font-size:12px;color:' + C.muted + ';margin-top:2px">天元历' + year + '年 · 第' + (g.month % 12 + 1) + '月' + (app.extra.yearTag? ' <span style="color:' + (/旱|兽潮/.test(app.extra.yearTag)? '#e08a8a;border:1px solid rgba(201,106,106,.6)': /丰|潮汐/.test(app.extra.yearTag)? '#8fceA6;border:1px solid rgba(94,156,118,.6)': '#e3c98f;border:1px solid rgba(199,160,89,.6)') + ';border-radius:999px;padding:0 8px;font-size:11px">' + app.extra.yearTag + '</span>': '') + (g.rebirths? ' · 第' + (g.rebirths + 1) + '世': '') + '</div></div>';
 h += '<div style="position:relative;flex:0 0 auto"><button data-act="menuToggle" style="' + C.btn + ';width:auto;padding:6px 14px;font-size:14px;border-radius:999px">≡ 菜单</button>' +
 (app.extra.menuView? '<div style="position:absolute;right:0;top:42px;z-index:40;background:#1E2220;border:1px solid rgba(199,160,89,.4);border-radius:12px;padding:6px;min-width:140px;box-shadow:0 12px 32px rgba(0,0,0,.6)">' +
-'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.20</button>' +
+'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.21</button>' +
 '<button data-act="help" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">玩法说明</button>' +
 '<button data-act="restart" style="display:block;width:100%;background:none;border:0;color:#c96a6a;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">重开</button></div>': '') + '</div></div>';
 var ratio = Math.min(100, Math.round(g.cult / st.need * 100));
@@ -1403,7 +1403,7 @@ var ts = (e.match(/^【([^】]*月·[初中末])】/) || [])[1] || '';
 var prevTs = i? ((g.log[i-1].match(/^【([^】]*月·[初中末])】/) || [])[1] || ''): '';
 var body = ts? e.replace(/^【[^】]*月·[初中末]】/, ''): e;
 return (ts && ts !== prevTs? '<div style="color:#7A8580;font-size:11px;letter-spacing:2px;margin:14px 0 2px">' + ts + '</div>': '') +
-'<p style="margin:0 0 8px;padding-left:1.2em;text-indent:-1.2em;color:#E0E0E0' + (last? ';background:rgba(199,160,89,.07);border-left:2px solid #C7A059;padding-top:6px;padding-bottom:6px;border-radius:0 8px 8px 0': '') + '"><span style="color:#C7A059;font-size:16px">·</span> ' + colorizeLog(body) + '</p>';}).join('') + '</div>' +
+'<p style="margin:0 0 8px;padding-left:1.5em;text-indent:-1.5em;color:#E0E0E0' + (last? ';background:rgba(199,160,89,.07);border-left:2px solid #C7A059;padding-top:6px;padding-bottom:6px;border-radius:0 8px 8px 0': '') + '"><span style="color:#C7A059;font-size:16px">·</span> ' + colorizeLog(body) + '</p>';}).join('') + '</div>' +
 '<div style="display:flex;gap:6px;margin-top:8px;overflow-x:auto">' +
 [['meditate','打坐'],['exploreView','探索'],['farm','打理灵田'],['retreat','闭关']].map(function (a) { return '<button' + (app.shakeArg === a[0]? ' class="wd-shake"': '') + ' data-act="action" data-arg="' + a[0] + '" style="' + C.btn + ';flex:1;padding:9px 4px;font-size:13px;white-space:nowrap;border-radius:999px">' + a[1] + '</button>';}).join('') +
 '<button data-act="sheetOpen" style="' + C.btn + ';flex:1;padding:9px 4px;font-size:13px;white-space:nowrap;border-radius:999px;color:#e8cf8f;border:1px solid rgba(199,160,89,.5)">更多▾</button></div>';
@@ -2066,6 +2066,15 @@ app.shakeArg = arg; setTimeout(function () { app.shakeArg = ''; render();}, 600)
 try { var AC = window.AudioContext || window.webkitAudioContext; if (AC) { var ac = new AC(), o = ac.createOscillator(), gn = ac.createGain(); o.frequency.value = 880; gn.gain.value = 0.08; o.connect(gn); gn.connect(ac.destination); o.start(); gn.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.35); o.stop(ac.currentTime + 0.4);} } catch (e) {}
 toast('修为已满，请突破'); return;
 }
+else if (arg === 'retreat' && (g.month % 12) + 6 > 12 && !app.extra._retreatRemainder) {
+var part = 12 - (g.month % 12);
+var gain1 = Math.round(Logic.meditateGain(g) * 1.5 * part);
+g.cult += gain1; g.month += part; g.lifeMonths -= part;
+app.extra._retreatRemainder = 6 - part;
+logWeb(g, '闭关至岁末，暂出关迎新年。（修为 +' + gain1 + '，寿元 -' + part + '月）');
+afterAction(g, g.month - part, g.cult - gain1, g.pills, 'retreat', _bi);
+save(); toast('【天元历' + (3700 + Math.floor(g.month / 12)) + '年】新的一年到来');
+}
 else {
 var bm = g.month, bc = g.cult, bp = g.pills;
 var r1 = Logic.doAction(g, arg);
@@ -2136,6 +2145,14 @@ var ch2 = ye2.choices[parseInt(arg, 10)];
 applyFxWeb(g, ch2.fx);
 logWeb(g, ye2.title + ch2.out);
 app.extra.yearEvent = null;
+if (app.extra._retreatRemainder) {
+var rem = app.extra._retreatRemainder; app.extra._retreatRemainder = 0;
+var gain2 = Math.round(Logic.meditateGain(g) * 1.5 * rem);
+var bmR = g.month, bcR = g.cult;
+g.cult += gain2; g.month += rem; g.lifeMonths -= rem;
+logWeb(g, '处理完新年之事，继续闭关。（修为 +' + gain2 + '，寿元 -' + rem + '月）');
+afterAction(g, bmR, bcR, g.pills, 'retreat', g.injury);
+}
 if (g.lifeMonths <= 0 &&!g.over) { g.over = true; g.ending = '寿元耗尽，身死道消。';}
 checkProgress(g); save();
 }
@@ -2348,7 +2365,7 @@ if (e.detail && e.detail.state) { app = e.detail.state; render();}
 checkOffline();
 maybeMorning();
 render();
-try { var lastV = localStorage.getItem('wendao-version'); if (lastV !== 'v0.20') { localStorage.setItem('wendao-version', 'v0.20'); toast('已更新至 v0.20'); } } catch (e) {}
+try { var lastV = localStorage.getItem('wendao-version'); if (lastV !== 'v0.21') { localStorage.setItem('wendao-version', 'v0.21'); toast('已更新至 v0.21'); } } catch (e) {}
 })();
 </script>
 

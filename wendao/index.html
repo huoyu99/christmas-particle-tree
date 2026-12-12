@@ -1425,7 +1425,7 @@ h += '<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">' +
 '<button data-act="sectClose" style="' + C.btn + ';margin-top:10px">返回行动</button></div></div>';
 }
 } else if (app.tab === 'build') {
-h += '<div class="wd-page" style="position:fixed;inset:0;background:#191d1a;z-index:20;overflow:hidden;padding:14px 16px;box-sizing:border-box"><div style="max-width:540px;margin:0 auto;height:100%;display:flex;flex-direction:column"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:19px">经营洞府</b><button data-act="tab" data-arg="action" style="' + C.btn + ';width:auto;padding:7px 16px;border-radius:999px">返回行动</button></div><div style="flex:1;overflow-y:auto;min-height:0">';
+h += '<div class="wd-page" style="position:fixed;inset:0;background:#191d1a;z-index:20;overflow:hidden;padding:14px 16px;box-sizing:border-box"><div style="max-width:540px;margin:0 auto;height:100%;display:flex;flex-direction:column"><div style="display:flex;align-items:center;margin-bottom:10px"><button data-act="tab" data-arg="action" style="' + C.btn + ';width:auto;padding:7px 16px;border-radius:999px;flex:0 0 auto">返回行动</button><b style="font-size:19px;flex:1;text-align:center">经营洞府</b><span style="flex:0 0 92px"></span></div><div style="flex:1;overflow-y:auto;min-height:0">';
 var cap = g.buildings.cave + 2;
 h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f3ead8;color:#2b2620;border-radius:14px;padding:12px 14px;margin-bottom:10px">' +
 '<div><b style="font-size:16px">记名弟子 ' + app.extra.disciples + '/' + cap + '人</b>' +
@@ -1452,7 +1452,7 @@ h += '</div>';
 });
 
 } else if (app.tab === 'bag') {
-h += '<div class="wd-page" style="position:fixed;inset:0;background:#191d1a;z-index:20;overflow:hidden;padding:14px 16px;box-sizing:border-box"><div style="max-width:540px;margin:0 auto;height:100%;display:flex;flex-direction:column"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:19px">功法法宝</b><button data-act="tab" data-arg="action" style="' + C.btn + ';width:auto;padding:7px 16px;border-radius:999px">返回行动</button></div><div style="flex:1;overflow-y:auto;min-height:0">';
+h += '<div class="wd-page" style="position:fixed;inset:0;background:#191d1a;z-index:20;overflow:hidden;padding:14px 16px;box-sizing:border-box"><div style="max-width:540px;margin:0 auto;height:100%;display:flex;flex-direction:column"><div style="display:flex;align-items:center;margin-bottom:10px"><button data-act="tab" data-arg="action" style="' + C.btn + ';width:auto;padding:7px 16px;border-radius:999px;flex:0 0 auto">返回行动</button><b style="font-size:19px;flex:1;text-align:center">功法法宝</b><span style="flex:0 0 92px"></span></div><div style="flex:1;overflow-y:auto;min-height:0">';
 ensureExtra();
 var bx = app.extra;
 var card = function (inner) {
@@ -1498,7 +1498,7 @@ return '<div style="font-size:13px;margin-top:7px;' + (got? '': 'opacity:.45') +
 }).join('') +
 '<span style="display:block;font-size:12px;color:' + C.subInk + ';margin-top:8px"><b>图鉴奖励</b><br>集齐 2 类：灵石 100<br>集齐 4 类：灵石 200 + 草药 10 + 灵宠蛋·异种 ×1<br>（保底：连续 5 次未出火麒麟，第 6 次概率升至 25%）</span>');
 } else {
-h += '<div class="wd-page" style="position:fixed;inset:0;background:#191d1a;z-index:20;overflow:hidden;padding:14px 16px;box-sizing:border-box"><div style="max-width:540px;margin:0 auto;height:100%;display:flex;flex-direction:column"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:19px">坊市</b><button data-act="tab" data-arg="action" style="' + C.btn + ';width:auto;padding:7px 16px;border-radius:999px">返回行动</button></div><div style="flex:1;overflow-y:auto;min-height:0">';
+h += '<div class="wd-page" style="position:fixed;inset:0;background:#191d1a;z-index:20;overflow:hidden;padding:14px 16px;box-sizing:border-box"><div style="max-width:540px;margin:0 auto;height:100%;display:flex;flex-direction:column"><div style="display:flex;align-items:center;margin-bottom:10px"><button data-act="tab" data-arg="action" style="' + C.btn + ';width:auto;padding:7px 16px;border-radius:999px;flex:0 0 auto">返回行动</button><b style="font-size:19px;flex:1;text-align:center">坊市</b><span style="flex:0 0 92px"></span></div><div style="flex:1;overflow-y:auto;min-height:0">';
 ensureExtra();
 var side = app.extra.marketSide;
 h += '<div style="background:#f3ead8;color:#2b2620;border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:13px;line-height:1.7">' +

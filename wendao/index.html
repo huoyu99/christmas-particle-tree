@@ -1341,7 +1341,8 @@ var injuryStyle = [
 'color:#e5484d;font-weight:700;font-size:15px;letter-spacing:2px;text-decoration:underline'
 ][g.injury];
 var h = '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div>';
-h += '<div style="font-size:19px;font-weight:700;white-space:nowrap">' + esc(g.playerName || '沈青') + '（' + (g.playerGender || '男') + '）· ' + st.name + '</div>';
+h += '<div style="font-size:20px;font-weight:700">' + esc(g.playerName || '沈青') + '（' + (g.playerGender || '男') + '）</div>' +
+'<div style="font-size:16px;font-weight:700;color:#d9a441;margin-top:1px">' + st.name + '</div>';
 h += '<div style="font-size:12px;color:' + C.muted + ';margin-top:2px">天元历' + year + '年 · 第' + (g.month % 12 + 1) + '月' + (g.rebirths? ' · 第' + (g.rebirths + 1) + '世': '') + '</div></div>';
 h += '<div style="display:flex;gap:6px;flex:0 0 auto">' +
 '<button data-act="help" style="' + C.btn + ';width:auto;padding:6px 14px;font-size:13px;border-radius:999px">玩法说明</button>' +

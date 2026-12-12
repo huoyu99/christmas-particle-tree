@@ -1413,7 +1413,7 @@ h += '<div class="wd-backdrop" data-close="sect" style="position:fixed;inset:0;b
 (app.extra.commissions || []).forEach(function (c, i) {
 h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:13px"><span>' + c.name +
 '<span style="color:' + C.subInk + '">（报酬灵石' + c.stones + '，贡献+' + c.contrib + '）</span></span>' +
-'<button data-act="commission" data-arg="' + i + '"' + (c.done? ' disabled': '') + ' style="' + C.btn + ';width:auto;flex:0 0 auto;padding:7px 18px;font-size:13px;white-space:nowrap' + (c.done? ';opacity:.45': '') + '">' + (c.done? '已完成': '交付') + '</button></div>';
+'<button data-act="commission" data-arg="' + i + '"' + (c.done? ' disabled': '') + ' style="' + C.btn + ';width:78px;flex:0 0 78px;padding:7px 0;font-size:13px;white-space:nowrap' + (c.done? ';opacity:.45': '') + '">' + (c.done? '已完成': '交付') + '</button></div>';
 });
 h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px">' +
 '<button data-act="sectRankUp" style="' + C.btn + ';padding:8px 6px;font-size:13px' + (rankBlock? ';opacity:.55': '') + '">申请晋升</button>' +

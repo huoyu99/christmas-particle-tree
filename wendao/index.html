@@ -2250,6 +2250,10 @@ save();
 else if (act === 'sectExchangeCancel') { app.extra.sectExConfirm = null; save(); }
 else if (act === 'sectExchange') {
 ensureExtra();
+var exCost = {ore: 10, tech: 15, clue: 20, dao: 25, foundation: 60, golden: 150}[arg];
+var exRank = {foundation: 3, golden: 4}[arg] || 0;
+if (app.extra.sectRank < exRank) { toast('身份不足，需' + SECT_RANKS[exRank]); return; }
+if (app.extra.contrib < exCost) { toast('贡献不足，还需 ' + (exCost - app.extra.contrib) + ' 点'); return; }
 if (app.extra.sectExConfirm !== arg) { app.extra.sectExConfirm = arg; save(); return; }
 app.extra.sectExConfirm = null;
 var exMap = { ore: [10, '矿石×3'], tech: [15, '功法线索'], clue: [20, '机缘线索'], dao: [25, '传承感悟'], foundation: [60, '筑基丹'], golden: [150, '结丹灵物']};

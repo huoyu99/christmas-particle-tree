@@ -754,7 +754,7 @@ else if (id === 'foundation') g.foundationPill += qty;
 else if (id === 'golden') g.goldenItem += qty;
 logWeb(g, '坊市购得' + item.name + '×' + qty + '。（灵石 -' + total + '）');
 }
-return { ok: true, msg: (side === 'sell'? '出售成功：' + item.name + '×' + qty + '，灵石 +' + total: '购买成功：' + item.name + '×' + qty + '，灵石 -' + total) };
+return { ok: true, msg: (side === 'sell'? '出售成功：' + item.name + ' -' + qty + '，灵石 +' + total: '购买成功：' + item.name + ' +' + qty + '，灵石 -' + total) };
 }
 
 var ORIGIN_STORIES = {

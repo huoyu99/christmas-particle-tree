@@ -164,6 +164,84 @@
   .side-btn:active { transform: scale(.93); }
   .side-btn.off { opacity: .45; }
   .side-btn.active { border-color: rgba(255,214,140,.8); color: #ffe3a3; box-shadow: 0 0 16px rgba(255,205,110,.35); }
+  .side-btn.recording { border-color: rgba(255,90,90,.9); color: #ffc9c9; box-shadow: 0 0 16px rgba(255,60,60,.4); }
+  .side-btn.recording span { color: #ffb3b3; font-variant-numeric: tabular-nums; }
+
+  /* ---------- in-page recording ----------
+     While recording, the controls (button column, music, hint,
+     demo, credit) fade out so the screen shows exactly what the
+     video contains: the tree, photo frames, title, countdown and
+     blessing. Only the small red indicator stays, tap to stop.
+     The hand-gesture preview stays as a viewfinder but is never
+     drawn into the video. */
+  body.recording .side-btns, body.recording .music-ctl,
+  body.recording .hint, body.recording #demoBtn,
+  body.recording #credit, body.recording #restoreBtn {
+    opacity: 0; pointer-events: none;
+  }
+  .blessing-hint { transition: opacity .45s ease; }
+  body.recording .blessing-hint { opacity: 0; }
+  body.recording #blessing { pointer-events: none; }
+  #recIndicator {
+    position: fixed; left: 50%; transform: translateX(-50%); z-index: 70;
+    bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    display: none; align-items: center; gap: 9px; min-height: 46px;
+    padding: 0 20px; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(255,90,90,.7);
+    background: rgba(46,10,16,.72); color: #ffe1e1;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    font-family: inherit; font-size: 14px; letter-spacing: .12em;
+    box-shadow: 0 10px 28px rgba(0,0,0,.5), 0 0 18px rgba(255,60,60,.25);
+  }
+  body.recording #recIndicator { display: flex; }
+  #recIndicator:active { transform: translateX(-50%) scale(.96); }
+  .rec-dot {
+    width: 11px; height: 11px; border-radius: 50%; flex: none;
+    background: #ff3b30; box-shadow: 0 0 10px rgba(255,59,48,.95);
+    animation: recPulse 1.1s ease-in-out infinite;
+  }
+  @keyframes recPulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) {
+    .rec-dot { animation: none; }
+  }
+  #recTime { font-variant-numeric: tabular-nums; letter-spacing: .06em; }
+
+  /* ---------- recorded video preview / save ---------- */
+  #recPreview {
+    position: fixed; inset: 0; z-index: 80; display: none;
+    place-items: center; padding: 20px;
+    background: rgba(3,7,20,.72);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  #recPreview.show { display: grid; }
+  .rec-card {
+    width: min(88vw, 380px); max-height: calc(100dvh - 40px); overflow-y: auto;
+    padding: 18px 18px 16px; text-align: center; border-radius: 18px;
+    background: rgba(14,28,58,.88); border: 1px solid rgba(255,214,140,.45);
+    box-shadow: 0 30px 80px rgba(0,0,0,.65), 0 0 40px rgba(255,205,110,.18);
+  }
+  .rec-title { font-size: 17px; letter-spacing: .24em; color: #ffe3a3; margin-bottom: 12px; }
+  #recVideo {
+    width: 100%; max-height: 58dvh; display: block; margin: 0 auto;
+    background: #000; border-radius: 12px; border: 1px solid rgba(160,200,255,.3);
+  }
+  .rec-hint { font-size: 12px; line-height: 1.7; letter-spacing: .06em; color: rgba(205,225,250,.9); margin: 12px 0 14px; }
+  .rec-actions { display: flex; gap: 10px; justify-content: center; }
+  #recDownload, #recClose {
+    min-height: 44px; padding: 0 22px; border-radius: 999px; cursor: pointer;
+    font-family: inherit; font-size: 14px; letter-spacing: .14em;
+    display: inline-flex; align-items: center; justify-content: center;
+    text-decoration: none;
+  }
+  #recDownload {
+    border: 1px solid rgba(255,214,140,.7); color: #ffe9bb;
+    background: linear-gradient(135deg, rgba(120,72,20,.85), rgba(60,32,10,.85));
+  }
+  #recClose {
+    border: 1px solid rgba(160,200,255,.4); color: #dceaff;
+    background: rgba(14,28,58,.6);
+  }
+  #recDownload:active, #recClose:active { transform: scale(.96); }
   @media (max-height: 560px) {
     .side-btns {
       top: auto; transform: none; gap: 4px;
@@ -330,6 +408,10 @@
     <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l5-4 3.5 3L16 13l4 4"/></svg>
     <span>换照片</span>
   </button>
+  <button class="side-btn" id="recordBtn" aria-label="开始录屏">
+    <svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10.5 21 7v10l-5-3.5"/><circle cx="9.5" cy="12" r="2.6" fill="#ff5252" stroke="none"/></svg>
+    <span id="recordLabel">录屏</span>
+  </button>
   <button class="side-btn" id="hideBtn" aria-label="隐藏界面">
     <svg viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.6"/><path d="M4 4l16 16"/></svg>
     <span>隐藏</span>
@@ -351,6 +433,11 @@
 </div>
 
 <button id="demoBtn" class="ui" aria-label="自动演示开关">▶ 自动演示</button>
+<button id="recIndicator" aria-label="停止录屏">
+  <span class="rec-dot" aria-hidden="true"></span>
+  <span id="recTime">00:00</span>
+  <span>停止</span>
+</button>
 <a id="credit" class="ui" href="https://github.com/fuguther/gesture-christmas-tree-2" target="_blank" rel="noopener noreferrer">手势灵感来源：fuguther/gesture-christmas-tree-2</a>
 <button id="restoreBtn" aria-label="显示界面">
   <svg viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.6"/></svg>
@@ -360,6 +447,18 @@
   <div>
     <div class="big-frame"><div class="inner" id="popInner"></div></div>
     <div class="pop-caption" id="popCaption">圣诞快乐</div>
+  </div>
+</div>
+
+<div id="recPreview" role="dialog" aria-label="录制好的视频">
+  <div class="rec-card">
+    <div class="rec-title">录好了</div>
+    <video id="recVideo" controls playsinline></video>
+    <div class="rec-hint">已自动下载保存；手机上也可以长按上面的视频，保存到相册再发抖音</div>
+    <div class="rec-actions">
+      <a id="recDownload" href="#" download>保存视频</a>
+      <button id="recClose">关闭</button>
+    </div>
   </div>
 </div>
 
@@ -1115,6 +1214,11 @@
     }
 
     updateFrames(dt, ts);
+
+    /* While recording, composite this finished frame (scene canvas
+       + DOM photo frames + title / countdown / blessing) into the
+       recording canvas that captureStream() is reading. */
+    drawRecordFrame(ts);
   }
 
   function morphPos(p, out) {
@@ -1826,7 +1930,7 @@
     while (a < -Math.PI) a += Math.PI * 2;
     return a;
   }
-  function bringFrameToFront(idx) {
+  function bringFrameToFront(idx, clockwise) {
     idx = ((idx % frameObjs.length) + frameObjs.length) % frameObjs.length;
     var same = focusIdx === idx;
     focusIdx = idx;
@@ -1836,6 +1940,14 @@
     rotVel = 0;
     var phase = frameObjs[idx].angle + frameAngle + rotY;
     var delta = wrapAngle(-Math.PI / 2 - phase);
+    // Clockwise carousel (auto demo photo round): the scene always
+    // turns the same way — front frame swings off to the left, the
+    // next frame enters the front from the right — even when the
+    // shortest path would spin it back the other way. Phase
+    // decreasing is that direction (see updateFrames: phase
+    // increasing carries a front frame toward the right, which is
+    // counter-clockwise), so force delta negative.
+    if (clockwise && delta > 0) delta -= Math.PI * 2;
     // Fast and smooth: ~240ms if already near the front, ~670ms
     // from directly behind the tree.
     var dur = 240 + 430 * Math.abs(delta) / Math.PI;
@@ -1939,9 +2051,16 @@
       // Behind the tree: smaller (scale above), faded, dimmed and soft,
       // as if occluded by the branches; in front: full size and clear.
       // The focused frame is opaque, sharp and topmost throughout.
-      f.el.style.opacity = String(0.2 + 0.8 * Math.pow(tVis, 0.8));
-      f.el.style.filter = "brightness(" + (0.62 + 0.38 * tVis) + ") saturate(" + (0.7 + 0.3 * tVis) + ")"
+      var frameOpacity = 0.2 + 0.8 * Math.pow(tVis, 0.8);
+      var frameFilter = "brightness(" + (0.62 + 0.38 * tVis) + ") saturate(" + (0.7 + 0.3 * tVis) + ")"
         + (tVis < 0.35 ? " blur(" + ((0.35 - tVis) * 3.4).toFixed(2) + "px)" : "");
+      // Kept for the recording composite, which redraws the DOM
+      // frames into the video at the same place / size / fade.
+      f.renderOpacity = frameOpacity;
+      f.renderTilt = tiltDeg;
+      f.renderFilter = frameFilter;
+      f.el.style.opacity = String(frameOpacity);
+      f.el.style.filter = frameFilter;
       f.el.style.zIndex = String(f.renderZ);
       f.el.classList.toggle("behind", t < 0.22 && boost < 0.5);
       f.el.classList.toggle("focused", boost > 0.05);
@@ -1958,7 +2077,7 @@
   // advanceFocus() reveals the big photo once it has arrived and
   // held there for a beat. popOpen is set immediately, so pinch /
   // open-palm close gestures also work mid-spin (cancelling it).
-  function showPhoto(idx, autoHideMs) {
+  function showPhoto(idx, autoHideMs, clockwise) {
     popOpen = true; popIndex = idx % frameObjs.length;
     var f = frameObjs[popIndex];
     popInner.innerHTML = f.imgURL ? '<img src="' + f.imgURL + '" alt="我的圣诞照片" />' : sceneSVG(f.kind);
@@ -1967,7 +2086,7 @@
     photoPop.classList.remove("show");
     popAutoHideMs = autoHideMs || 0;
     if (popTimer) { clearTimeout(popTimer); popTimer = null; }
-    bringFrameToFront(popIndex);
+    bringFrameToFront(popIndex, clockwise);
   }
   function revealPhoto() {
     if (!popOpen) return;
@@ -2004,6 +2123,7 @@
       if (f.imgURL) URL.revokeObjectURL(f.imgURL);
       f.imgURL = URL.createObjectURL(file);
       f.el.querySelector(".inner").innerHTML = '<img src="' + f.imgURL + '" alt="我的圣诞照片" />';
+      frameImage(f); // preload the raster copy used by recording
     });
     toast("已换上你的照片，点相框转到最前面放大");
     if (!exploded) setExploded(true);
@@ -2062,7 +2182,7 @@
   var musicLabel = document.getElementById("musicLabel");
   var musicCtl = document.getElementById("musicCtl");
   var musicVol = document.getElementById("musicVol");
-  var actx = null, musicBus = null, musicMaster = null, noiseBuf = null;
+  var actx = null, musicBus = null, musicMaster = null, musicComp = null, noiseBuf = null;
   var musicOn = false, musicStarted = false, musicBusy = false;
   var musicTimer = null, nextStep = 0, nextStepTime = 0;
   var MUSIC_BPM = 112, SPB = 60 / MUSIC_BPM, EIGHTH = SPB / 2;
@@ -2100,9 +2220,13 @@
     actx = new AC();
     musicMaster = actx.createGain();
     musicMaster.gain.value = musicVolGain();
-    var comp = actx.createDynamicsCompressor();
-    comp.threshold.value = -18; comp.ratio.value = 4;
-    musicMaster.connect(comp); comp.connect(actx.destination);
+    musicComp = actx.createDynamicsCompressor();
+    musicComp.threshold.value = -18; musicComp.ratio.value = 4;
+    musicMaster.connect(musicComp); musicComp.connect(actx.destination);
+    // musicComp is also the tap point for recording: while a
+    // recording runs, it additionally feeds a MediaStreamDestination
+    // so the video carries the music exactly as heard (volume
+    // slider and reverb included).
     musicBus = actx.createGain();
     musicBus.connect(musicMaster); // dry
     // generated hall impulse for the wet path
@@ -2237,44 +2361,548 @@
   });
   syncMusicUI();
 
+  /* ---------------- in-page screen recording ----------------
+     Records the page itself, no system screen-record permission:
+     an off-screen composite canvas is captured with
+     captureStream(24) and encoded by MediaRecorder. Each animation
+     frame the composite redraws, in DOM stacking order, the scene
+     canvas (tree / nebula / snow / fireworks), the floating photo
+     frames (DOM elements, so they are re-drawn here at their live
+     position, size, tilt and fade, user photos included), then the
+     title / countdown / blessing text, then the enlarged photo
+     popup if open. Buttons and other controls are never drawn, and
+     they fade out on screen too, so what you see is what the video
+     gets. If the Christmas music is playing, its WebAudio output
+     is tapped into an audio track. The composite keeps the
+     viewport's aspect, so a portrait phone records a portrait
+     video ready for Douyin. MP4 is preferred (plays everywhere,
+     uploads cleanly), WebM is the fallback; the file name carries
+     the date and time. Stopping auto-downloads the file and also
+     shows a preview, since phones save to the album more reliably
+     from a long-press on the video than from a download. */
+  var recordBtn = document.getElementById("recordBtn");
+  var recordLabel = document.getElementById("recordLabel");
+  var recIndicator = document.getElementById("recIndicator");
+  var recTimeEl = document.getElementById("recTime");
+  var recPreview = document.getElementById("recPreview");
+  var recVideo = document.getElementById("recVideo");
+  var recDownload = document.getElementById("recDownload");
+  var blessingEl = document.getElementById("blessing");
+  var brandEl = document.querySelector(".brand");
+  var h1El = document.querySelector("h1");
+  var countLabelEl = document.getElementById("countLabel");
+  var cdBoxEls = document.querySelectorAll(".cd-box");
+  var rec = {
+    active: false, finished: true, recorder: null, chunks: [],
+    canvas: null, g: null, stream: null, audioDest: null,
+    mime: "", hasAudio: false, startAt: 0, pausedMs: 0,
+    pauseStart: 0, timer: null, blobUrl: null, autoStopped: false
+  };
+  var REC_MAX_MS = 180000; // 3 minutes, keeps the in-memory file sane
+  var svgImgUrls = {};
+
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  // Raster image for one frame: the user's uploaded photo, or the
+  // built-in SVG scene turned into a blob image (cached per kind).
+  // Both are same-origin blobs, so the composite canvas stays
+  // untainted and captureStream() is allowed.
+  function frameImage(f) {
+    var src = f.imgURL;
+    if (!src) {
+      if (!svgImgUrls[f.kind]) {
+        var svg = sceneSVG(f.kind).replace("<svg ",
+          '<svg width="400" height="500" ');
+        svgImgUrls[f.kind] = URL.createObjectURL(
+          new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
+      }
+      src = svgImgUrls[f.kind];
+    }
+    if (f.recImgSrc !== src) {
+      f.recImgSrc = src;
+      f.recImg = new Image();
+      f.recImg.src = src;
+    }
+    var img = f.recImg;
+    return (img && img.complete && img.naturalWidth > 0) ? img : null;
+  }
+  // Preload every frame's raster image now, so the first recorded
+  // frame already shows the illustrations instead of blank cards
+  // while the SVG blobs decode.
+  frameObjs.forEach(function (f) { frameImage(f); });
+  function rrPath(g, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+  function drawCover(g, img, x, y, w, h) {
+    var iw = img.naturalWidth, ih = img.naturalHeight;
+    if (!iw || !ih) return;
+    var s = Math.max(w / iw, h / ih);
+    g.drawImage(img, x + (w - iw * s) / 2, y + (h - ih * s) / 2, iw * s, ih * s);
+  }
+  // One photo card, matching the DOM frame: cream mount, gold edge,
+  // photo inset by the padding, cover-cropped.
+  function drawCard(g, x, y, w, h, pad, radius, img, focused) {
+    var grad = g.createLinearGradient(x, y, x + w * 0.4, y + h);
+    grad.addColorStop(0, "#fffdf4"); grad.addColorStop(1, "#f3e9d2");
+    rrPath(g, x, y, w, h, radius);
+    g.fillStyle = grad; g.fill();
+    g.lineWidth = focused ? 2 : 1;
+    g.strokeStyle = focused ? "rgba(255,214,140,1)" : "rgba(212,175,105,.8)";
+    g.stroke();
+    g.save();
+    rrPath(g, x + pad, y + pad, w - pad * 2, h - pad * 2, Math.max(2, radius - 3));
+    g.clip();
+    if (img) drawCover(g, img, x + pad, y + pad, w - pad * 2, h - pad * 2);
+    else { g.fillStyle = "#123a6e"; g.fillRect(x + pad, y + pad, w - pad * 2, h - pad * 2); }
+    g.restore();
+    rrPath(g, x + pad, y + pad, w - pad * 2, h - pad * 2, Math.max(2, radius - 3));
+    g.lineWidth = 1; g.strokeStyle = "rgba(160,120,60,.35)"; g.stroke();
+  }
+  function drawRecordFrames(g) {
+    var list = frameObjs.slice().sort(function (a, b) {
+      return (a.renderZ || 0) - (b.renderZ || 0);
+    });
+    var baseW = Math.max(60, Math.min(94, W * 0.17)); // .frame clamp()
+    var baseH = baseW * 1.25;
+    for (var i = 0; i < list.length; i++) {
+      var f = list[i];
+      if (typeof f.sx !== "number") continue;
+      g.save();
+      g.translate(f.sx, f.sy);
+      g.rotate((f.renderTilt || 0) * Math.PI / 180);
+      g.scale(f.renderScale || 1, f.renderScale || 1);
+      g.globalAlpha = (typeof f.renderOpacity === "number") ? f.renderOpacity : 1;
+      // No ctx.filter / shadowBlur in the composite: both force
+      // slow software paths on many phones and would drag the
+      // recording (and the scene) down with them. The fade above
+      // already carries the behind-the-tree dimming.
+      drawCard(g, -baseW / 2, -baseH / 2, baseW, baseH, 5, 6,
+               frameImage(f), (f.focusBoost || 0) > 0.05);
+      g.restore();
+    }
+  }
+  function setLetterSpacing(g, px) {
+    try { g.letterSpacing = px + "px"; } catch (e) { /* unsupported */ }
+  }
+  // Title block, positioned from the DOM rects so the video
+  // matches the screen at any viewport size. Rects and font sizes
+  // are measured once per recording (and again if the viewport
+  // changes mid-recording) instead of forcing layout every frame;
+  // only the countdown digits are read live. No shadowBlur here
+  // either — see drawRecordFrames.
+  var recLayout = null;
+  function rectOf(el) {
+    var r = el.getBoundingClientRect();
+    return { left: r.left, top: r.top, width: r.width, height: r.height };
+  }
+  function measureRecLayout() {
+    var boxes = [];
+    for (var i = 0; i < cdBoxEls.length; i++) {
+      boxes.push({
+        rect: rectOf(cdBoxEls[i]),
+        valueEl: cdBoxEls[i].querySelector("b"),
+        labelEl: cdBoxEls[i].querySelector("span")
+      });
+    }
+    recLayout = {
+      w: W, h: H,
+      brand: rectOf(brandEl),
+      h1: rectOf(h1El),
+      h1Size: parseFloat(window.getComputedStyle(h1El).fontSize) || 48,
+      label: rectOf(countLabelEl),
+      boxes: boxes,
+      blessing: rectOf(blessingEl),
+      blessingSize: parseFloat(window.getComputedStyle(blessingEl).fontSize) || 28
+    };
+    return recLayout;
+  }
+  function drawRecordHeader(g) {
+    var L = (recLayout && recLayout.w === W && recLayout.h === H)
+      ? recLayout : measureRecLayout();
+    g.save();
+    g.textBaseline = "middle";
+    g.textAlign = "left";
+    var r = L.brand;
+    var cy = r.top + r.height / 2;
+    // snowflake mark
+    g.strokeStyle = "#cfeaff"; g.lineWidth = 1.4; g.lineCap = "round";
+    g.beginPath();
+    for (var i = 0; i < 6; i++) {
+      var a = i * Math.PI / 3;
+      g.moveTo(r.left + 10, cy);
+      g.lineTo(r.left + 10 + Math.cos(a) * 8, cy + Math.sin(a) * 8);
+    }
+    g.stroke();
+    g.fillStyle = "#bfe3ff";
+    g.font = (W <= 420 ? 11 : 13) + 'px "Playfair Display", serif';
+    setLetterSpacing(g, W <= 420 ? 1.6 : 2.9);
+    g.fillText("AURORA NO\u00cbL", r.left + 27, cy + 0.5);
+    // headline
+    r = L.h1;
+    g.font = '700 ' + L.h1Size + 'px "Playfair Display", serif';
+    setLetterSpacing(g, 0);
+    g.fillStyle = "#fdf6e3";
+    g.fillText("Merry Christmas", r.left, r.top + r.height / 2);
+    // countdown label + boxes
+    r = L.label;
+    g.font = '12px "Noto Serif SC", serif';
+    setLetterSpacing(g, 3.6);
+    g.fillStyle = "#9db8dd";
+    g.fillText(countLabelEl.textContent, r.left, r.top + r.height / 2);
+    setLetterSpacing(g, 0);
+    for (i = 0; i < L.boxes.length; i++) {
+      var box = L.boxes[i], br = box.rect;
+      rrPath(g, br.left, br.top, br.width, br.height, 10);
+      g.fillStyle = "rgba(16,32,66,.55)"; g.fill();
+      g.lineWidth = 1; g.strokeStyle = "rgba(150,195,255,.28)"; g.stroke();
+      g.textAlign = "center";
+      g.font = '22px "Playfair Display", serif';
+      g.fillStyle = "#ffffff";
+      g.fillText(box.valueEl.textContent,
+                 br.left + br.width / 2, br.top + br.height * 0.38);
+      g.font = '10px "Noto Serif SC", serif';
+      setLetterSpacing(g, 2.5);
+      g.fillStyle = "#9db8dd";
+      g.fillText(box.labelEl.textContent,
+                 br.left + br.width / 2 + 1, br.top + br.height * 0.79);
+      setLetterSpacing(g, 0);
+      g.textAlign = "left";
+    }
+    // blessing (the editable text; the "tap to edit" hint is UI
+    // and stays out of the video)
+    var bless = blessingEl.value.trim();
+    if (bless) {
+      r = L.blessing;
+      g.font = '700 ' + L.blessingSize + 'px "Noto Serif SC", serif';
+      setLetterSpacing(g, L.blessingSize * 0.12);
+      g.textAlign = "center";
+      g.fillStyle = "#ffe3a3";
+      g.fillText(bless, r.left + r.width / 2, r.top + r.height / 2);
+    }
+    g.restore();
+  }
+  function drawRecordPop(g) {
+    if (!photoPop.classList.contains("show")) return;
+    g.save();
+    g.fillStyle = "rgba(3,7,20,.45)";
+    g.fillRect(0, 0, W, H);
+    var card = photoPop.querySelector(".big-frame");
+    var r = card.getBoundingClientRect();
+    g.translate(r.left + r.width / 2, r.top + r.height / 2);
+    g.rotate(-1.5 * Math.PI / 180);
+    drawCard(g, -r.width / 2, -r.height / 2, r.width, r.height, 12, 10,
+             frameImage(frameObjs[popIndex]), true);
+    g.restore();
+    var cr = popCaption.getBoundingClientRect();
+    g.save();
+    g.textBaseline = "middle"; g.textAlign = "center";
+    g.font = '15px "Noto Serif SC", serif';
+    setLetterSpacing(g, 4.5);
+    g.fillStyle = "#ffe3a3";
+    g.fillText(popCaption.textContent, cr.left + cr.width / 2, cr.top + cr.height / 2);
+    g.restore();
+  }
+  function drawRecordFrame(ts) {
+    if (!rec.active || !rec.g || !rec.canvas) return;
+    // Composite at 24fps even on 60/120Hz screens: the encoder is
+    // fed at 24fps, and re-compositing every display frame would
+    // only steal time from the scene render.
+    var now = (typeof ts === "number") ? ts : performance.now();
+    if (rec.lastDraw && now - rec.lastDraw < 40) return;
+    rec.lastDraw = now;
+    var g = rec.g, cw = rec.canvas.width, ch = rec.canvas.height;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalAlpha = 1;
+    g.drawImage(canvas, 0, 0, cw, ch);
+    // DOM content is laid out in CSS pixels; scale it onto the
+    // recording canvas (separate x/y so a mid-recording rotation
+    // still fills the fixed-size video).
+    g.setTransform(cw / W, 0, 0, ch / H, 0, 0);
+    drawRecordFrames(g);
+    drawRecordHeader(g);
+    drawRecordPop(g);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalAlpha = 1;
+  }
+  function pickRecMime(hasAudio) {
+    if (typeof MediaRecorder === "undefined" || !MediaRecorder.isTypeSupported) return "";
+    var candidates = hasAudio
+      ? ["video/mp4;codecs=avc1.640028,mp4a.40.2",
+         "video/mp4;codecs=avc1,mp4a.40.2",
+         "video/mp4",
+         "video/webm;codecs=vp9,opus",
+         "video/webm;codecs=vp8,opus",
+         "video/webm"]
+      : ["video/mp4;codecs=avc1.640028",
+         "video/mp4;codecs=avc1",
+         "video/mp4",
+         "video/webm;codecs=vp9",
+         "video/webm;codecs=vp8",
+         "video/webm"];
+    for (var i = 0; i < candidates.length; i++) {
+      try {
+        if (MediaRecorder.isTypeSupported(candidates[i])) return candidates[i];
+      } catch (e) { /* keep trying */ }
+    }
+    return "";
+  }
+  function recElapsed() {
+    var now = performance.now();
+    var paused = rec.pausedMs + (rec.pauseStart ? now - rec.pauseStart : 0);
+    return Math.max(0, now - rec.startAt - paused);
+  }
+  function fmtRecTime(ms) {
+    var s = Math.floor(ms / 1000);
+    return pad2(Math.floor(s / 60)) + ":" + pad2(s % 60);
+  }
+  function updateRecTimer() {
+    if (!rec.active) return;
+    var t = fmtRecTime(recElapsed());
+    recTimeEl.textContent = t;
+    recordLabel.textContent = t;
+    if (recElapsed() >= REC_MAX_MS) stopRecording(true);
+  }
+  function cleanupRecStream() {
+    if (rec.audioDest && musicComp) {
+      try { musicComp.disconnect(rec.audioDest); } catch (e) {}
+    }
+    rec.audioDest = null;
+    if (rec.stream) {
+      rec.stream.getTracks().forEach(function (t) {
+        try { t.stop(); } catch (e) {}
+      });
+      rec.stream = null;
+    }
+  }
+  function startRecording() {
+    if (rec.active) return;
+    if (typeof MediaRecorder === "undefined" ||
+        !document.createElement("canvas").captureStream) {
+      toast("此浏览器不支持页面内录屏，请用系统录屏，或换最新版 Chrome / Safari");
+      return;
+    }
+    try {
+      // Native backing resolution (portrait stays portrait), long
+      // edge capped at 1600 and total pixels capped too, so the
+      // encoder keeps up on phones; dimensions even for the codec.
+      // A portrait phone lands around 740x1600 — crisp vertical
+      // video without cooking the device.
+      var cw = Math.round(W * DPR), ch = Math.round(H * DPR);
+      var longEdge = Math.max(cw, ch);
+      if (longEdge > 1600) {
+        var k = 1600 / longEdge;
+        cw = Math.round(cw * k); ch = Math.round(ch * k);
+      }
+      if (cw * ch > 1250000) {
+        var pk = Math.sqrt(1250000 / (cw * ch));
+        cw = Math.round(cw * pk); ch = Math.round(ch * pk);
+      }
+      cw = Math.max(2, cw - cw % 2);
+      ch = Math.max(2, ch - ch % 2);
+      rec.canvas = document.createElement("canvas");
+      rec.canvas.width = cw; rec.canvas.height = ch;
+      rec.g = rec.canvas.getContext("2d");
+      rec.lastDraw = 0;
+      recLayout = null;
+      rec.stream = rec.canvas.captureStream(24);
+      rec.hasAudio = false; rec.audioDest = null;
+      if (musicOn && actx && musicComp && actx.state === "running" &&
+          actx.createMediaStreamDestination) {
+        rec.audioDest = actx.createMediaStreamDestination();
+        musicComp.connect(rec.audioDest);
+        rec.audioDest.stream.getAudioTracks().forEach(function (t) {
+          rec.stream.addTrack(t);
+        });
+        rec.hasAudio = true;
+      }
+      rec.mime = pickRecMime(rec.hasAudio);
+      var opts = {
+        // ~5.5 bits per pixel per second: crisp particles and text
+        // without an absurd file (about 6.5 Mbps on a portrait
+        // phone, up to 12 Mbps on larger screens).
+        videoBitsPerSecond: Math.round(Math.max(5000000,
+          Math.min(12000000, cw * ch * 5.5))),
+        audioBitsPerSecond: 160000
+      };
+      if (rec.mime) opts.mimeType = rec.mime;
+      try {
+        rec.recorder = new MediaRecorder(rec.stream, opts);
+      } catch (e1) {
+        delete opts.mimeType; rec.mime = "";
+        rec.recorder = new MediaRecorder(rec.stream, opts);
+      }
+      rec.chunks = []; rec.autoStopped = false; rec.finished = false;
+      rec.pausedMs = 0; rec.pauseStart = 0;
+      rec.recorder.ondataavailable = function (e) {
+        if (e.data && e.data.size) rec.chunks.push(e.data);
+      };
+      rec.recorder.onstop = finishRecording;
+      rec.recorder.onerror = function () {
+        toast("录制出错，正在保存已录部分");
+        stopRecording(false);
+      };
+      rec.active = true;
+      drawRecordFrame(); // first frame ready before the encoder starts
+      rec.recorder.start(1000);
+      rec.startAt = performance.now();
+      document.body.classList.add("recording");
+      recordBtn.classList.add("recording");
+      recordBtn.setAttribute("aria-label", "停止录屏");
+      if (document.activeElement && document.activeElement.blur) {
+        document.activeElement.blur();
+      }
+      updateRecTimer();
+      rec.timer = setInterval(updateRecTimer, 250);
+      toast(rec.hasAudio
+        ? "录制中 · 音乐已录入，点红色按钮停止"
+        : "录制中 · 未开音乐无声，点红色按钮停止");
+    } catch (err) {
+      rec.active = false;
+      cleanupRecStream();
+      document.body.classList.remove("recording");
+      recordBtn.classList.remove("recording");
+      recordLabel.textContent = "录屏";
+      toast("录制没能开始，此浏览器可能不支持页面内录屏，请用系统录屏试试");
+    }
+  }
+  function stopRecording(auto) {
+    if (!rec.active || !rec.recorder) return;
+    rec.autoStopped = !!auto;
+    if (rec.recorder.state !== "inactive") {
+      try { rec.recorder.stop(); } catch (e) { finishRecording(); }
+    } else {
+      finishRecording();
+    }
+  }
+  function finishRecording() {
+    if (rec.finished) return;
+    rec.finished = true;
+    var mime = (rec.recorder && rec.recorder.mimeType) || rec.mime || "video/webm";
+    var ext = mime.indexOf("mp4") >= 0 ? "mp4" : "webm";
+    var blob = new Blob(rec.chunks, { type: mime });
+    rec.active = false;
+    if (rec.timer) { clearInterval(rec.timer); rec.timer = null; }
+    document.body.classList.remove("recording");
+    recordBtn.classList.remove("recording");
+    recordBtn.setAttribute("aria-label", "开始录屏");
+    recordLabel.textContent = "录屏";
+    recTimeEl.textContent = "00:00";
+    cleanupRecStream();
+    rec.recorder = null; rec.chunks = [];
+    if (!blob.size) { toast("没录到画面，再试一次"); return; }
+    var now = new Date();
+    var name = "圣诞粒子树-" + now.getFullYear() + pad2(now.getMonth() + 1)
+      + pad2(now.getDate()) + "-" + pad2(now.getHours())
+      + pad2(now.getMinutes()) + pad2(now.getSeconds()) + "." + ext;
+    if (rec.blobUrl) URL.revokeObjectURL(rec.blobUrl);
+    rec.blobUrl = URL.createObjectURL(blob);
+    recVideo.src = rec.blobUrl;
+    recDownload.href = rec.blobUrl;
+    recDownload.setAttribute("download", name);
+    var a = document.createElement("a");
+    a.href = rec.blobUrl; a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    recPreview.classList.add("show");
+    toast(rec.autoStopped ? "已录满 3 分钟，视频已保存" : "视频已保存");
+  }
+  function closeRecPreview() {
+    recPreview.classList.remove("show");
+    try { recVideo.pause(); } catch (e) {}
+    recVideo.removeAttribute("src");
+    recVideo.load();
+    if (rec.blobUrl) { URL.revokeObjectURL(rec.blobUrl); rec.blobUrl = null; }
+  }
+  recordBtn.addEventListener("click", function () {
+    if (rec.active) stopRecording(false); else startRecording();
+  });
+  recIndicator.addEventListener("click", function () { stopRecording(false); });
+  document.getElementById("recClose").addEventListener("click", closeRecPreview);
+  recPreview.addEventListener("click", function (e) {
+    if (e.target === recPreview) closeRecPreview();
+  });
+  // Backgrounding the page freezes requestAnimationFrame; pause the
+  // encoder too so the video has no frozen stretch (and the timer
+  // does not count the away time).
+  document.addEventListener("visibilitychange", function () {
+    if (!rec.active || !rec.recorder) return;
+    if (document.hidden && rec.recorder.state === "recording") {
+      try { rec.recorder.pause(); rec.pauseStart = performance.now(); } catch (e) {}
+    } else if (!document.hidden && rec.recorder.state === "paused") {
+      if (rec.pauseStart) rec.pausedMs += performance.now() - rec.pauseStart;
+      rec.pauseStart = 0;
+      try { rec.recorder.resume(); } catch (e) {}
+    }
+  });
+
   /* ---------------- auto demo loop ---------------- */
   var demoOn = false, demoToken = 0;
   var demoBtn = document.getElementById("demoBtn");
   function wait(ms, token) {
     return new Promise(function (res) { setTimeout(function () { res(token === demoToken); }, ms); });
   }
+  // The frame currently nearest the camera (smallest turn to front
+  // centre). The demo opens on this one immediately — no waiting
+  // through an aggregate / explode cycle first.
+  function nearestFrameIdx() {
+    var best = 0, bestAbs = Infinity;
+    for (var i = 0; i < frameObjs.length; i++) {
+      var phase = frameObjs[i].angle + frameAngle + rotY;
+      var delta = Math.abs(wrapAngle(-Math.PI / 2 - phase));
+      if (delta < bestAbs) { bestAbs = delta; best = i; }
+    }
+    return best;
+  }
   function runDemo(token) {
-    var photoIdx = Math.floor(Math.random() * frameObjs.length);
+    // One full clockwise round: the nearest frame first, then
+    // idx+1, idx+2, ... — each next frame sits one step further
+    // right around the ring, so bringing them to the front one
+    // after another is a clockwise procession: every following
+    // photo enters the centre from the right and leaves toward
+    // the left. The first frame takes the shortest turn (it is
+    // already almost at the front, so it lands at once); the rest
+    // are forced clockwise. The recording composite draws frames
+    // and the enlarged photo every frame, so recording the demo
+    // captures the whole round.
+    function photoRound(startIdx, shown) {
+      if (token !== demoToken) return Promise.resolve(false);
+      if (shown >= frameObjs.length) return wait(600, token);
+      showPhoto((startIdx + shown) % frameObjs.length, 0, shown > 0);
+      return wait(2700, token).then(function (ok) {
+        if (!ok) return false;
+        hidePhoto();
+        return wait(550, token);
+      }).then(function (ok) {
+        return ok ? photoRound(startIdx, shown + 1) : false;
+      });
+    }
     function step() {
       if (token !== demoToken) return;
       hidePhoto();
       setExploded(false);
       wait(2600, token).then(function (ok) {
-        if (!ok) return;
+        if (!ok) return false;
         setExploded(true);
         launchFireworks(3, true);
         return wait(2100, token);
       }).then(function (ok) {
-        if (!ok) return;
-        showPhoto(photoIdx, 0);
-        return wait(3000, token);
-      }).then(function (ok) {
-        if (!ok) return;
-        hidePhoto();
-        photoIdx = (photoIdx + 1) % frameObjs.length;
-        return wait(700, token);
-      }).then(function (ok) {
-        if (!ok) return;
-        showPhoto(photoIdx, 0);
-        photoIdx = (photoIdx + 1) % frameObjs.length;
-        return wait(3000, token);
-      }).then(function (ok) {
-        if (!ok) return;
-        hidePhoto();
-        return wait(600, token);
+        if (!ok) return false;
+        return photoRound(nearestFrameIdx(), 0);
       }).then(function (ok) { if (ok) step(); });
     }
-    step();
+    // Straight into the photos: nearest frame to the front centre
+    // right away, clockwise through the rest, then the regular
+    // aggregate / explode demo loop takes over.
+    photoRound(nearestFrameIdx(), 0).then(function (ok) {
+      if (ok) step();
+    });
   }
   function stopDemo(notify) {
     if (!demoOn) return;
@@ -2289,7 +2917,7 @@
     if (typeof stopHand === "function") stopHand(false); // demo and held gestures would fight over morphTo
     demoBtn.classList.add("active");
     demoBtn.textContent = "■ 停止演示";
-    toast("自动演示中，适合录屏");
+    toast("自动演示中 · 照片顺时针依次展示");
     runDemo(++demoToken);
   });
 

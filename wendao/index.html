@@ -1390,8 +1390,7 @@ return '<div style="position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-fi
 '<p style="font-size:14px;line-height:1.7;margin:0 0 8px">' + body + '</p>' + buttonsHtml + '</div></div>';
 }
 function modalBtn(act, arg, label, primary) {
-return '<button data-act="' + act + '"' + (arg!== null? ' data-arg="' + arg + '"': '') + ' style="' + C.btn + ';margin-top:9px;padding:13px' +
-(primary? ';background:#965f14;border-color:#965f14;color:#fff': '') + '">' + label + '</button>';
+return '<button data-act="' + act + '"' + (arg!== null? ' data-arg="' + arg + '"': '') + ' style="width:100%;box-sizing:border-box;background:' + (primary? 'rgba(110,43,35,.45)': '#232826') + ';color:#E0E0E0;border:1px solid ' + (primary? 'rgba(201,106,90,.6)': 'rgba(199,160,89,.3)') + ';border-left:3px solid ' + (primary? '#c96a5a': '#C7A059') + ';border-radius:12px;padding:13px 14px;margin-top:9px;font:inherit;font-size:14px;cursor:pointer;text-align:left">' + label + '</button>';
 }
 
 function renderMain(g) {

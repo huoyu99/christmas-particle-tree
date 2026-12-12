@@ -1104,8 +1104,6 @@ ensureExtra();
 var x = app.extra, reg = regionById(regionId);
 if (!reg) return;
 if (g.stage < reg.need) { toast(reg.name + '需' + reg.needText + '，你现在' + Logic.stageOf(g).name); return;}
-if (g.pendingEvent!== null && g.pendingEvent!== undefined) { x.exploreConfirm = null; toast('有事件待处理，先处理眼前的事再探索'); return;}
-if (x.yearEvent || x.secret || (x.morning!== null && x.morning!== undefined)) { x.exploreConfirm = null; toast('有要事待处理，先处理眼前的事再探索'); return;}
 var months = mode === 'normal'? 1: (mode === 'deep'? 2: 3);
 if (g.lifeMonths < months) { toast('寿元不足，无法进行耗时' + months + '个月的探索'); return;}
 if (mode === 'ruin' && x.clues < 1 && g.stage < 4) { toast('遗迹探查需持有线索（探索或机缘可得）或炼气五层'); return;}

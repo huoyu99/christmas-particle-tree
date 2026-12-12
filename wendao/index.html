@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>问道长生 · 网页试玩版</title><style>body{background:#10130f;margin:0;padding:14px;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}</style><script>window.hatchWidget={_s:JSON.parse(localStorage.getItem("wd-save")||"null"),getState:function(d){return this._s||d},setState:function(s){this._s=s;try{localStorage.setItem("wd-save",JSON.stringify(s))}catch(e){}}};</script></head><body>
 <style>html,body{height:100%;overflow:hidden}.wd-page{background:rgba(8,10,8,.62)!important;padding:20px 12px!important;display:flex;align-items:center;justify-content:center}
-.wd-page>div{background:#1E2220;border:1px solid rgba(199,160,89,.3);border-radius:18px;padding:14px 14px 6px;height:auto!important;max-height:100%;box-shadow:0 12px 40px rgba(0,0,0,.5);color:#D8DCD9}
+.wd-page>div{background:#1E2220;border:1px solid rgba(199,160,89,.3);border-radius:18px;padding:14px 14px 6px;height:min(86dvh,780px)!important;max-height:100%;box-shadow:0 12px 40px rgba(0,0,0,.5);color:#D8DCD9}
 .wd-page b{color:#D8DCD9}
 #wd-root{display:flex;flex-direction:column;height:calc(100dvh - 28px);overflow-y:auto}#wd-root>*{flex-shrink:0}#wd-scroll{flex:1;overflow-y:auto;min-height:0}@keyframes wd-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}@keyframes wd-slide-down{from{transform:translateY(-100%);opacity:0}to{transform:translateY(0);opacity:1}}.wd-ring-spin{animation:wd-spin 14s linear infinite}.wd-ring-spin-r{animation:wd-spin 20s linear infinite reverse}</style><div id="wd-root" style="box-sizing:border-box;max-width:540px;margin:0 auto;position:relative;background:#121514;color:#D8DCD9;border-radius:16px;padding:18px 16px;font-family:inherit"></div>
 <script>
@@ -1536,7 +1536,7 @@ h += '<div style="background:#1E2220;color:#D8DCD9;border:1px solid rgba(199,160
 (app.extra.marketTrip ? '<span style="color:#C7A059">本次坊市之行已耗时 1 月，后续交易免费。</span>' : '<span style="color:' + C.subInk + '">一次坊市之行耗时 1 月，当前尚未耗时。</span>') + '</div>';
 h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">' +
 [['sell', '出售'], ['buy', '购买']].map(function (t) {
-return '<button data-act="marketSide" data-arg="' + t[0] + '" style="' + C.btn + (side === t[0] ? (t[0] === 'sell'? ';background:#2e4636;border-color:#5E9C76;color:#a5d6a7': ';background:#7A5E35;border-color:#C7A059;color:#F0E6D2') : '') + '">' + t[1] + '</button>';
+return '<button data-act="marketSide" data-arg="' + t[0] + '" style="' + C.btn + (side === t[0] ? ';background:#7A5E35;border-color:#C7A059;color:#F0E6D2' : '') + '">' + t[1] + '</button>';
 }).join('') + '</div>';
 ['草药', '矿石', '丹药', '突破道具'].forEach(function (grp) {
 var items = MARKET_ITEMS.filter(function (i) { return i.group === grp && (side === 'buy' || i.sell > 0); });
@@ -1549,9 +1549,9 @@ var trendHint = '';
 h += '<div data-act="marketItem" data-arg="' + item.id + '" style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:#1E2220;color:#D8DCD9;border:1px solid rgba(199,160,89,.3);border-radius:14px;padding:12px 14px;margin-bottom:8px;cursor:pointer' + (afford ? '' : ';opacity:.55') + '">' +
 '<span style="flex:1"><b style="font-size:16px">' + item.name + '</b>' +
 '<span style="display:block;font-size:12px;color:' + C.subInk + ';margin-top:3px">持有 ' + own + item.unit + ' · ' + item.desc + '</span></span>' +
-'<span style="text-align:right;flex:0 0 auto"><b style="font-size:20px;color:' + (afford? '#C7A059': '#5c665f') + '">' + price + '</b> <span style="font-size:12px;color:#7A8580">灵石/' + item.unit + '</span>' + trendHint +
+'<span style="text-align:right;flex:0 0 auto"><b style="font-size:20px;color:' + (afford? '#C7A059': '#5c665f') + '">' + price + '</b> <span style="font-size:12px;color:#7A8580;margin-left:3px">灵石/' + item.unit + '</span>' + trendHint +
 (side === 'sell' && own > 0 ? '<span style="display:block;font-size:12px;color:' + C.subInk + '">全卖约 ' + price * own + '</span>' +
-'<button data-act="marketQuickSell" data-arg="' + item.id + '" style="margin-top:6px;background:#7A5E35;color:#F0E6D2;border:1px solid #C7A059;border-radius:999px;padding:5px 14px;font:inherit;font-size:12px;font-weight:700;cursor:pointer">一键全卖</button>' : '') +
+'<button data-act="marketQuickSell" data-arg="' + item.id + '" style="margin-top:7px;background:none;color:#C7A059;border:1px solid rgba(199,160,89,.45);border-radius:999px;padding:4px 12px;font:inherit;font-size:12px;cursor:pointer">一键全卖</button>' : '') +
 (side === 'buy' && !afford ? '<span style="display:inline-block;font-size:12px;color:#e08a7a;border:1px solid rgba(201,106,90,.5);border-radius:999px;padding:1px 8px;margin-top:3px">还差 ' + (price - g.stones) + '</span>' : '') +
 '</span></div>';
 });

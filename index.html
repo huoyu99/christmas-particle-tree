@@ -671,6 +671,39 @@
   var morph = 0, morphFrom = 0, morphTo = 0, morphStart = 0; // 0 aggregated, 1 exploded
   var rotY = 0.4, rotVel = 0, tilt = 0.16, zoom = 1;
   var handRoll = 0, handRollTarget = 0; // fist-tilt roll, eased in frame()
+
+  /* Auto-rotation is unconditional: the aggregated tree and the
+     exploded nebula keep slowly turning in every mode — gesture
+     control on with the hand still, auto demo running or finished,
+     after a drag is released, mid-morph, after a theme switch.
+     Nothing may zero it out. Manual drag / hand steering and the
+     release inertia (rotVel) only add on top of this base spin,
+     and the inertia is clamped and decays back into the base spin
+     within about a second, so it can never cancel the rotation for
+     long. Devices reporting prefers-reduced-motion (e.g. Android
+     "remove animations" / battery saver) get a gentler speed, but
+     the scene still turns — the user explicitly asked for a tree
+     that rotates by itself, and a fully frozen scene reads as
+     broken, not as an accessibility accommodation. */
+  function autoRotSpeed() { // rad/s
+    return reduced ? (exploded ? 0.11 : 0.12)
+                   : (exploded ? 0.20 : 0.22); // ~29s / ~31s a turn
+  }
+  function advanceAutoRotation(dt) {
+    // Watchdog: a pointerup lost outside the canvas must not leave
+    // `dragging` stuck on (which would suppress inertia forever).
+    if (dragging && typeof pointers !== "undefined" && pointers &&
+        pointers.size === 0) {
+      dragging = false;
+    }
+    if (rotVel > 0.018) rotVel = 0.018;
+    else if (rotVel < -0.018) rotVel = -0.018;
+    rotY += autoRotSpeed() * dt + (dragging ? 0 : rotVel);
+    if (!dragging) {
+      rotVel *= Math.pow(0.94, dt * 60); // frame-rate independent decay
+      if (Math.abs(rotVel) < 0.00001) rotVel = 0;
+    }
+  }
   var snowOn = !reduced;
   var time = 0;
 
@@ -849,14 +882,11 @@
       morph = morphFrom + (morphTo - morphFrom) * easeInOut(k);
       if (k >= 1) morph = morphTo;
     }
-    // Always slowly self-rotating, aggregated tree and exploded sphere
-    // alike (~0.17 rad/s, a full turn in ~37s — gentle, not dizzy).
-    // Dragging / hand movement adds its own rotation on top of this,
-    // and after release the inertia (rotVel) decays back into the
-    // steady auto-rotation. Only prefers-reduced-motion stops it.
-    rotY += (reduced ? 0 : (exploded ? 0.16 : 0.18)) * dt
-      + (dragging ? 0 : rotVel);
-    if (!dragging) rotVel *= 0.94;
+    // Always slowly self-rotating, aggregated tree and exploded
+    // nebula alike, in every mode (see advanceAutoRotation).
+    // Dragging / hand movement adds its own rotation on top, and
+    // after release the inertia decays back into the steady spin.
+    advanceAutoRotation(dt);
     handRoll += ((reduced ? 0 : handRollTarget) - handRoll) * Math.min(1, dt * 7);
     cosR = Math.cos(handRoll); sinR = Math.sin(handRoll);
     themePulse *= Math.exp(-dt * 2.2);
@@ -1475,7 +1505,7 @@
     var items = [];
     for (var i = 0; i < trinkets.length; i++) {
       var t = trinkets[i];
-      var a = t.angle + (reduced ? 0 : time * 0.06);
+      var a = t.angle + time * (reduced ? 0.03 : 0.06);
       var r = t.r + morph * 0.44;
       var bob = Math.sin(time * 0.9 + t.phase) * 0.055;
       project(Math.cos(a) * r * (1 + morph * 0.14),
@@ -1664,14 +1694,15 @@
 
   var frameAngle = 0;
   function updateFrames(dt) {
-    // Frame orbit turns in sync with the tree / sphere: positions go
+    // Frame orbit turns in sync with the tree / nebula: positions go
     // through project(), so the auto-rotation (rotY) plus any drag or
     // hand rotation carries the whole orbit along. frameAngle adds a
     // modest extra drift in the same direction, for a total of
-    // ~0.34 rad/s around the tree (~18s a lap) and ~0.28 rad/s around
-    // the sphere (~22s a lap) — clearly moving, in step with the
-    // scene rather than whizzing around it.
-    if (!reduced) frameAngle += dt * (exploded ? 0.12 : 0.16);
+    // ~0.38 rad/s around the tree (~17s a lap) and ~0.32 rad/s around
+    // the nebula (~20s a lap) — clearly moving, in step with the
+    // scene rather than whizzing around it. Like the base spin, this
+    // never stops; reduced-motion devices just drift more slowly.
+    frameAngle += dt * (reduced ? 0.07 : (exploded ? 0.12 : 0.16));
     // Orbit radius in world units, capped so frames stay on screen and,
     // on phones, their centres clear the right-hand button column.
     // Aggregated: orbit around the tree. Exploded: orbit just outside
@@ -2416,6 +2447,8 @@
       pendingFireworks: pendingFireworks.slice(),
       fireworkLaunchCount: fireworkLaunchCount,
       handRollTarget: handRollTarget,
+      rotY: rotY, rotVel: rotVel, dragging: dragging,
+      handOn: handOn, demoOn: demoOn,
       popOpen: popOpen, popIndex: popIndex,
       frames: frameObjs.map(function (f) {
         return { sx: f.sx, sy: f.sy, front: f.front };
@@ -2661,6 +2694,35 @@
         treeP.length >= 3600
         && treeP.some(function (q) { return q.glow && q.role === "spark"; })
         && treeP.every(function (q) { return !!q.role; }));
+
+      // --- auto-rotation never stops, in any mode ---
+      // Simulate seconds of frames through the exact function
+      // frame() calls; thresholds hold even at reduced-motion speed.
+      function spinFor(seconds) {
+        var start = rotY;
+        for (var s = 0; s < seconds * 60; s++) advanceAutoRotation(1 / 60);
+        return rotY - start;
+      }
+      rotVel = 0; dragging = false; handOn = false; demoOn = false;
+      exploded = false;
+      check("tree auto-rotates with no input (2s)", spinFor(2) > 0.2);
+      exploded = true; rotVel = 0;
+      check("nebula auto-rotates with no input (2s)", spinFor(2) > 0.18);
+      handOn = true; demoOn = true; exploded = false; rotVel = 0;
+      check("auto-rotation continues in gesture + demo mode",
+        spinFor(2) > 0.2);
+      handOn = false; demoOn = false;
+      pointers.set(-1, { x: 0, y: 0 }); // a real drag in progress
+      dragging = true; rotVel = 0;
+      check("auto-rotation continues under manual drag",
+        spinFor(1) > 0.1 && dragging === true);
+      pointers.delete(-1);
+      check("stuck dragging flag is cleared by the watchdog",
+        (advanceAutoRotation(1 / 60), dragging === false));
+      rotVel = -0.018; // worst-case opposing release inertia
+      check("opposing inertia decays back into auto-rotation",
+        spinFor(3) > 0.02 && Math.abs(rotVel) < 0.001);
+      rotVel = 0; dragging = false;
     } finally {
       exploded = saved.exploded; morph = saved.morph;
       morphFrom = saved.morphFrom; morphTo = saved.morphTo;
@@ -2688,6 +2750,8 @@
       pendingFireworks = saved.pendingFireworks;
       fireworkLaunchCount = saved.fireworkLaunchCount;
       handRollTarget = saved.handRollTarget;
+      rotY = saved.rotY; rotVel = saved.rotVel; dragging = saved.dragging;
+      handOn = saved.handOn; demoOn = saved.demoOn;
       frameObjs.forEach(function (f, i) {
         f.sx = saved.frames[i].sx; f.sy = saved.frames[i].sy;
         f.front = saved.frames[i].front;
@@ -2836,6 +2900,7 @@
     }
   });
   function endPointer(e) {
+    if (!pointers.has(e.pointerId)) return; // canvas + window both fire
     var wasSingle = pointers.size === 1;
     pointers.delete(e.pointerId);
     if (pointers.size === 0) {
@@ -2850,6 +2915,15 @@
   }
   canvas.addEventListener("pointerup", endPointer);
   canvas.addEventListener("pointercancel", endPointer);
+  // A release outside the canvas (or the app losing focus mid-drag)
+  // must still end the drag, or `dragging` would stay stuck on.
+  window.addEventListener("pointerup", endPointer);
+  window.addEventListener("pointercancel", endPointer);
+  window.addEventListener("blur", function () {
+    pointers.clear();
+    dragging = false;
+    canvas.classList.remove("dragging");
+  });
   canvas.addEventListener("wheel", function (e) {
     e.preventDefault();
     zoom = Math.min(1.9, Math.max(0.6, zoom * (e.deltaY < 0 ? 1.08 : 0.93)));

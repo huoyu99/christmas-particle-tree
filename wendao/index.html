@@ -1370,7 +1370,7 @@ h += '<div style="font-family:\'Songti SC\',STSong,serif;font-size:22px;font-wei
 h += '<div style="font-size:12px;color:' + C.muted + ';margin-top:2px">天元历' + year + '年 · 第' + (g.month % 12 + 1) + '月' + (g.rebirths? ' · 第' + (g.rebirths + 1) + '世': '') + '</div></div>';
 h += '<div style="position:relative;flex:0 0 auto"><button data-act="menuToggle" style="' + C.btn + ';width:auto;padding:6px 14px;font-size:14px;border-radius:999px">≡ 菜单</button>' +
 (app.extra.menuView? '<div style="position:absolute;right:0;top:42px;z-index:40;background:#1E2220;border:1px solid rgba(199,160,89,.4);border-radius:12px;padding:6px;min-width:140px;box-shadow:0 12px 32px rgba(0,0,0,.6)">' +
-'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.7</button>' +
+'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.8</button>' +
 '<button data-act="help" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">玩法说明</button>' +
 '<button data-act="restart" style="display:block;width:100%;background:none;border:0;color:#c96a6a;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">重开</button></div>': '') + '</div></div>';
 var ratio = Math.min(100, Math.round(g.cult / st.need * 100));
@@ -1557,7 +1557,7 @@ return '<div style="font-size:13px;margin-top:7px;' + (got? '': 'opacity:.45') +
 }).join('');
 }).join('') +
 '<span style="display:block;font-size:12px;color:' + C.subInk + ';margin-top:8px"><b>集齐之赏</b><br>集齐 2 类：灵石 100<br>集齐 4 类：灵石 200 + 草药 10 + 灵宠蛋·异种 ×1<br>（天道有常：连续 5 次未出火麒麟，第 6 次机缘大增）</span>');
-} else {
+} else if (app.tab === 'market') {
 h = '<div style="min-height:100dvh;background:#121514;margin:-14px;padding:14px 16px;box-sizing:border-box"><div style="max-width:540px;margin:0 auto;height:100%;display:flex;flex-direction:column"><div style="display:flex;align-items:center;margin-bottom:10px"><button data-act="goHome" style="' + C.btn + ';width:auto;padding:5px 13px;border-radius:999px;flex:0 0 auto;font-size:17px;line-height:1.2\">\u2190</button><b style="font-size:19px;flex:1;text-align:center">坊市</b><span style="flex:0 0 48px"></span></div><div style="flex:1;overflow-y:auto;min-height:0">';
 ensureExtra();
 var side = app.extra.marketSide;
@@ -2301,7 +2301,7 @@ if (e.detail && e.detail.state) { app = e.detail.state; render();}
 checkOffline();
 maybeMorning();
 render();
-try { var lastV = localStorage.getItem('wendao-version'); if (lastV !== 'v0.7') { localStorage.setItem('wendao-version', 'v0.7'); toast('已更新至 v0.7'); } } catch (e) {}
+try { var lastV = localStorage.getItem('wendao-version'); if (lastV !== 'v0.8') { localStorage.setItem('wendao-version', 'v0.8'); toast('已更新至 v0.8'); } } catch (e) {}
 })();
 </script>
 

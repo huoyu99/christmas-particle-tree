@@ -1763,7 +1763,7 @@ g.herbs -= feedCost; app.extra.pet.exp += 25; app.extra.pet.fed = (app.extra.pet
 var msgP = '喂养' + PETS[app.extra.pet.type].name + '，经验+25。';
 if (app.extra.pet.exp >= 50) {
 app.extra.pet.exp -= 50; app.extra.pet.level += 1;
-msgP += (app.extra.pet.level === 5? '灵宠进化为成年形态，产出翻倍！': '灵宠升至' + app.extra.pet.level + '级！') + '\n' + petYieldText(app.extra.pet, g) + '。';
+msgP = (app.extra.pet.level === 5? '灵宠进化为成年形态，产出翻倍！': '灵宠升至' + app.extra.pet.level + '级！') + petYieldText(app.extra.pet, g) + '。\n' + msgP;
 }
 logWeb(g, msgP); save(); toast(msgP);
 }

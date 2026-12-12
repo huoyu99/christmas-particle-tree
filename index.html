@@ -1,0 +1,2911 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>圣诞粒子树</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; overflow: hidden; background: #04091a; color: #eef3ff;
+    font-family: "Noto Serif SC", "Songti SC", serif;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    user-select: none; -webkit-user-select: none;
+  }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: pointer; }
+  #scene.dragging { cursor: grabbing; }
+
+  /* ---------- header ---------- */
+  .ui { transition: opacity .45s ease; }
+  body.ui-hidden .ui { opacity: 0; pointer-events: none; }
+  header.ui {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 20px 0;
+    pointer-events: none; text-align: left;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; color: #bfe3ff; font-family: "Playfair Display", serif; letter-spacing: .22em; font-size: 13px; text-transform: uppercase; }
+  .brand svg { width: 20px; height: 20px; stroke: #cfeaff; filter: drop-shadow(0 0 6px rgba(140,210,255,.8)); }
+  h1 {
+    margin: 6px 0 2px; font-family: "Playfair Display", serif; font-weight: 700;
+    font-size: clamp(38px, 9.5vw, 64px); line-height: 1.05; letter-spacing: .01em;
+    color: #fdf6e3; text-shadow: 0 0 26px rgba(255,205,110,.35), 0 2px 18px rgba(0,0,0,.5);
+  }
+  .count-label { font-size: 12px; letter-spacing: .3em; color: #9db8dd; margin: 8px 0 6px; }
+  .countdown { display: flex; gap: 8px; }
+  .cd-box {
+    min-width: 52px; padding: 6px 0 5px; text-align: center; border-radius: 10px;
+    background: rgba(16,32,66,.55); border: 1px solid rgba(150,195,255,.28);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .cd-box b { display: block; font-family: "Playfair Display", serif; font-size: 22px; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums; }
+  .cd-box span { font-size: 10px; letter-spacing: .25em; color: #9db8dd; }
+  .blessing-wrap { margin-top: 12px; text-align: center; pointer-events: none; }
+  #blessing {
+    pointer-events: auto;
+    width: min(86vw, 460px); background: transparent; border: none; outline: none;
+    border-bottom: 1px dashed rgba(255,214,140,.0); padding: 2px 6px 4px;
+    text-align: center; color: #ffe3a3; caret-color: #ffe3a3;
+    font-family: "Noto Serif SC", serif; font-weight: 700;
+    font-size: clamp(22px, 6vw, 32px); letter-spacing: .12em;
+    text-shadow: 0 0 18px rgba(255,190,90,.45);
+  }
+  #blessing:focus { border-bottom-color: rgba(255,214,140,.55); }
+  .blessing-hint { font-size: 11px; color: rgba(180,205,240,.75); letter-spacing: .2em; margin-top: 2px; }
+
+  /* ---------- photo frames floating around tree ---------- */
+  #frames { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
+  .frame {
+    position: absolute; left: 0; top: 0; padding: 5px; margin: 0;
+    width: clamp(60px, 17vw, 94px); aspect-ratio: 4 / 5;
+    background: linear-gradient(160deg, #fffdf4, #f3e9d2);
+    border: 1px solid rgba(212,175,105,.8); border-radius: 6px;
+    box-shadow: 0 10px 28px rgba(0,0,0,.55), 0 0 18px rgba(255,215,150,.18);
+    cursor: pointer; pointer-events: auto; will-change: transform, opacity, filter;
+  }
+  .frame.behind { pointer-events: none; }
+  .frame .inner { width: 100%; height: 100%; border-radius: 3px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(160,120,60,.35); }
+  .frame svg, .frame img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  body.ui-hidden .frame { pointer-events: none; }
+
+  /* ---------- center photo popup ---------- */
+  #photoPop {
+    position: fixed; inset: 0; z-index: 40; display: grid; place-items: center;
+    background: rgba(3,7,20,.45); opacity: 0; pointer-events: none; transition: opacity .35s ease;
+  }
+  #photoPop.show { opacity: 1; pointer-events: auto; }
+  #photoPop .big-frame {
+    width: min(72vw, 340px); aspect-ratio: 4 / 5; padding: 12px;
+    background: linear-gradient(160deg, #fffdf4, #f1e4c8);
+    border: 1px solid rgba(212,175,105,.9); border-radius: 10px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.65), 0 0 60px rgba(255,215,150,.35);
+    transform: scale(.55) rotate(-3deg); transition: transform .55s cubic-bezier(.2,1.4,.35,1);
+  }
+  #photoPop.show .big-frame { transform: scale(1) rotate(-1.5deg); }
+  #photoPop .inner { width: 100%; height: 100%; border-radius: 5px; overflow: hidden; }
+  #photoPop svg, #photoPop img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  #photoPop .pop-caption { text-align: center; color: #ffe3a3; margin-top: 16px; letter-spacing: .3em; font-size: 15px; text-shadow: 0 0 14px rgba(255,190,90,.5); }
+
+  /* ---------- right button column ---------- */
+  .side-btns {
+    position: fixed; right: 14px; top: 50%; transform: translateY(-50%); z-index: 30;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .side-btn {
+    width: 46px; min-height: 46px; border-radius: 50%; border: 1px solid rgba(160,200,255,.35);
+    background: rgba(14,28,58,.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    color: #dceaff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    cursor: pointer; padding: 4px 0; font-family: inherit;
+  }
+  .side-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .side-btn span { font-size: 9px; letter-spacing: .08em; color: #a9c4e8; }
+  .side-btn:active { transform: scale(.93); }
+  .side-btn.off { opacity: .45; }
+  .side-btn.active { border-color: rgba(255,214,140,.8); color: #ffe3a3; box-shadow: 0 0 16px rgba(255,205,110,.35); }
+
+  /* ---------- bottom ---------- */
+  .hint {
+    position: fixed; left: 16px; z-index: 20; pointer-events: none;
+    bottom: calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    font-size: 11px; line-height: 1.9; letter-spacing: .12em; color: rgba(205,225,250,.95);
+    text-shadow: 0 1px 8px rgba(0,0,0,.85);
+    background: rgba(4,10,28,.42); padding: 6px 10px; border-radius: 10px;
+  }
+  #demoBtn {
+    position: fixed; right: 16px; z-index: 30; min-height: 44px; padding: 0 20px;
+    bottom: calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    border-radius: 999px; border: 1px solid rgba(255,214,140,.65);
+    background: linear-gradient(135deg, rgba(120,72,20,.75), rgba(60,32,10,.75));
+    color: #ffe9bb; font-family: inherit; font-size: 14px; letter-spacing: .18em; cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0,0,0,.45), 0 0 18px rgba(255,200,100,.25);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  #demoBtn.active { background: linear-gradient(135deg, rgba(30,90,60,.85), rgba(12,50,34,.85)); border-color: rgba(140,255,200,.6); color: #d8ffe9; }
+  #demoBtn:active { transform: scale(.96); }
+
+  #restoreBtn {
+    position: fixed; right: 14px; z-index: 50; width: 40px; height: 40px; min-height: 40px;
+    bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    border-radius: 50%; border: 1px solid rgba(160,200,255,.3);
+    background: rgba(14,28,58,.35); color: rgba(220,234,255,.75); cursor: pointer;
+    display: none; align-items: center; justify-content: center; padding: 0;
+  }
+  #restoreBtn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  body.ui-hidden #restoreBtn { display: flex; }
+
+  /* ---------- hand gesture preview ---------- */
+  #handPreview {
+    position: fixed; left: 16px; z-index: 35; width: 124px; display: none;
+    bottom: calc(122px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    border-radius: 14px; overflow: hidden;
+    background: rgba(8,18,42,.72); border: 1px solid rgba(255,214,140,.45);
+    box-shadow: 0 12px 32px rgba(0,0,0,.55), 0 0 18px rgba(255,205,110,.16);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  #handPreview.show { display: block; }
+  #handView { position: relative; aspect-ratio: 4 / 3; background: #050b1e; }
+  #handVideo { width: 100%; height: 100%; display: block; object-fit: cover; transform: scaleX(-1); }
+  #handCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #handDot {
+    position: absolute; top: 7px; left: 7px; width: 8px; height: 8px; border-radius: 50%;
+    background: #ffb03a; box-shadow: 0 0 8px rgba(255,176,58,.9);
+  }
+  #handDot.ok { background: #57dd8b; box-shadow: 0 0 8px rgba(87,221,139,.95); }
+  #handDot.err { background: #ff5252; box-shadow: 0 0 8px rgba(255,82,82,.95); }
+  #handLabel {
+    min-height: 34px; display: flex; align-items: center; justify-content: center;
+    padding: 5px 8px 2px; text-align: center; font-size: 12px; line-height: 1.45;
+    letter-spacing: .06em; color: #ffe9bb;
+  }
+  #handDetail {
+    padding: 0 8px 4px; text-align: center; font-size: 10px; line-height: 1.5;
+    color: rgba(255,233,187,.85); word-break: break-all;
+  }
+  #handDetail:empty { display: none; }
+  #handPrivacy { padding: 0 8px 7px; text-align: center; font-size: 9px; letter-spacing: .14em; color: rgba(169,196,232,.85); }
+  #handGuide {
+    padding: 5px 8px 1px; text-align: center; font-size: 9.5px; line-height: 1.65;
+    letter-spacing: .04em; color: rgba(220,234,255,.92);
+    border-top: 1px solid rgba(160,200,255,.16);
+  }
+  #credit {
+    position: fixed; left: 50%; transform: translateX(-50%); z-index: 20;
+    bottom: calc(124px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    padding: 3px 10px; border-radius: 999px; white-space: nowrap;
+    background: rgba(4,10,28,.38); color: rgba(169,196,232,.8);
+    font-size: 10px; letter-spacing: .06em; text-decoration: none;
+  }
+  #credit:hover { color: #ffe9bb; }
+  body:has(#handPreview.show) #credit { opacity: 0; pointer-events: none; }
+  @media (max-width: 640px) {
+    .hint { font-size: 10.5px; max-width: 62vw; }
+  }
+  @media (min-width: 760px) {
+    #credit { bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+  }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%) translateY(8px); z-index: 60;
+    background: rgba(12,24,52,.85); border: 1px solid rgba(160,200,255,.35); color: #e6f0ff;
+    padding: 9px 18px; border-radius: 999px; font-size: 13px; letter-spacing: .08em;
+    opacity: 0; pointer-events: none; transition: opacity .3s ease, transform .3s ease; white-space: nowrap;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (min-width: 760px) {
+    header.ui { padding-left: 36px; }
+    .hint { left: 36px; }
+    .side-btns { right: 26px; }
+    #handPreview { left: 36px; width: 150px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="粒子圣诞树，点击爆散或聚合，拖动旋转"></canvas>
+
+<div id="frames" aria-label="漂浮的照片相框"></div>
+
+<header class="ui">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round"><path d="M12 2v20M4 6l16 12M20 6L4 18M12 2l-2.5 3M12 2l2.5 3M12 22l-2.5-3M12 22l2.5-3M4 6l3.8.6M4 6l.6 3.8M20 18l-3.8-.6M20 18l-.6-3.8M20 6l-3.8.6M20 6l-.6 3.8M4 18l3.8-.6M4 18l.6-3.8"/></svg>
+    <span>Aurora Noël</span>
+  </div>
+  <h1>Merry Christmas</h1>
+  <div class="count-label" id="countLabel">距圣诞节还有</div>
+  <div class="countdown" aria-label="圣诞节倒计时">
+    <div class="cd-box"><b id="cdD">--</b><span>天</span></div>
+    <div class="cd-box"><b id="cdH">--</b><span>时</span></div>
+    <div class="cd-box"><b id="cdM">--</b><span>分</span></div>
+    <div class="cd-box"><b id="cdS">--</b><span>秒</span></div>
+  </div>
+  <div class="blessing-wrap">
+    <input id="blessing" value="圣诞快乐！" maxlength="24" aria-label="祝福语，可编辑" autocomplete="off" />
+    <div class="blessing-hint">点这里改祝福语</div>
+  </div>
+</header>
+
+<nav class="side-btns ui" aria-label="操作按钮">
+  <button class="side-btn" id="burstBtn" aria-label="爆散或聚合">
+    <svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/><circle cx="12" cy="12" r="1.6"/></svg>
+    <span id="burstLabel">爆散</span>
+  </button>
+  <button class="side-btn" id="handBtn" aria-label="手势控制开关">
+    <svg viewBox="0 0 24 24"><path d="M7.5 12.5V6a1.4 1.4 0 0 1 2.8 0v5V4.6a1.4 1.4 0 0 1 2.8 0V11V5.2a1.4 1.4 0 0 1 2.8 0V11V6.8a1.4 1.4 0 0 1 2.8 0V14a6.8 6.8 0 0 1-6.8 6.8h-.7c-2.4 0-3.9-1-5.3-3.4l-1.9-3.2c-.6-1 .7-2.1 1.7-1.4l1.8 1.3Z"/></svg>
+    <span>手势</span>
+  </button>
+  <button class="side-btn" id="themeBtn" aria-label="切换颜色主题">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="9" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="8.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="16" cy="14" r="1.5" fill="currentColor" stroke="none"/><path d="M12 20.5c-1.2-2 .6-3.4 2.2-3.6"/></svg>
+    <span id="themeLabel">翡翠</span>
+  </button>
+  <button class="side-btn" id="fireworkBtn" aria-label="放烟花">
+    <svg viewBox="0 0 24 24"><path d="M12 4v5M7 5.5l2.6 4M17 5.5l-2.6 4M4.5 10h5M19.5 10h-5M8 15l2-2.4M16 15l-2-2.4"/><path d="M10 21c.6-2.4 1.2-3.6 2-5 .8 1.4 1.4 2.6 2 5"/></svg>
+    <span>烟花</span>
+  </button>
+  <button class="side-btn" id="snowBtn" aria-label="飘雪开关">
+    <svg viewBox="0 0 24 24"><path d="M12 3v18M5 7l14 10M19 7L5 17M12 3l-2 2.4M12 3l2 2.4M12 21l-2-2.4M12 21l2-2.4"/></svg>
+    <span>飘雪</span>
+  </button>
+  <button class="side-btn" id="photoBtn" aria-label="换成自己的照片">
+    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l5-4 3.5 3L16 13l4 4"/></svg>
+    <span>换照片</span>
+  </button>
+  <button class="side-btn" id="hideBtn" aria-label="隐藏界面">
+    <svg viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.6"/><path d="M4 4l16 16"/></svg>
+    <span>隐藏</span>
+  </button>
+</nav>
+
+<div class="hint ui">点击画面 爆散 / 聚合 · 拖动旋转<br/>点相框放大看照片 · 可换自己的照片<br/>手势：张手爆散 · 握拳聚合，移动旋转<br/>捏合开照片 · 1指主题 2指飘雪 3指烟花</div>
+
+<div id="handPreview" class="ui" aria-label="手势控制摄像头预览">
+  <div id="handView">
+    <video id="handVideo" playsinline muted></video>
+    <canvas id="handCanvas"></canvas>
+    <div id="handDot"></div>
+  </div>
+  <div id="handLabel">正在打开摄像头…</div>
+  <div id="handDetail"></div>
+  <div id="handGuide">张手爆散 · 握拳聚合，移动旋转<br/>捏合打开照片<br/>收起拇指伸指：1指主题 · 2指飘雪 · 3指烟花</div>
+  <div id="handPrivacy">本地识别 · 不上传画面</div>
+</div>
+
+<button id="demoBtn" class="ui" aria-label="自动演示开关">▶ 自动演示</button>
+<a id="credit" class="ui" href="https://github.com/fuguther/gesture-christmas-tree-2" target="_blank" rel="noopener noreferrer">手势灵感来源：fuguther/gesture-christmas-tree-2</a>
+<button id="restoreBtn" aria-label="显示界面">
+  <svg viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+</button>
+
+<div id="photoPop" role="dialog" aria-label="照片放大">
+  <div>
+    <div class="big-frame"><div class="inner" id="popInner"></div></div>
+    <div class="pop-caption" id="popCaption">圣诞快乐</div>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+<input type="file" id="fileInput" accept="image/*" multiple hidden />
+
+<script>
+(function () {
+  "use strict";
+  var canvas = document.getElementById("scene");
+  var ctx = canvas.getContext("2d");
+  var W = 0, H = 0, DPR = 1;
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    buildStars();
+  }
+
+  /* ---------------- background stars ---------------- */
+  var stars = [];
+  function buildStars() {
+    stars = [];
+    var n = Math.round(Math.min(260, W * H / 6500));
+    for (var i = 0; i < n; i++) {
+      stars.push({ x: Math.random() * W, y: Math.random() * H * 0.92, r: 0.4 + Math.random() * 1.3, p: Math.random() * 6.28, s: 0.4 + Math.random() * 1.2 });
+    }
+  }
+
+  /* ---------------- particles ---------------- */
+  var GREEN = ["#1d7a45", "#27a35c", "#35c46e", "#57dd8b", "#8ff0ae", "#166b3a", "#c9f7d4"];
+  var ORN = ["#ff5252", "#ffb03a", "#ffd94d", "#4da3ff", "#ff7ac8", "#5ff2e0", "#c792ff"];
+  var GIFT = [
+    { body: "#c62f3b", dark: "#8f1f29", ribbon: "#ffd94d" },
+    { body: "#1e8a52", dark: "#12603a", ribbon: "#ffe9a8" },
+    { body: "#2b5fc7", dark: "#1c418c", ribbon: "#ffd94d" },
+    { body: "#d99a26", dark: "#a06d14", ribbon: "#c62f3b" }
+  ];
+  /* Colour themes, cycled by the 1-finger gesture or the side
+     button. Particles store a role + shade instead of a fixed
+     colour, so a theme switch recolours the whole scene (tree,
+     ornaments, light strip, nebula lobes, aurora, glow) without
+     rebuilding or reshuffling any positions. */
+  var THEMES = [
+    { name: "翡翠金", short: "翡翠",
+      foliage: GREEN,
+      spark: ["#ffe9a8", "#ffd94d", "#fff3cf", "#ffb03a"],
+      accent: ["#dff2ff", "#bfe6ff", "#ffffff", "#9fd8ff"],
+      orn: ORN, strip: "#fff3cf", bloom: "#ffd94d",
+      star: ["#fff3c4", "#ffd94d", "#e8a51c"], glow: [255, 196, 96],
+      nebulaHues: [152, 168, 192, 212, 46, 176, 158, 205], auroraShift: 0 },
+    { name: "金色璀璨", short: "金色",
+      foliage: ["#8a5a12", "#b97c12", "#d99a26", "#f5c33c", "#ffd94d", "#ffe9a8", "#fff3cf"],
+      spark: ["#ffffff", "#fff8e0", "#ffe9a8", "#ffd94d"],
+      accent: ["#fff3cf", "#ffe3a3", "#ffffff", "#ffcf7a"],
+      orn: ["#c62f3b", "#e0342f", "#ffffff", "#ffb03a", "#8f1f29", "#ffe9a8", "#d63a45"],
+      strip: "#fff8e0", bloom: "#ffcf5e",
+      star: ["#ffffff", "#ffe9a8", "#f5b81c"], glow: [255, 190, 80],
+      nebulaHues: [42, 36, 48, 28, 52, 40, 34, 46], auroraShift: -168 },
+    { name: "冰蓝极光", short: "冰蓝",
+      foliage: ["#0d3a6e", "#14549e", "#1e7ac2", "#35a6dd", "#5cc8f2", "#9fe3ff", "#dff6ff"],
+      spark: ["#ffffff", "#eaf7ff", "#bfe6ff", "#8fd8ff"],
+      accent: ["#5ff2e0", "#9ff5e8", "#c792ff", "#ffffff"],
+      orn: ["#4da3ff", "#5ff2e0", "#c792ff", "#ffffff", "#ff7ac8", "#8fd8ff", "#2b5fc7"],
+      strip: "#eaf7ff", bloom: "#7ad4ff",
+      star: ["#ffffff", "#dff2ff", "#7ab8e8"], glow: [120, 200, 255],
+      nebulaHues: [205, 190, 175, 222, 160, 198, 215, 182], auroraShift: 8 },
+    { name: "粉紫梦幻", short: "粉紫",
+      foliage: ["#4a2470", "#6d3396", "#8e44ad", "#b565d8", "#e08be0", "#ff9fd6", "#ffd6f2"],
+      spark: ["#ffe9f6", "#ffb3e2", "#ffd94d", "#ffffff"],
+      accent: ["#c792ff", "#e0aaff", "#9fd8ff", "#ffffff"],
+      orn: ["#ff7ac8", "#ffd94d", "#5ff2e0", "#ffffff", "#c792ff", "#ff5252", "#ffb3e2"],
+      strip: "#ffe9f6", bloom: "#ff9fd6",
+      star: ["#fff0fa", "#ffb3e2", "#e06bb8"], glow: [255, 140, 210],
+      nebulaHues: [315, 285, 262, 335, 300, 275, 325, 248], auroraShift: 82 },
+    { name: "红金喜庆", short: "红金",
+      foliage: ["#5e1224", "#8f1f29", "#b32734", "#d63a45", "#f06a4d", "#ffb03a", "#ffd94d"],
+      spark: ["#ffe9a8", "#ffd94d", "#fff3cf", "#ffffff"],
+      accent: ["#fff6e8", "#ffe3a3", "#8ff0ae", "#ffffff"],
+      orn: ["#ffd94d", "#1e8a52", "#ffffff", "#ffb03a", "#35c46e", "#ffe9a8", "#e0342f"],
+      strip: "#fff3cf", bloom: "#ffb03a",
+      star: ["#fff3c4", "#ffd94d", "#e8a51c"], glow: [255, 130, 80],
+      nebulaHues: [350, 18, 42, 330, 28, 8, 46, 340], auroraShift: 138 }
+  ];
+  function hexRgb(hex) {
+    return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16),
+            parseInt(hex.slice(5, 7), 16)];
+  }
+  THEMES.forEach(function (t) {
+    t.rgb = {
+      foliage: t.foliage.map(hexRgb), spark: t.spark.map(hexRgb),
+      accent: t.accent.map(hexRgb), orn: t.orn.map(hexRgb),
+      trunk: ["#8a5a33", "#6e4525"].map(hexRgb),
+      strip: hexRgb(t.strip), bloom: hexRgb(t.bloom),
+      star: t.star.map(hexRgb)
+    };
+  });
+  var themeIndex = 0, themeFrom = 0, themeBlendStart = 0, themePulse = 0;
+  function themeMix() {
+    if (themeFrom === themeIndex) return 1;
+    var k = Math.min(1, (performance.now() - themeBlendStart) / 650);
+    return k * k * (3 - 2 * k);
+  }
+  function mixRgb(a, b, t) {
+    return "rgb(" + Math.round(a[0] + (b[0] - a[0]) * t) + ","
+      + Math.round(a[1] + (b[1] - a[1]) * t) + ","
+      + Math.round(a[2] + (b[2] - a[2]) * t) + ")";
+  }
+  function roleColor(role, shade) {
+    var from = THEMES[themeFrom].rgb[role], to = THEMES[themeIndex].rgb[role];
+    return mixRgb(from[shade % from.length], to[shade % to.length], themeMix());
+  }
+  function themeSingle(key, shade) {
+    var from = THEMES[themeFrom].rgb[key], to = THEMES[themeIndex].rgb[key];
+    if (typeof shade === "number") {
+      return mixRgb(from[shade % from.length], to[shade % to.length], themeMix());
+    }
+    return mixRgb(from, to, themeMix());
+  }
+  function themeGlowRgba(alpha) {
+    var a = THEMES[themeFrom].glow, b = THEMES[themeIndex].glow, t = themeMix();
+    return "rgba(" + Math.round(a[0] + (b[0] - a[0]) * t) + ","
+      + Math.round(a[1] + (b[1] - a[1]) * t) + ","
+      + Math.round(a[2] + (b[2] - a[2]) * t) + "," + alpha + ")";
+  }
+  function themeNebulaHue(i) {
+    var a = THEMES[themeFrom].nebulaHues, b = THEMES[themeIndex].nebulaHues;
+    var ha = a[i % a.length], hb = b[i % b.length], d = hb - ha;
+    if (d > 180) d -= 360; else if (d < -180) d += 360;
+    return ha + d * themeMix();
+  }
+  function themeAuroraShift() {
+    var a = THEMES[themeFrom].auroraShift, b = THEMES[themeIndex].auroraShift;
+    return a + (b - a) * themeMix();
+  }
+  /* Soft radial glow sprite stamped additively over spark particles
+     and big ornaments — a canvas stand-in for bloom, tinted by the
+     active theme. */
+  var glowSprite = null;
+  function buildGlowSprite() {
+    var c = document.createElement("canvas");
+    c.width = 64; c.height = 64;
+    var g = c.getContext("2d");
+    var bloom = THEMES[themeIndex].bloom;
+    var grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, "rgba(255,255,255,.95)");
+    grad.addColorStop(0.25, bloom);
+    grad.addColorStop(0.6, "rgba(255,220,150,.28)");
+    grad.addColorStop(1, "rgba(255,220,150,0)");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 64, 64);
+    glowSprite = c;
+  }
+  buildGlowSprite();
+  function syncThemeUI() {
+    var label = document.getElementById("themeLabel");
+    if (label) label.textContent = THEMES[themeIndex].short;
+    var btn = document.getElementById("themeBtn");
+    if (btn) btn.setAttribute("aria-label", "切换颜色主题，当前" + THEMES[themeIndex].name);
+  }
+  function applyTheme(index, silent) {
+    themeFrom = themeIndex;
+    themeIndex = ((index % THEMES.length) + THEMES.length) % THEMES.length;
+    themeBlendStart = performance.now();
+    themePulse = 1;
+    buildGlowSprite();
+    syncThemeUI();
+    if (!silent) toast("主题 · " + THEMES[themeIndex].name);
+    return THEMES[themeIndex].name;
+  }
+  function cycleTheme(silent) {
+    return applyTheme(themeIndex + 1, silent);
+  }
+
+  function treeRadius(v) { return 1.28 * Math.pow(1 - v, 0.92) + 0.04; } // v:0 base ->1 top
+  // Exploded state is an irregular ellipsoid nebula (like the
+  // reference video), not a tidy spherical shell: the radius is
+  // perturbed by directional noise so the rim is ragged, the body is
+  // stretched wider than tall and tilted, most particles gather into
+  // density clumps, and there are inner / shell / outer-halo layers
+  // so some sparkle drifts outside the body as a glowing tail.
+  // u in [0,1] maps to latitude (y = 2u-1), lon is the longitude —
+  // reusing each particle's tree angle as its longitude keeps the
+  // morph coherent instead of paths crossing at random.
+  var SPH_R = 1.52, SPH_CY = -0.12, NEB_TILT = -0.14;
+  function nebulaNoise(lon, y) {
+    return 0.13 * Math.sin(3 * lon + 2.7 * y + 1.3)
+         + 0.085 * Math.sin(5 * lon - 4.1 * y + 0.5)
+         + 0.055 * Math.sin(8 * lon + 6.3 * y);
+  }
+  function nebulaPos(u, lon, rScale) {
+    var y = Math.max(-1, Math.min(1, 2 * u - 1));
+    var rad = Math.sqrt(Math.max(0, 1 - y * y));
+    var r = SPH_R * rScale * (1 + nebulaNoise(lon, y));
+    var x = Math.cos(lon) * rad * r * 1.24;   // ellipsoid: wide
+    var yy = y * r * 0.94;                    // ... and flatter
+    var z = Math.sin(lon) * rad * r * 0.98;
+    var ct = Math.cos(NEB_TILT), st = Math.sin(NEB_TILT);
+    return { x: x * ct - yy * st, y: SPH_CY + x * st + yy * ct, z: z };
+  }
+  // Density clumps: seeded so the nebula shape is stable across
+  // resizes. Each clump also carries a hue for its soft glow lobe.
+  var _seed = 20261225;
+  function srand() {
+    _seed = (_seed * 1103515245 + 12345) % 2147483648;
+    return _seed / 2147483648;
+  }
+  var CLUSTERS = [], CLUSTER_W = 0;
+  (function buildClusters() {
+    var hues = [152, 168, 192, 212, 46, 176, 158, 205];
+    for (var i = 0; i < 16; i++) {
+      var c = {
+        u: 0.08 + srand() * 0.84, lon: srand() * Math.PI * 2,
+        spreadU: 0.05 + srand() * 0.09, spreadLon: 0.28 + srand() * 0.45,
+        rBias: 0.72 + srand() * 0.5, hue: hues[i % hues.length],
+        w: 0.6 + srand()
+      };
+      c.pos = nebulaPos(c.u, c.lon, c.rBias);
+      CLUSTERS.push(c); CLUSTER_W += c.w;
+    }
+  })();
+  function gauss() { return (Math.random() + Math.random() + Math.random() - 1.5) / 1.5; }
+  function clusterSample() {
+    var pick = Math.random() * CLUSTER_W, c = CLUSTERS[0];
+    for (var i = 0; i < CLUSTERS.length; i++) {
+      pick -= CLUSTERS[i].w;
+      if (pick <= 0) { c = CLUSTERS[i]; break; }
+    }
+    return {
+      u: Math.max(0.01, Math.min(0.99, c.u + gauss() * c.spreadU * 1.7)),
+      lon: c.lon + gauss() * c.spreadLon * 1.7,
+      rBias: c.rBias
+    };
+  }
+
+  var treeP = [], ornP = [], spiralP = [], mistP = [], gifts = [], trinkets = [];
+  function buildParticles() {
+    var mobile = Math.min(W, H) < 640;
+    var N = mobile ? 3600 : 5400, i, v, a, r;
+    treeP = [];
+    // Phyllotaxis (golden-angle) placement, stratified by height:
+    // consecutive particles step 137.5 degrees around the trunk, so
+    // branches fill the cone evenly with no seams or clumps, the way
+    // needles actually grow. Tier scalloping + edge droop keep the
+    // layered, slightly sagging silhouette of a real fir.
+    var GOLDEN = 2.399963229728653;
+    for (i = 0; i < N; i++) {
+      v = Math.pow((i + Math.random()) / N, 0.92);
+      var tier = Math.floor(v * 8), tierFrac = v * 8 - tier;
+      var rFrac = Math.random() < 0.72
+        ? 0.76 + Math.random() * 0.3        // branch shell
+        : 0.22 + Math.random() * 0.54;      // inner fill
+      r = treeRadius(v) * (0.88 + 0.18 * Math.sin(tierFrac * Math.PI)) * rFrac;
+      a = i * GOLDEN + (Math.random() - 0.5) * 0.35;
+      // Exploded target: ~58% gather into density clumps, the rest
+      // spread over the ellipsoid; then an inner / shell / halo layer
+      // is chosen so the nebula has a bright core and a ragged tail.
+      var u, lon, rScale;
+      if (Math.random() < 0.58) {
+        var cs = clusterSample();
+        u = cs.u; lon = cs.lon; rScale = cs.rBias * (0.9 + Math.random() * 0.2);
+      } else {
+        u = Math.random(); lon = a; rScale = 0.88 + Math.random() * 0.2;
+      }
+      var layer = Math.random(), aMul = 1, halo = false;
+      if (layer < 0.2) { rScale *= 0.5 + Math.random() * 0.38; aMul = 0.8; }
+      else if (layer > 0.85) { rScale *= 1.14 + Math.random() * 0.32; aMul = 0.5; halo = true; }
+      var cRoll = Math.random();
+      var role = cRoll < 0.18 ? "spark" : cRoll < 0.3 ? "accent" : "foliage";
+      var size = (1.1 + Math.random() * 2.0) * (halo ? 0.72 : 1);
+      var bright = Math.random() < 0.03;
+      if (bright) size *= 1.9; // a few bright stars
+      treeP.push({
+        tx: Math.cos(a) * r,
+        ty: -1.55 + v * 2.95
+          - Math.max(0, rFrac - 0.7) * 0.14 * (1 - v * 0.5) // branch droop
+          + (Math.random() - 0.5) * 0.03,
+        tz: Math.sin(a) * r,
+        s: nebulaPos(u, lon, rScale),
+        delay: Math.random() * 0.35,
+        size: size, aMul: aMul, halo: halo,
+        role: role, shade: (Math.random() * 7) | 0,
+        glow: bright || (role !== "foliage" && Math.random() < 0.2),
+        tw: Math.random() * 6.28
+      });
+    }
+    // trunk
+    for (i = 0; i < 130; i++) {
+      a = Math.random() * Math.PI * 2; r = 0.17 * Math.sqrt(Math.random());
+      treeP.push({
+        tx: Math.cos(a) * r, ty: -1.88 + Math.random() * 0.38, tz: Math.sin(a) * r,
+        s: nebulaPos(Math.random() * 0.25, a, 0.5 + Math.random() * 0.32),
+        delay: Math.random() * 0.3,
+        size: 1 + Math.random() * 1.6,
+        role: "trunk", shade: Math.random() < 0.5 ? 0 : 1, glow: false,
+        tw: Math.random() * 6.28
+      });
+    }
+    ornP = [];
+    for (i = 0; i < 170; i++) {
+      v = Math.pow((i + Math.random()) / 170, 0.9);
+      a = i * GOLDEN + 0.8 + (Math.random() - 0.5) * 0.3;
+      r = treeRadius(v) * (0.98 + Math.random() * 0.08);
+      var ou, olon, orScale;
+      if (Math.random() < 0.42) {
+        var oc = clusterSample();
+        ou = oc.u; olon = oc.lon; orScale = oc.rBias * (0.98 + Math.random() * 0.18);
+      } else {
+        ou = Math.random(); olon = a; orScale = 0.94 + Math.random() * 0.24;
+      }
+      ornP.push({
+        tx: Math.cos(a) * r, ty: -1.5 + v * 2.9, tz: Math.sin(a) * r,
+        s: nebulaPos(ou, olon, orScale), delay: Math.random() * 0.3,
+        // wide size spread: tiny beads up to a few big baubles
+        size: 1.1 + Math.pow(Math.random(), 2.2) * 3.6,
+        shade: (Math.random() * 7) | 0, tw: Math.random() * 6.28
+      });
+    }
+    // White spiral light strip: helix around the tree; when exploded
+    // it stays coiled in the middle of the nebula (the glowing
+    // skeleton in the reference), narrower than the particle cloud.
+    spiralP = [];
+    var SN = 460;
+    for (i = 0; i < SN; i++) {
+      v = i / (SN - 1);
+      a = v * Math.PI * 2 * 5.5 + 0.6;
+      r = treeRadius(v) + 0.07;
+      var coilR = Math.pow(Math.sin(Math.PI * v), 0.65) * SPH_R * 0.8
+                * (1 + 0.1 * Math.sin(v * 17));
+      spiralP.push({
+        tx: Math.cos(a) * r, ty: -1.52 + v * 2.92, tz: Math.sin(a) * r,
+        sx: Math.cos(a) * coilR * 1.22,
+        sy: SPH_CY + (v - 0.5) * SPH_R * 1.28,
+        sz: Math.sin(a) * coilR * 0.95,
+        size: 1.0 + Math.random() * 1.0, tw: Math.random() * 6.28
+      });
+    }
+    // Dense snowflake mist through and beyond the nebula, ragged
+    // outer edge fading into a halo tail (only when exploded).
+    mistP = [];
+    for (i = 0; i < (mobile ? 850 : 1250); i++) {
+      var sp = Math.random() < 0.45
+        ? (function () { var mc = clusterSample(); return nebulaPos(mc.u, mc.lon, mc.rBias * (1.0 + Math.random() * 0.3)); })()
+        : nebulaPos(Math.random(), Math.random() * Math.PI * 2,
+            0.95 + Math.pow(Math.random(), 1.5) * 0.55);
+      mistP.push({ x: sp.x, y: sp.y, z: sp.z, size: 0.6 + Math.pow(Math.random(), 1.6) * 2.6, tw: Math.random() * 6.28, drift: 0.2 + Math.random() * 0.7 });
+    }
+    // gift boxes ringed under the tree
+    gifts = [];
+    var GN = 16;
+    for (i = 0; i < GN; i++) {
+      a = (i / GN) * Math.PI * 2 + (Math.random() - 0.5) * 0.22;
+      r = 1.3 + Math.random() * 0.34;
+      gifts.push({
+        tx: Math.cos(a) * r, ty: -1.92, tz: Math.sin(a) * r,
+        // Scattered through the nebula at uneven depths and sizes.
+        s: nebulaPos((i + 0.5) / GN + (Math.random() - 0.5) * 0.08,
+                     i * 2.39996, 0.98 + Math.random() * 0.24),
+        delay: Math.random() * 0.3,
+        size: 0.06 + Math.pow(Math.random(), 1.7) * 0.18,
+        c: GIFT[i % GIFT.length], spin: Math.random() * 6.28
+      });
+    }
+    // Small festive trinkets drifting around the tree / nebula:
+    // golden bells, candy canes and stockings on a slow orbit.
+    trinkets = [];
+    var kinds = ["bell", "cane", "stocking"];
+    for (i = 0; i < 9; i++) {
+      trinkets.push({
+        kind: kinds[i % 3],
+        angle: (i / 9) * Math.PI * 2 + Math.random() * 0.4,
+        y: -1.0 + (i % 5) * 0.48 + Math.random() * 0.2,
+        r: 1.78 + Math.random() * 0.28,
+        size: 0.082 + Math.random() * 0.038,
+        phase: Math.random() * 6.28
+      });
+    }
+  }
+
+  /* ---------------- state ---------------- */
+  var exploded = false;
+  var morph = 0, morphFrom = 0, morphTo = 0, morphStart = 0; // 0 aggregated, 1 exploded
+  var rotY = 0.4, rotVel = 0, tilt = 0.16, zoom = 1;
+  var handRoll = 0, handRollTarget = 0; // fist-tilt roll, eased in frame()
+  var snowOn = !reduced;
+  var time = 0;
+
+  function syncBurstUI() {
+    document.getElementById("burstLabel").textContent = exploded ? "聚合" : "爆散";
+    document.getElementById("burstBtn").classList.toggle("active", exploded);
+  }
+  function setExploded(on) {
+    var target = on ? 1 : 0;
+    // Idempotent by target state, NOT by animation completion. Hand
+    // recognition re-asserts the gesture every frame (~15fps) for as
+    // long as the fist / open palm is held; if a repeat call while the
+    // morph is still in flight restarted morphStart, the 1.6s easing
+    // would reset every ~66ms and the tree would never finish
+    // aggregating (label said 聚合， particles stayed exploded).
+    // A repeat call with the same target is therefore a no-op: the
+    // in-flight animation keeps its original start time and completes.
+    if (target === morphTo) {
+      exploded = on;
+      syncBurstUI();
+      return;
+    }
+    exploded = on;
+    morphFrom = morph; morphTo = target; morphStart = performance.now();
+    syncBurstUI();
+  }
+  function easeInOut(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+  function localT(p) {
+    var t = (morph - p.delay * 0.35) / (1 - 0.35);
+    return t < 0 ? 0 : t > 1 ? 1 : t;
+  }
+
+  /* ---------------- projection ---------------- */
+  var CX = 0, CY = 0, S = 100, cosY = 1, sinY = 0, cosX = 1, sinX = 0;
+  var cosR = 1, sinR = 0;
+  function project(x, y, z, out) {
+    var x1 = x * cosY - z * sinY;
+    var z1 = x * sinY + z * cosY;
+    var y2 = y * cosX - z1 * sinX;
+    var z2 = y * sinX + z1 * cosX;
+    // Screen roll from fist tilt, so a held fist steers the scene
+    // like a joystick: yaw + pitch + roll, plus zoom from hand size.
+    var xr = x1 * cosR - y2 * sinR;
+    var yr = x1 * sinR + y2 * cosR;
+    var persp = 5.2 / (5.2 + z2);
+    out.x = CX + xr * S * persp;
+    out.y = CY - yr * S * persp;
+    out.z = z2; out.p = persp;
+    return out;
+  }
+  var P = { x: 0, y: 0, z: 0, p: 1 };
+
+  function drawStar(cx, cy, R, rot) {
+    ctx.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var rr = i % 2 === 0 ? R : R * 0.45;
+      var a = rot + i * Math.PI / 5 - Math.PI / 2;
+      var x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+  }
+
+  function drawGift(g, x, y, size, alpha) {
+    var w = size, h = size * 0.82, d = size * 0.34;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    // side
+    ctx.fillStyle = g.c.dark;
+    ctx.beginPath();
+    ctx.moveTo(x + w / 2, y - h / 2); ctx.lineTo(x + w / 2 + d, y - h / 2 - d);
+    ctx.lineTo(x + w / 2 + d, y + h / 2 - d); ctx.lineTo(x + w / 2, y + h / 2);
+    ctx.closePath(); ctx.fill();
+    // top
+    ctx.fillStyle = g.c.body;
+    ctx.beginPath();
+    ctx.moveTo(x - w / 2, y - h / 2); ctx.lineTo(x - w / 2 + d, y - h / 2 - d);
+    ctx.lineTo(x + w / 2 + d, y - h / 2 - d); ctx.lineTo(x + w / 2, y - h / 2);
+    ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = alpha * 0.35; ctx.fillStyle = "#ffffff"; ctx.fill();
+    ctx.globalAlpha = alpha;
+    // front
+    ctx.fillStyle = g.c.body;
+    ctx.fillRect(x - w / 2, y - h / 2, w, h);
+    // ribbon
+    ctx.fillStyle = g.c.ribbon;
+    ctx.fillRect(x - w * 0.09, y - h / 2, w * 0.18, h);
+    ctx.fillRect(x - w / 2, y - h * 0.09, w, h * 0.18);
+    // bow
+    ctx.beginPath();
+    ctx.ellipse(x - w * 0.14, y - h / 2 - d * 0.55, w * 0.15, h * 0.11, -0.5, 0, 6.29);
+    ctx.ellipse(x + w * 0.14, y - h / 2 - d * 0.55, w * 0.15, h * 0.11, 0.5, 0, 6.29);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* ---------------- snowfall (snowflake-shaped) ----------------
+     A six-armed snowflake drawn once into sprite canvases at 16
+     rotation steps (the flake has 60-degree symmetry, so the steps
+     cover one sixth of a turn). Falling snow and the exploded
+     sphere's white mist both stamp these sprites at varied sizes
+     with a slow individual rotation — no plain white dots. */
+  var snowSprites = [];
+  function buildSnowSprites() {
+    var SIZE = 64, C = SIZE / 2, ARM = 27;
+    for (var k = 0; k < 16; k++) {
+      var c = document.createElement("canvas");
+      c.width = SIZE; c.height = SIZE;
+      var g = c.getContext("2d");
+      g.translate(C, C);
+      g.rotate(k * (Math.PI / 3) / 16);
+      g.strokeStyle = "#ffffff";
+      g.lineCap = "round";
+      g.shadowColor = "rgba(190,225,255,.9)";
+      g.shadowBlur = 3;
+      for (var arm = 0; arm < 6; arm++) {
+        g.save();
+        g.rotate(arm * Math.PI / 3);
+        g.lineWidth = 3.4;
+        g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -ARM); g.stroke();
+        // two pairs of side branches, shrinking toward the tip
+        var branches = [[0.42, 11], [0.68, 8]];
+        for (var b = 0; b < branches.length; b++) {
+          var by = -ARM * branches[b][0], bl = branches[b][1];
+          g.lineWidth = 2.6;
+          g.beginPath();
+          g.moveTo(0, by); g.lineTo(-bl * 0.72, by - bl * 0.72);
+          g.moveTo(0, by); g.lineTo(bl * 0.72, by - bl * 0.72);
+          g.stroke();
+        }
+        // small diamond at the tip
+        g.fillStyle = "#ffffff";
+        g.beginPath();
+        g.moveTo(0, -ARM - 3); g.lineTo(3, -ARM + 1);
+        g.lineTo(0, -ARM + 5); g.lineTo(-3, -ARM + 1);
+        g.closePath(); g.fill();
+        g.restore();
+      }
+      g.beginPath(); g.arc(0, 0, 3.2, 0, 6.29);
+      g.fillStyle = "#ffffff"; g.fill();
+      snowSprites.push(c);
+    }
+  }
+  buildSnowSprites();
+  function drawSnowflake(x, y, size, alpha, rot) {
+    var period = Math.PI / 3;
+    var idx = Math.floor((((rot % period) + period) % period) / period * 16) % 16;
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.drawImage(snowSprites[idx], x - size / 2, y - size / 2, size, size);
+  }
+  var flakes = [];
+  function buildSnow() {
+    flakes = [];
+    for (var i = 0; i < 150; i++) {
+      flakes.push({
+        x: Math.random(), y: Math.random(),
+        r: 0.8 + Math.random() * 2.4, v: 0.25 + Math.random() * 0.6,
+        ph: Math.random() * 6.28, sw: 12 + Math.random() * 26,
+        rot: Math.random() * 6.28,
+        spin: (Math.random() < 0.5 ? -1 : 1) * (0.25 + Math.random() * 0.65)
+      });
+    }
+  }
+  buildSnow();
+
+  /* ---------------- render ---------------- */
+  var lastTs = 0;
+  function frame(ts) {
+    requestAnimationFrame(frame);
+    var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+    lastTs = ts; time += dt;
+
+    // morph animation (~1.6s)
+    if (morph !== morphTo) {
+      var k = Math.max(0, Math.min(1, (ts - morphStart) / 1600));
+      morph = morphFrom + (morphTo - morphFrom) * easeInOut(k);
+      if (k >= 1) morph = morphTo;
+    }
+    // Always slowly self-rotating, aggregated tree and exploded sphere
+    // alike (~0.17 rad/s, a full turn in ~37s — gentle, not dizzy).
+    // Dragging / hand movement adds its own rotation on top of this,
+    // and after release the inertia (rotVel) decays back into the
+    // steady auto-rotation. Only prefers-reduced-motion stops it.
+    rotY += (reduced ? 0 : (exploded ? 0.16 : 0.18)) * dt
+      + (dragging ? 0 : rotVel);
+    if (!dragging) rotVel *= 0.94;
+    handRoll += ((reduced ? 0 : handRollTarget) - handRoll) * Math.min(1, dt * 7);
+    cosR = Math.cos(handRoll); sinR = Math.sin(handRoll);
+    themePulse *= Math.exp(-dt * 2.2);
+
+    CX = W / 2;
+    CY = H * (W < 640 ? 0.585 : 0.605);
+    zoom = Math.min(1.9, Math.max(0.6, zoom));
+    S = Math.max(1, Math.min(H * 0.185, W * 0.305) * zoom);
+    cosY = Math.cos(rotY); sinY = Math.sin(rotY);
+    cosX = Math.cos(tilt); sinX = Math.sin(tilt);
+
+    /* sky */
+    var sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#03071a"); sky.addColorStop(0.45, "#071233");
+    sky.addColorStop(0.78, "#0a1c44"); sky.addColorStop(1, "#0d2450");
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+    /* stars */
+    for (var i = 0; i < stars.length; i++) {
+      var st = stars[i];
+      ctx.globalAlpha = 0.35 + 0.6 * (0.5 + 0.5 * Math.sin(time * st.s + st.p));
+      ctx.fillStyle = "#dbeaff";
+      ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, 6.29); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    /* aurora wave band across the sky */
+    drawAurora();
+    drawMeteors(dt);
+
+    /* mountains */
+    drawMountains();
+
+    /* multi-layer fireworks in the sky, behind the tree */
+    drawFireworks(dt);
+
+    /* warm ground glow */
+    var gy = CY + 1.95 * S;
+    var glowR = S * (2.6 + morph * 2.0); // pool of light spreads out
+    glowR = Math.max(0.01, glowR);
+    var glow = ctx.createRadialGradient(CX, gy, 0, CX, gy, glowR);
+    var glowA = 0.34 - morph * 0.1 + morph * 0.04 * Math.sin(time * 1.5);
+    glow.addColorStop(0, themeGlowRgba(glowA));
+    glow.addColorStop(0.55, themeGlowRgba(glowA * 0.35));
+    glow.addColorStop(1, themeGlowRgba(0));
+    ctx.save();
+    ctx.translate(CX, gy); ctx.scale(1, 0.32 + morph * 0.09); ctx.translate(-CX, -gy);
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(CX, gy, glowR, 0, 6.29); ctx.fill();
+    ctx.restore();
+
+    /* nebula glow (exploded): a soft coloured lobe behind each
+       density clump, plus a warm core that slowly breathes — no
+       hard disc edge, so the cloud stays irregular and airy */
+    if (morph > 0.02) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (i = 0; i < CLUSTERS.length; i++) {
+        var cl = CLUSTERS[i];
+        project(cl.pos.x, cl.pos.y, cl.pos.z, P);
+        var lobeR = S * (0.5 + cl.spreadLon * 0.75) * P.p;
+        var lobeHue = themeNebulaHue(i);
+        lobeR = Math.max(0.01, lobeR);
+        var lobe = ctx.createRadialGradient(P.x, P.y, 0, P.x, P.y, lobeR);
+        lobe.addColorStop(0, "hsla(" + lobeHue + ",85%,62%," + 0.1 * morph + ")");
+        lobe.addColorStop(1, "hsla(" + lobeHue + ",85%,62%,0)");
+        ctx.fillStyle = lobe;
+        ctx.beginPath(); ctx.arc(P.x, P.y, lobeR, 0, 6.29); ctx.fill();
+      }
+      project(0, SPH_CY, 0, P);
+      var breath = 0.85 + 0.25 * Math.sin(time * 1.5);
+      var coreR = S * 1.08 * breath * P.p;
+      coreR = Math.max(0.01, coreR);
+      var core = ctx.createRadialGradient(P.x, P.y, 0, P.x, P.y, coreR);
+      core.addColorStop(0, themeGlowRgba(0.26 * morph * breath));
+      core.addColorStop(0.45, themeGlowRgba(0.11 * morph * breath));
+      core.addColorStop(1, themeGlowRgba(0));
+      ctx.fillStyle = core;
+      ctx.beginPath(); ctx.arc(P.x, P.y, coreR, 0, 6.29); ctx.fill();
+      ctx.restore();
+    }
+
+    /* snow mist halo (exploded) */
+    if (morph > 0.02) {
+      ctx.fillStyle = "#eaf4ff";
+      for (i = 0; i < mistP.length; i++) {
+        var m = mistP[i];
+        var mx = m.x + Math.sin(time * 0.12 * m.drift + m.tw) * 0.05;
+        var my = m.y + Math.cos(time * 0.1 * m.drift + m.tw * 1.7) * 0.045;
+        project(mx, my, m.z, P);
+        drawSnowflake(P.x, P.y, m.size * 3.6 * P.p,
+          morph * (0.10 + 0.38 * (0.5 + 0.5 * Math.sin(time * 1.6 + m.tw))),
+          m.tw + time * 0.35 * m.drift);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    /* soft bloom halo behind the whole tree / nebula */
+    drawSceneBloom();
+
+    /* tree particles, batched by colour */
+    drawParticleSet(treeP, 1);
+    /* ornaments */
+    drawOrnaments();
+    /* gifts */
+    drawGifts();
+    /* blue aurora ribbon flowing through the nebula */
+    drawNebulaRibbon();
+    /* bells / candy canes / stockings drifting around */
+    drawTrinkets();
+    /* spiral light strip skeleton */
+    drawSpiral();
+    /* star topper */
+    drawTopper();
+
+    /* snowfall: snowflake sprites, varied sizes, slow rotation */
+    if (snowOn) {
+      for (i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        f.y += f.v * dt * 0.045; if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
+        f.rot += f.spin * dt;
+        var fx = f.x * W + Math.sin(time * 0.9 + f.ph) * f.sw * 0.4;
+        drawSnowflake(fx, f.y * H, 5 + f.r * 4.6, 0.3 + f.r * 0.2, f.rot);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    updateFrames(dt);
+  }
+
+  function morphPos(p, out) {
+    var t = localT(p);
+    var swirl = Math.sin(t * Math.PI) * 1.5;
+    var ca = Math.cos(swirl), sa = Math.sin(swirl);
+    var x = p.tx + (p.s.x - p.tx) * t;
+    var y = p.ty + (p.s.y - p.ty) * t + Math.sin(t * Math.PI) * 0.22;
+    var z = p.tz + (p.s.z - p.tz) * t;
+    out.x = x * ca - z * sa; out.y = y; out.z = x * sa + z * ca; out.t = t;
+    return out;
+  }
+  var MP = { x: 0, y: 0, z: 0, t: 0 };
+
+  function drawParticleSet(list, alphaMul) {
+    var byColor = {};
+    glowPts.length = 0;
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i];
+      morphPos(p, MP);
+      // gentle breathing drift while exploded; halo particles wander
+      // further, so the outer edge keeps dissolving and reforming
+      if (MP.t > 0.6) {
+        var drift = p.halo ? 0.055 : 0.018;
+        MP.x += Math.sin(time * 0.35 + p.tw) * drift * MP.t;
+        MP.y += Math.cos(time * 0.28 + p.tw * 1.3) * drift * 0.85 * MP.t;
+      }
+      project(MP.x, MP.y, MP.z, P);
+      var tDepth = Math.min(1, Math.max(0, (1.6 - P.z) / 3.2));
+      var depthA = 0.45 + 0.55 * tDepth;
+      if (morph > 0.02) {
+        // In the nebula, fade the far side gently — it is a
+        // translucent cloud, so the back still glimmers through.
+        var nebA = 0.22 + 0.78 * Math.pow(tDepth, 1.35);
+        depthA = depthA * (1 - morph) + nebA * morph;
+      }
+      var tw = 0.82 + 0.3 * Math.sin(time * 2.2 + p.tw);
+      var key = p.role + "_" + p.shade;
+      if (!byColor[key]) byColor[key] = [];
+      var pr = Math.max(0.5, p.size * (1 + morph * 0.35) * P.p * tw);
+      var pa = depthA * alphaMul * (p.aMul || 1);
+      byColor[key].push(P.x, P.y, pr, pa);
+      if (p.glow) glowPts.push(P.x, P.y, pr, pa * tw);
+    }
+    for (var key2 in byColor) {
+      var arr = byColor[key2];
+      var us = key2.indexOf("_");
+      ctx.fillStyle = roleColor(key2.slice(0, us), +key2.slice(us + 1));
+      for (var j = 0; j < arr.length; j += 4) {
+        ctx.globalAlpha = Math.min(1, arr[j + 3]);
+        ctx.beginPath(); ctx.arc(arr[j], arr[j + 1], arr[j + 2], 0, 6.29); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    // Additive bloom pass over the glowing spark particles; a theme
+    // switch briefly flares it (themePulse) so the change lands.
+    if (glowSprite && glowPts.length) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      var flare = 0.34 + themePulse * 0.5;
+      for (var g = 0; g < glowPts.length; g += 4) {
+        var gs = glowPts[g + 2] * (7 + themePulse * 4);
+        ctx.globalAlpha = Math.min(0.85, glowPts[g + 3] * flare);
+        ctx.drawImage(glowSprite, glowPts[g] - gs / 2, glowPts[g + 1] - gs / 2, gs, gs);
+      }
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+  }
+  var glowPts = [];
+  function drawSceneBloom() {
+    project(0, 0.05, 0, P);
+    var R = Math.max(0.01, S * (2.35 + morph * 0.5));
+    var a = 0.1 + morph * 0.05 + themePulse * 0.16
+      + 0.02 * Math.sin(time * 1.4);
+    var grad = ctx.createRadialGradient(P.x, P.y, 0, P.x, P.y, R);
+    grad.addColorStop(0, themeGlowRgba(a));
+    grad.addColorStop(0.55, themeGlowRgba(a * 0.4));
+    grad.addColorStop(1, themeGlowRgba(0));
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(P.x, P.y, R, 0, 6.29); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawOrnaments() {
+    var items = [];
+    for (var i = 0; i < ornP.length; i++) {
+      var p = ornP[i];
+      morphPos(p, MP);
+      if (MP.t > 0.6) {
+        MP.x += Math.sin(time * 0.5 + p.tw) * 0.025 * MP.t;
+        MP.y += Math.cos(time * 0.42 + p.tw) * 0.022 * MP.t;
+      }
+      project(MP.x, MP.y, MP.z, P);
+      items.push({ x: P.x, y: P.y, z: P.z, p: P.p, shade: p.shade, size: p.size, tw: p.tw });
+    }
+    items.sort(function (a, b) { return b.z - a.z; });
+    for (i = 0; i < items.length; i++) {
+      var o = items[i];
+      var r = o.size * (1 - morph * 0.18) * o.p * (0.9 + 0.18 * Math.sin(time * 3 + o.tw));
+      if (glowSprite && r > 2.6) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = 0.3 + themePulse * 0.3;
+        var ogs = r * 7;
+        ctx.drawImage(glowSprite, o.x - ogs / 2, o.y - ogs / 2, ogs, ogs);
+        ctx.restore();
+      }
+      ctx.globalAlpha = 0.2;
+      ctx.fillStyle = roleColor("orn", o.shade);
+      ctx.beginPath(); ctx.arc(o.x, o.y, r * 1.8, 0, 6.29); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.arc(o.x, o.y, r, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.85)";
+      ctx.beginPath(); ctx.arc(o.x - r * 0.32, o.y - r * 0.36, r * 0.3, 0, 6.29); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawGifts() {
+    var items = [];
+    for (var i = 0; i < gifts.length; i++) {
+      var g = gifts[i];
+      morphPos(g, MP);
+      var bob = MP.t > 0.5 ? Math.sin(time * 0.8 + g.spin) * 0.06 * MP.t : 0;
+      project(MP.x, MP.y + bob + g.size * 0.45, MP.z, P);
+      items.push({ g: g, x: P.x, y: P.y, z: P.z, p: P.p });
+    }
+    items.sort(function (a, b) { return b.z - a.z; });
+    for (i = 0; i < items.length; i++) {
+      var it = items[i];
+      var depthA = 0.55 + 0.45 * Math.min(1, Math.max(0, (1.8 - it.z) / 3.6));
+      drawGift(it.g, it.x, it.y,
+        Math.min(62, it.g.size * (1 - morph * 0.22) * S * it.p * 1.15), depthA);
+    }
+  }
+
+  function drawSpiral() {
+    // Soft connecting glow line + bright beads. The strip morphs from
+    // the tree helix to a spiral garland wrapping the sphere surface.
+    var pts = [];
+    for (var i = 0; i < spiralP.length; i++) {
+      var p = spiralP[i];
+      project(
+        p.tx + (p.sx - p.tx) * morph,
+        p.ty + (p.sy - p.ty) * morph,
+        p.tz + (p.sz - p.tz) * morph, P);
+      pts.push({ x: P.x, y: P.y, z: P.z, p: P.p, size: p.size, tw: p.tw });
+    }
+    ctx.save();
+    ctx.globalAlpha = 0.13 + morph * 0.05;
+    ctx.strokeStyle = themeSingle("strip");
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    for (i = 0; i < pts.length; i += 2) {
+      if (i === 0) ctx.moveTo(pts[i].x, pts[i].y); else ctx.lineTo(pts[i].x, pts[i].y);
+    }
+    ctx.stroke();
+    ctx.restore();
+    ctx.globalAlpha = 1;
+    var stripColor = themeSingle("strip");
+    for (i = 0; i < pts.length; i++) {
+      var q = pts[i];
+      var front = q.z < 0.4;
+      var a = (front ? 0.95 : 0.4) * (0.75 + 0.25 * Math.sin(time * 3.4 + q.tw));
+      ctx.globalAlpha = a * (0.2 + themePulse * 0.2);
+      ctx.fillStyle = stripColor;
+      ctx.beginPath(); ctx.arc(q.x, q.y, q.size * q.p * 2.2, 0, 6.29); ctx.fill();
+      ctx.globalAlpha = a;
+      ctx.fillStyle = "#fffdf2";
+      ctx.beginPath(); ctx.arc(q.x, q.y, q.size * q.p, 0, 6.29); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawTopper() {
+    // Star sits on the tree top; on the sphere it settles smaller at
+    // the top pole, like a planet's crown.
+    project(0, 1.62 + (SPH_CY + SPH_R * 1.04 - 1.62) * morph, 0, P);
+    var pulse = 1 + 0.1 * Math.sin(time * 2.6);
+    var R = S * 0.21 * (1 - morph * 0.42) * pulse * P.p;
+    R = Math.max(0.01, R);
+    var halo = ctx.createRadialGradient(P.x, P.y, 0, P.x, P.y, R * 3.4);
+    halo.addColorStop(0, themeGlowRgba(0.75));
+    halo.addColorStop(0.4, themeGlowRgba(0.28));
+    halo.addColorStop(1, themeGlowRgba(0));
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(P.x, P.y, R * 3.4, 0, 6.29); ctx.fill();
+    var grad = ctx.createLinearGradient(P.x, P.y - R, P.x, P.y + R);
+    grad.addColorStop(0, themeSingle("star", 0));
+    grad.addColorStop(0.55, themeSingle("star", 1));
+    grad.addColorStop(1, themeSingle("star", 2));
+    ctx.fillStyle = grad;
+    ctx.shadowColor = "rgba(255,205,90,.9)"; ctx.shadowBlur = 22;
+    drawStar(P.x, P.y, R, Math.sin(time * 0.7) * 0.08);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
+
+  /* ---------------- multi-layer fireworks ----------------
+     Each shell bursts in 2-3 concentric layers (a crisp outer ring,
+     a coloured middle shell, a bright crackling core) with a flash,
+     trails and gravity. A launch staggers several shells across the
+     sky, the last one biggest. Colours follow the active theme. */
+  var fireworks = [], fireworkFlashes = [], pendingFireworks = [];
+  var fireworkLaunchCount = 0;
+  function launchFireworks(count, silent) {
+    count = count || 5;
+    for (var i = 0; i < count; i++) {
+      pendingFireworks.push({
+        at: time + i * 0.3 + Math.random() * 0.16,
+        big: i === count - 1
+      });
+    }
+    fireworkLaunchCount++;
+    if (!silent) toast("烟花绽放");
+    return count;
+  }
+  function spawnBurst(big) {
+    var cx = W * (0.16 + Math.random() * 0.68);
+    var cy = H * (0.13 + Math.random() * 0.3);
+    var scale = Math.min(1.15, Math.max(0.62, Math.min(W, H) / 680))
+      * (big ? 1.35 : 0.9 + Math.random() * 0.25);
+    var baseHue = themeNebulaHue((Math.random() * 8) | 0)
+      + (Math.random() - 0.5) * 36;
+    var layers = big
+      ? [{ n: 96, sp: 215, hue: 0, ring: true, light: 72 },
+         { n: 70, sp: 150, hue: 42, ring: false, light: 66 },
+         { n: 44, sp: 88, hue: -34, ring: true, light: 82 }]
+      : [{ n: 82, sp: 195, hue: 0, ring: true, light: 72 },
+         { n: 54, sp: 122, hue: 44, ring: false, light: 78 }];
+    if (reduced) layers.forEach(function (l) { l.n = Math.round(l.n * 0.45); });
+    fireworkFlashes.push({ x: cx, y: cy, r: 90 * scale, life: 0, ttl: 0.45, hue: baseHue });
+    layers.forEach(function (layer, li) {
+      for (var i = 0; i < layer.n; i++) {
+        var ang = layer.ring
+          ? (i / layer.n) * Math.PI * 2 + (Math.random() - 0.5) * 0.06
+          : Math.random() * Math.PI * 2;
+        var sp = layer.sp * scale
+          * (layer.ring ? 0.94 + Math.random() * 0.1
+                        : 0.5 + Math.random() * 0.55);
+        fireworks.push({
+          x: cx, y: cy,
+          vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 14,
+          life: 0, ttl: 1.25 + Math.random() * 0.85 + li * 0.14,
+          size: 1.5 + Math.random() * 1.7,
+          hue: baseHue + layer.hue + (Math.random() - 0.5) * 18,
+          light: layer.light + (Math.random() - 0.5) * 12,
+          tw: Math.random() * 6.28,
+          crackle: li === layers.length - 1 && Math.random() < 0.5
+        });
+      }
+    });
+    if (fireworks.length > 1500) {
+      fireworks.splice(0, fireworks.length - 1500);
+    }
+  }
+  function drawFireworks(dt) {
+    for (var i = pendingFireworks.length - 1; i >= 0; i--) {
+      if (time >= pendingFireworks[i].at) {
+        spawnBurst(pendingFireworks[i].big);
+        pendingFireworks.splice(i, 1);
+      }
+    }
+    if (!fireworks.length && !fireworkFlashes.length) return;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.lineCap = "round";
+    for (i = fireworkFlashes.length - 1; i >= 0; i--) {
+      var fl = fireworkFlashes[i];
+      fl.life += dt;
+      if (fl.life >= fl.ttl) { fireworkFlashes.splice(i, 1); continue; }
+      var fk = 1 - fl.life / fl.ttl;
+      var fgrad = ctx.createRadialGradient(fl.x, fl.y, 0, fl.x, fl.y, Math.max(0.01, fl.r));
+      fgrad.addColorStop(0, "hsla(" + fl.hue + ",95%,88%," + 0.5 * fk + ")");
+      fgrad.addColorStop(0.4, "hsla(" + fl.hue + ",95%,68%," + 0.2 * fk + ")");
+      fgrad.addColorStop(1, "hsla(" + fl.hue + ",95%,68%,0)");
+      ctx.fillStyle = fgrad;
+      ctx.beginPath(); ctx.arc(fl.x, fl.y, fl.r, 0, 6.29); ctx.fill();
+    }
+    var drag = Math.exp(-dt * 0.85);
+    for (i = fireworks.length - 1; i >= 0; i--) {
+      var f = fireworks[i];
+      f.life += dt;
+      if (f.life >= f.ttl) { fireworks.splice(i, 1); continue; }
+      f.vx *= drag; f.vy = f.vy * drag + 58 * dt; // gravity
+      f.x += f.vx * dt; f.y += f.vy * dt;
+      var fade = Math.min(1, (f.ttl - f.life) / 0.55);
+      var twinkle = f.life > f.ttl * 0.55
+        ? 0.45 + 0.55 * Math.abs(Math.sin(time * 11 + f.tw)) : 1;
+      var alpha = fade * twinkle;
+      ctx.strokeStyle = "hsla(" + f.hue + ",95%," + f.light + "%," + alpha * 0.75 + ")";
+      ctx.lineWidth = f.size * 0.6;
+      ctx.beginPath();
+      ctx.moveTo(f.x - f.vx * 0.04, f.y - f.vy * 0.04);
+      ctx.lineTo(f.x, f.y);
+      ctx.stroke();
+      ctx.fillStyle = "hsla(" + f.hue + ",100%," + Math.min(92, f.light + 14) + "%," + alpha + ")";
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.size * 0.62, 0, 6.29); ctx.fill();
+      if (f.crackle && Math.sin(time * 17 + f.tw * 3) > 0.72) {
+        ctx.strokeStyle = "rgba(255,255,255," + alpha * 0.9 + ")";
+        ctx.lineWidth = 1;
+        var cr = f.size * 2.6;
+        ctx.beginPath();
+        ctx.moveTo(f.x - cr, f.y); ctx.lineTo(f.x + cr, f.y);
+        ctx.moveTo(f.x, f.y - cr); ctx.lineTo(f.x, f.y + cr);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+
+  /* ---------------- meteors ----------------
+     One occasionally streaks across the sky (every few seconds,
+     never when reduced motion is preferred). */
+  var meteors = [], nextMeteorAt = 2.8;
+  function drawMeteors(dt) {
+    if (!reduced && time >= nextMeteorAt) {
+      var dir = Math.random() < 0.72 ? -1 : 1;
+      meteors.push({
+        x: W * (0.2 + Math.random() * 0.65), y: H * (0.04 + Math.random() * 0.22),
+        vx: dir * (300 + Math.random() * 240), vy: 170 + Math.random() * 130,
+        life: 0, ttl: 1.0 + Math.random() * 0.5, len: 130 + Math.random() * 90
+      });
+      nextMeteorAt = time + 3.5 + Math.random() * 5.5;
+    }
+    for (var i = meteors.length - 1; i >= 0; i--) {
+      var m = meteors[i];
+      m.life += dt;
+      if (m.life >= m.ttl) { meteors.splice(i, 1); continue; }
+      var hx = m.x + m.vx * m.life, hy = m.y + m.vy * m.life;
+      var sp = Math.hypot(m.vx, m.vy);
+      var tx = hx - m.vx / sp * m.len, ty = hy - m.vy / sp * m.len;
+      var fade = Math.sin(Math.PI * m.life / m.ttl);
+      var grad = ctx.createLinearGradient(tx, ty, hx, hy);
+      grad.addColorStop(0, "rgba(150,210,255,0)");
+      grad.addColorStop(0.7, "rgba(190,230,255," + 0.45 * fade + ")");
+      grad.addColorStop(1, "rgba(255,255,255," + 0.95 * fade + ")");
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.strokeStyle = grad; ctx.lineWidth = 2.2; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(hx, hy); ctx.stroke();
+      var head = ctx.createRadialGradient(hx, hy, 0, hx, hy, 9);
+      head.addColorStop(0, "rgba(255,255,255," + 0.9 * fade + ")");
+      head.addColorStop(1, "rgba(170,220,255,0)");
+      ctx.fillStyle = head;
+      ctx.beginPath(); ctx.arc(hx, hy, 9, 0, 6.29); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  /* Blue aurora ribbon flowing diagonally through the nebula,
+     like the band crossing the reference video's exploded cloud. */
+  function drawNebulaRibbon() {
+    if (morph < 0.02) return;
+    project(0, SPH_CY, 0, P);
+    var cy = P.y, steps = 48, i, x, y;
+    function ribbonY(fx) {
+      return cy + Math.sin(fx * 5.2 - time * 0.9) * H * 0.042
+             + (fx - 0.5) * H * 0.1;
+    }
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.beginPath();
+    for (i = 0; i <= steps; i++) {
+      x = W * 0.04 + (i / steps) * W * 0.92;
+      y = ribbonY(i / steps);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    for (i = steps; i >= 0; i--) {
+      x = W * 0.04 + (i / steps) * W * 0.92;
+      ctx.lineTo(x, ribbonY(i / steps) + H * (0.04 + 0.018 * Math.sin(i * 0.5 + time)));
+    }
+    ctx.closePath();
+    var hue = 205 + Math.sin(time * 0.14) * 30;
+    var grad = ctx.createLinearGradient(0, 0, W, 0);
+    grad.addColorStop(0, "hsla(" + hue + ",95%,68%,0)");
+    grad.addColorStop(0.3, "hsla(" + hue + ",95%,68%," + 0.15 * morph + ")");
+    grad.addColorStop(0.62, "hsla(" + (hue - 45) + ",95%,72%," + 0.12 * morph + ")");
+    grad.addColorStop(1, "hsla(" + hue + ",95%,68%,0)");
+    ctx.fillStyle = grad;
+    ctx.fill();
+    // brighter flowing core line, fading out at both ends
+    var coreGrad = ctx.createLinearGradient(W * 0.04, 0, W * 0.96, 0);
+    coreGrad.addColorStop(0, "hsla(" + hue + ",100%,86%,0)");
+    coreGrad.addColorStop(0.35, "hsla(" + hue + ",100%,86%," + 0.2 * morph + ")");
+    coreGrad.addColorStop(0.7, "hsla(" + (hue - 45) + ",100%,88%," + 0.16 * morph + ")");
+    coreGrad.addColorStop(1, "hsla(" + hue + ",100%,86%,0)");
+    ctx.strokeStyle = coreGrad;
+    ctx.lineWidth = 1.8; ctx.lineCap = "round";
+    ctx.beginPath();
+    for (i = 0; i <= steps; i++) {
+      x = W * 0.04 + (i / steps) * W * 0.92;
+      y = ribbonY(i / steps) + H * 0.022;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* ---------------- floating trinkets ----------------
+     Golden bells, candy canes and stockings on a slow orbit around
+     the tree, widening around the nebula when exploded. Drawn in
+     unit space (-1..1), scaled by depth. */
+  function drawBell() {
+    var grad = ctx.createLinearGradient(-0.7, 0, 0.7, 0);
+    grad.addColorStop(0, "#c98a16"); grad.addColorStop(0.38, "#ffe9a8");
+    grad.addColorStop(0.62, "#f5c33c"); grad.addColorStop(1, "#b97c12");
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(0, -0.8, 0.17, 0, 6.29); ctx.fill(); // knob
+    ctx.beginPath();
+    ctx.moveTo(-0.18, -0.72);
+    ctx.bezierCurveTo(-0.55, -0.55, -0.62, -0.05, -0.74, 0.42);
+    ctx.lineTo(0.74, 0.42);
+    ctx.bezierCurveTo(0.62, -0.05, 0.55, -0.55, 0.18, -0.72);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#a86e0e";
+    ctx.fillRect(-0.74, 0.42, 1.48, 0.17); // rim
+    ctx.fillStyle = "#8a5a0a";
+    ctx.beginPath(); ctx.arc(0, 0.78, 0.18, 0, 6.29); ctx.fill(); // clapper
+    ctx.fillStyle = "rgba(255,255,255,.4)";
+    ctx.beginPath(); ctx.ellipse(-0.32, -0.08, 0.11, 0.34, 0.25, 0, 6.29); ctx.fill();
+    // holly sprig
+    ctx.fillStyle = "#1e8a52";
+    ctx.beginPath(); ctx.ellipse(0.44, -0.7, 0.26, 0.11, -0.6, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0.52, -0.56, 0.24, 0.1, 0.35, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#e0342f";
+    ctx.beginPath(); ctx.arc(0.34, -0.62, 0.09, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.arc(0.46, -0.5, 0.08, 0, 6.29); ctx.fill();
+  }
+  function canePath() {
+    ctx.beginPath();
+    ctx.moveTo(0.28, 0.98);
+    ctx.lineTo(0.28, -0.35);
+    ctx.arc(-0.14, -0.35, 0.42, 0, Math.PI, true);
+  }
+  function drawCane() {
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(110,18,28,.4)"; ctx.lineWidth = 0.42;
+    canePath(); ctx.stroke();
+    ctx.strokeStyle = "#fff8ee"; ctx.lineWidth = 0.34;
+    canePath(); ctx.stroke();
+    ctx.strokeStyle = "#d63a45";
+    ctx.setLineDash([0.3, 0.34]); ctx.lineDashOffset = 0.12;
+    canePath(); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  function drawStocking() {
+    ctx.strokeStyle = "#ffd94d"; ctx.lineWidth = 0.07;
+    ctx.beginPath(); ctx.arc(-0.3, -0.92, 0.14, 0, 6.29); ctx.stroke(); // loop
+    var grad = ctx.createLinearGradient(-0.45, 0, 0.8, 0);
+    grad.addColorStop(0, "#a1233f"); grad.addColorStop(0.5, "#d63a45");
+    grad.addColorStop(1, "#8f1f29");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(-0.42, -0.52); ctx.lineTo(0.42, -0.52); ctx.lineTo(0.42, 0.16);
+    ctx.bezierCurveTo(0.42, 0.42, 0.62, 0.5, 0.78, 0.62);
+    ctx.bezierCurveTo(0.97, 0.76, 0.9, 1.02, 0.66, 1.02);
+    ctx.lineTo(-0.04, 1.02);
+    ctx.bezierCurveTo(-0.3, 1.02, -0.42, 0.86, -0.42, 0.58);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#fff6e8"; // heel + toe
+    ctx.beginPath(); ctx.ellipse(-0.3, 0.66, 0.13, 0.24, 0.25, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0.66, 0.86, 0.15, 0.13, -0.4, 0, 6.29); ctx.fill();
+    // gold star on the leg
+    ctx.fillStyle = "#ffd94d";
+    ctx.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var rr = i % 2 === 0 ? 0.2 : 0.09;
+      var aa = i * Math.PI / 5 - Math.PI / 2;
+      var px = Math.cos(aa) * rr, py = -0.08 + Math.sin(aa) * rr;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#fff6e8"; // cuff
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-0.5, -0.88, 1.0, 0.38, 0.12);
+    else ctx.rect(-0.5, -0.88, 1.0, 0.38);
+    ctx.fill();
+    ctx.fillStyle = "rgba(214,58,69,.55)";
+    ctx.fillRect(-0.5, -0.62, 1.0, 0.07);
+  }
+  function drawTrinkets() {
+    var items = [];
+    for (var i = 0; i < trinkets.length; i++) {
+      var t = trinkets[i];
+      var a = t.angle + (reduced ? 0 : time * 0.06);
+      var r = t.r + morph * 0.44;
+      var bob = Math.sin(time * 0.9 + t.phase) * 0.055;
+      project(Math.cos(a) * r * (1 + morph * 0.14),
+              t.y * (1 - morph * 0.08) + bob,
+              Math.sin(a) * r, P);
+      items.push({ t: t, x: P.x, y: P.y, z: P.z, p: P.p, r: r });
+    }
+    items.sort(function (a, b) { return b.z - a.z; });
+    for (i = 0; i < items.length; i++) {
+      var it = items[i];
+      var front = Math.min(1, Math.max(0, (-it.z / it.r + 1) / 2));
+      var s = it.t.size * S * it.p * (0.7 + 0.42 * front);
+      ctx.save();
+      ctx.globalAlpha = 0.3 + 0.7 * front;
+      ctx.translate(it.x, it.y);
+      ctx.rotate(Math.sin(time * 0.8 + it.t.phase) * 0.16);
+      ctx.scale(s, s);
+      ctx.shadowColor = "rgba(0,0,0,.4)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 5;
+      if (it.t.kind === "bell") drawBell();
+      else if (it.t.kind === "cane") drawCane();
+      else drawStocking();
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawAurora() {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    var bands = [
+      { y: 0.15, amp: 0.035, hue: 212, a: 0.11, sp: 0.16, th: 0.07 },
+      { y: 0.205, amp: 0.042, hue: 168, a: 0.10, sp: -0.11, th: 0.09 },
+      { y: 0.26, amp: 0.032, hue: 268, a: 0.07, sp: 0.08, th: 0.07 }
+    ];
+    for (var b = 0; b < bands.length; b++) {
+      var bd = bands[b];
+      ctx.beginPath();
+      var steps = 42;
+      for (var i = 0; i <= steps; i++) {
+        var x = (i / steps) * W;
+        var y = H * bd.y + Math.sin(i * 0.42 + time * bd.sp * 6 + b * 2.1) * H * bd.amp
+              + Math.sin(i * 0.13 - time * bd.sp * 3) * H * bd.amp * 0.7;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      for (i = steps; i >= 0; i--) {
+        var x2 = (i / steps) * W;
+        var y2 = H * (bd.y + bd.th) + Math.sin(i * 0.42 + time * bd.sp * 6 + b * 2.1 + 0.7) * H * bd.amp
+               + Math.sin(i * 0.13 - time * bd.sp * 3) * H * bd.amp * 0.7;
+        ctx.lineTo(x2, y2);
+      }
+      ctx.closePath();
+      // hue slowly flows blue -> teal -> violet and back, alpha breathes
+      var hue = bd.hue + themeAuroraShift()
+        + Math.sin(time * 0.12 + b * 1.7) * 38;
+      var ba = bd.a * (0.85 + 0.3 * Math.sin(time * 0.3 + b * 2.1));
+      var g = ctx.createLinearGradient(0, H * (bd.y - 0.11), 0, H * (bd.y + bd.th + 0.12));
+      g.addColorStop(0, "hsla(" + hue + ",90%,66%,0)");
+      g.addColorStop(0.45, "hsla(" + hue + ",90%,72%," + ba * 0.85 + ")");
+      g.addColorStop(1, "hsla(" + hue + ",90%,66%,0)");
+      ctx.fillStyle = g;
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  var ridge1 = [0, .90, .08, .84, .16, .89, .26, .82, .36, .88, .47, .84, .58, .90, .68, .83, .78, .89, .88, .85, 1, .90];
+  var ridge2 = [0, .96, .12, .91, .24, .95, .38, .90, .52, .96, .66, .91, .8, .95, .92, .92, 1, .95];
+  function drawMountains() {
+    drawRidge(ridge1, "#0a1e42", "rgba(190,220,255,.5)");
+    drawRidge(ridge2, "#06122c", "rgba(160,200,250,.35)");
+  }
+  function drawRidge(pts, fill, cap) {
+    ctx.beginPath();
+    ctx.moveTo(-4, H + 4);
+    for (var i = 0; i < pts.length; i += 2) ctx.lineTo(pts[i] * W, pts[i + 1] * H);
+    ctx.lineTo(W + 4, H + 4);
+    ctx.closePath();
+    ctx.fillStyle = fill; ctx.fill();
+    // snow caps on peaks (local minima in y)
+    ctx.strokeStyle = cap; ctx.lineWidth = 2; ctx.lineCap = "round";
+    for (i = 2; i < pts.length - 2; i += 2) {
+      if (pts[i + 1] < pts[i - 1] && pts[i + 1] < pts[i + 3]) {
+        var px = pts[i] * W, py = pts[i + 1] * H;
+        ctx.beginPath();
+        ctx.moveTo(px - W * 0.014, py + H * 0.014);
+        ctx.lineTo(px, py);
+        ctx.lineTo(px + W * 0.014, py + H * 0.014);
+        ctx.stroke();
+      }
+    }
+  }
+
+  /* ---------------- photo frames ---------------- */
+  function sceneSVG(kind) {
+    var bg = {
+      snowman: ["#123a6e", "#2b6cb8"], reindeer: ["#0d2b52", "#1d4e89"],
+      house: ["#2a1a4e", "#5b3a8e"], bauble: ["#5e1224", "#a1233f"],
+      tree: ["#0b3d2e", "#177a52"], moon: ["#101d4d", "#2c3f8f"]
+    }[kind];
+    var head = '<svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圣诞插画">'
+      + '<defs><linearGradient id="g' + kind + '" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0" stop-color="' + bg[0] + '"/><stop offset="1" stop-color="' + bg[1] + '"/></linearGradient></defs>'
+      + '<rect width="200" height="250" fill="url(#g' + kind + ')"/>'
+      + '<circle cx="28" cy="34" r="2" fill="#fff" opacity=".9"/><circle cx="168" cy="26" r="2.4" fill="#fff" opacity=".8"/>'
+      + '<circle cx="142" cy="58" r="1.6" fill="#fff" opacity=".7"/><circle cx="52" cy="72" r="1.6" fill="#fff" opacity=".7"/>'
+      + '<ellipse cx="100" cy="252" rx="130" ry="46" fill="#eef6ff"/>';
+    var body = "";
+    if (kind === "snowman") {
+      body = '<circle cx="100" cy="196" r="42" fill="#fff"/><circle cx="100" cy="138" r="30" fill="#fff"/>'
+        + '<rect x="76" y="86" width="48" height="10" rx="4" fill="#26324a"/><rect x="84" y="58" width="32" height="32" rx="4" fill="#26324a"/>'
+        + '<rect x="84" y="80" width="32" height="8" fill="#c62f3b"/>'
+        + '<circle cx="90" cy="132" r="3.4" fill="#26324a"/><circle cx="110" cy="132" r="3.4" fill="#26324a"/>'
+        + '<path d="M100 138 L126 144 L100 148 Z" fill="#f08c1e"/>'
+        + '<rect x="74" y="158" width="52" height="11" rx="5" fill="#c62f3b"/><rect x="112" y="166" width="12" height="30" rx="5" fill="#c62f3b"/>'
+        + '<circle cx="100" cy="188" r="4" fill="#26324a"/><circle cx="100" cy="206" r="4" fill="#26324a"/>'
+        + '<path d="M64 150 L34 128 M34 128 l-4 -12 M34 128 l12 -6" stroke="#7a4a26" stroke-width="5" stroke-linecap="round" fill="none"/>'
+        + '<path d="M136 150 L166 128 M166 128 l4 -12 M166 128 l-12 -6" stroke="#7a4a26" stroke-width="5" stroke-linecap="round" fill="none"/>';
+    } else if (kind === "reindeer") {
+      body = '<path d="M72 78 C56 58 50 40 54 22 M66 62 C54 58 44 48 42 36 M128 78 C144 58 150 40 146 22 M134 62 C146 58 156 48 158 36" stroke="#8a5a33" stroke-width="7" fill="none" stroke-linecap="round"/>'
+        + '<ellipse cx="100" cy="150" rx="46" ry="58" fill="#b07a45"/>'
+        + '<ellipse cx="52" cy="116" rx="18" ry="11" fill="#b07a45" transform="rotate(-30 52 116)"/>'
+        + '<ellipse cx="148" cy="116" rx="18" ry="11" fill="#b07a45" transform="rotate(30 148 116)"/>'
+        + '<ellipse cx="100" cy="178" rx="27" ry="22" fill="#e8c39a"/>'
+        + '<circle cx="82" cy="140" r="6" fill="#2b1c10"/><circle cx="118" cy="140" r="6" fill="#2b1c10"/>'
+        + '<circle cx="84" cy="138" r="2" fill="#fff"/><circle cx="120" cy="138" r="2" fill="#fff"/>'
+        + '<circle cx="100" cy="168" r="11" fill="#e0342f"/><circle cx="96" cy="164" r="3.4" fill="#ffb3ab"/>'
+        + '<path d="M88 190 Q100 198 112 190" stroke="#7a4a26" stroke-width="4" fill="none" stroke-linecap="round"/>'
+        + '<circle cx="66" cy="162" r="8" fill="#f2a0a0" opacity=".65"/><circle cx="134" cy="162" r="8" fill="#f2a0a0" opacity=".65"/>';
+    } else if (kind === "house") {
+      body = '<rect x="52" y="128" width="96" height="84" rx="6" fill="#9c5a2e"/>'
+        + '<path d="M40 132 L100 78 L160 132 Z" fill="#7a421e"/>'
+        + '<path d="M40 132 L100 78 L160 132 L148 132 L100 90 L52 132 Z" fill="#fff"/>'
+        + '<rect x="88" y="164" width="26" height="48" rx="12" fill="#5e3312"/>'
+        + '<circle cx="108" cy="188" r="3" fill="#ffd94d"/>'
+        + '<rect x="60" y="146" width="20" height="20" rx="3" fill="#ffd94d"/><rect x="122" y="146" width="20" height="20" rx="3" fill="#ffd94d"/>'
+        + '<path d="M70 146v20M60 156h20M132 146v20M122 156h20" stroke="#9c5a2e" stroke-width="3"/>'
+        + '<circle cx="62" cy="122" r="6" fill="#ff5252"/><circle cx="86" cy="106" r="6" fill="#ffd94d"/><circle cx="112" cy="106" r="6" fill="#5ff2e0"/><circle cx="136" cy="122" r="6" fill="#ff7ac8"/>'
+        + '<rect x="126" y="88" width="16" height="30" fill="#8a4a24"/><ellipse cx="134" cy="76" rx="9" ry="7" fill="#fff" opacity=".85"/><ellipse cx="140" cy="60" rx="12" ry="9" fill="#fff" opacity=".6"/>';
+    } else if (kind === "bauble") {
+      body = '<path d="M100 0 v52" stroke="#ffd94d" stroke-width="3"/>'
+        + '<rect x="86" y="50" width="28" height="16" rx="3" fill="#d99a26"/>'
+        + '<circle cx="100" cy="140" r="72" fill="#c62f3b"/>'
+        + '<path d="M34 116 Q100 148 166 116 L166 140 Q100 172 34 140 Z" fill="#ffd94d" opacity=".92"/>'
+        + '<circle cx="66" cy="128" r="5" fill="#fff"/><circle cx="100" cy="138" r="5" fill="#fff"/><circle cx="134" cy="128" r="5" fill="#fff"/>'
+        + '<path d="M100 176 l4 9 10 1 -7 7 2 10 -9 -5 -9 5 2 -10 -7 -7 10 -1 Z" fill="#ffe9a8"/>'
+        + '<ellipse cx="72" cy="104" rx="18" ry="26" fill="#fff" opacity=".28" transform="rotate(-18 72 104)"/>';
+    } else if (kind === "tree") {
+      body = '<path d="M100 34 L138 104 H62 Z" fill="#1e8a52"/><path d="M100 76 L150 156 H50 Z" fill="#177a46"/><path d="M100 122 L162 208 H38 Z" fill="#12603a"/>'
+        + '<rect x="90" y="206" width="20" height="22" fill="#7a4a26"/>'
+        + '<path d="M100 16 l4.6 10.4 11.4 1.2 -8.5 7.7 2.4 11.2 -9.9 -5.8 -9.9 5.8 2.4 -11.2 -8.5 -7.7 11.4 -1.2 Z" fill="#ffd94d"/>'
+        + '<circle cx="88" cy="92" r="6" fill="#ff5252"/><circle cx="114" cy="112" r="6" fill="#ffd94d"/><circle cx="76" cy="142" r="6" fill="#4da3ff"/>'
+        + '<circle cx="124" cy="150" r="6" fill="#ff7ac8"/><circle cx="96" cy="176" r="6" fill="#5ff2e0"/><circle cx="66" cy="188" r="6" fill="#ffd94d"/><circle cx="134" cy="190" r="6" fill="#ff5252"/>'
+        + '<path d="M66 108 Q100 128 134 106 M56 158 Q100 182 144 156" stroke="#fff3cf" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
+    } else {
+      body = '<path d="M138 38 a52 52 0 1 0 24 76 a42 42 0 1 1 -24 -76Z" fill="#ffe9a8"/>'
+        + '<path d="M52 62 l3 8 8 1 -6 6 1.6 8.4 L52 81 l-6.6 4.4 L47 77 l-6 -6 8 -1Z" fill="#fff3cf"/>'
+        + '<path d="M160 150 l2.4 6.4 6.6.8 -5 4.6 1.4 6.6 -5.4 -3.4 -5.4 3.4 1.4 -6.6 -5 -4.6 6.6 -.8Z" fill="#fff3cf"/>'
+        + '<path d="M30 218 L74 150 L118 218 Z" fill="#123f31"/><path d="M96 224 L146 142 L196 224 Z" fill="#0d3327"/>'
+        + '<path d="M74 150 l14 22 h-28Z" fill="#fff" opacity=".9"/><path d="M146 142 l15 24 h-30Z" fill="#fff" opacity=".9"/>'
+        + '<circle cx="66" cy="196" r="4.4" fill="#ff5252"/><circle cx="150" cy="192" r="4.4" fill="#ffd94d"/><circle cx="132" cy="206" r="4" fill="#ff7ac8"/>';
+    }
+    return head + body + "</svg>";
+  }
+
+  var frameKinds = ["snowman", "tree", "reindeer", "house", "bauble", "moon"];
+  var framesEl = document.getElementById("frames");
+  var frameObjs = [];
+  frameKinds.forEach(function (kind, idx) {
+    var btn = document.createElement("button");
+    btn.className = "frame";
+    btn.setAttribute("aria-label", "放大这张照片");
+    btn.innerHTML = '<div class="inner">' + sceneSVG(kind) + "</div>";
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      stopDemo(false);
+      showPhoto(idx);
+    });
+    framesEl.appendChild(btn);
+    frameObjs.push({
+      el: btn, kind: kind, imgURL: null,
+      angle: (idx / frameKinds.length) * Math.PI * 2,
+      yOff: -0.75 + idx * 0.3,              // spiral of heights around the tree
+      rMul: 1 + ((idx % 3) - 1) * 0.06
+    });
+  });
+
+  var frameAngle = 0;
+  function updateFrames(dt) {
+    // Frame orbit turns in sync with the tree / sphere: positions go
+    // through project(), so the auto-rotation (rotY) plus any drag or
+    // hand rotation carries the whole orbit along. frameAngle adds a
+    // modest extra drift in the same direction, for a total of
+    // ~0.34 rad/s around the tree (~18s a lap) and ~0.28 rad/s around
+    // the sphere (~22s a lap) — clearly moving, in step with the
+    // scene rather than whizzing around it.
+    if (!reduced) frameAngle += dt * (exploded ? 0.12 : 0.16);
+    // Orbit radius in world units, capped so frames stay on screen and,
+    // on phones, their centres clear the right-hand button column.
+    // Aggregated: orbit around the tree. Exploded: orbit just outside
+    // the sphere surface (SPH_R), capped to stay on screen / clear of
+    // the button column on phones.
+    var R = Math.min(1.95 + morph * 0.32, (W * (W < 640 ? 0.30 : 0.43)) / S);
+    for (var i = 0; i < frameObjs.length; i++) {
+      var f = frameObjs[i];
+      var a = f.angle + frameAngle;
+      var r = R * f.rMul;
+      var bob = Math.sin(time * 1.3 + i * 1.7) * 0.045;
+      project(Math.cos(a) * r, f.yOff + bob, Math.sin(a) * r, P);
+      // Front of the tree is negative z in project(): t = 1 in front of
+      // the tree, 0 directly behind it.
+      var t = Math.min(1, Math.max(0, (-P.z / r + 1) / 2));
+      var scale = (0.56 + 0.58 * t) * (0.92 + morph * 0.18);
+      f.sx = P.x; f.sy = P.y; f.front = t; // for pinch-to-open nearest frame
+      var tiltDeg = Math.cos(a + rotY) * 8;
+      f.el.style.transform = "translate(" + P.x + "px," + P.y + "px) translate(-50%,-50%) rotate(" + tiltDeg + "deg) scale(" + scale + ")";
+      // Behind the tree: smaller (scale above), faded, dimmed and soft,
+      // as if occluded by the branches; in front: full size and clear.
+      f.el.style.opacity = String(0.2 + 0.8 * Math.pow(t, 0.8));
+      f.el.style.filter = "brightness(" + (0.62 + 0.38 * t) + ") saturate(" + (0.7 + 0.3 * t) + ")"
+        + (t < 0.35 ? " blur(" + ((0.35 - t) * 3.4).toFixed(2) + "px)" : "");
+      f.el.style.zIndex = String(5 + Math.round(t * 10));
+      f.el.classList.toggle("behind", t < 0.22);
+    }
+  }
+
+  /* ---------------- photo popup ---------------- */
+  var photoPop = document.getElementById("photoPop");
+  var popInner = document.getElementById("popInner");
+  var popCaption = document.getElementById("popCaption");
+  var popTimer = null, popOpen = false, popIndex = 0;
+  function showPhoto(idx, autoHideMs) {
+    popOpen = true; popIndex = idx % frameObjs.length;
+    var f = frameObjs[idx % frameObjs.length];
+    popInner.innerHTML = f.imgURL ? '<img src="' + f.imgURL + '" alt="我的圣诞照片" />' : sceneSVG(f.kind);
+    var bless = document.getElementById("blessing").value.trim();
+    popCaption.textContent = bless || "圣诞快乐";
+    photoPop.classList.add("show");
+    if (popTimer) clearTimeout(popTimer);
+    if (autoHideMs) popTimer = setTimeout(hidePhoto, autoHideMs);
+  }
+  function hidePhoto() {
+    popOpen = false;
+    photoPop.classList.remove("show");
+    if (popTimer) { clearTimeout(popTimer); popTimer = null; }
+  }
+  photoPop.addEventListener("click", function () { stopDemo(false); hidePhoto(); });
+
+  /* ---------------- upload photos (local preview only) ---------------- */
+  var fileInput = document.getElementById("fileInput");
+  document.getElementById("photoBtn").addEventListener("click", function () { fileInput.click(); });
+  fileInput.addEventListener("change", function () {
+    var files = Array.prototype.slice.call(fileInput.files || []).filter(function (f) { return /^image\//.test(f.type); });
+    fileInput.value = "";
+    if (!files.length) return;
+    files.forEach(function (file, i) {
+      var f = frameObjs[i % frameObjs.length];
+      if (f.imgURL) URL.revokeObjectURL(f.imgURL);
+      f.imgURL = URL.createObjectURL(file);
+      f.el.querySelector(".inner").innerHTML = '<img src="' + f.imgURL + '" alt="我的圣诞照片" />';
+    });
+    toast("已换上你的照片，点相框放大看");
+    if (!exploded) setExploded(true);
+  });
+
+  /* ---------------- toast ---------------- */
+  var toastEl = document.getElementById("toast"), toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2600);
+  }
+
+  /* ---------------- controls ---------------- */
+  document.getElementById("burstBtn").addEventListener("click", function () {
+    stopDemo(false);
+    setExploded(!exploded);
+  });
+  var snowBtn = document.getElementById("snowBtn");
+  function syncSnowUI() { snowBtn.classList.toggle("off", !snowOn); }
+  function toggleSnow(silent) {
+    snowOn = !snowOn;
+    syncSnowUI();
+    if (!silent) toast(snowOn ? "飘雪开" : "飘雪关");
+    return snowOn;
+  }
+  syncSnowUI();
+  snowBtn.addEventListener("click", function () { toggleSnow(false); });
+  document.getElementById("themeBtn").addEventListener("click", function () {
+    cycleTheme(false);
+  });
+  document.getElementById("fireworkBtn").addEventListener("click", function () {
+    launchFireworks(5, false);
+  });
+  syncThemeUI();
+  document.getElementById("hideBtn").addEventListener("click", function () {
+    document.body.classList.add("ui-hidden");
+    toast("界面已隐藏，右下角小圆钮可恢复");
+  });
+  document.getElementById("restoreBtn").addEventListener("click", function () {
+    document.body.classList.remove("ui-hidden");
+  });
+
+  /* ---------------- auto demo loop ---------------- */
+  var demoOn = false, demoToken = 0;
+  var demoBtn = document.getElementById("demoBtn");
+  function wait(ms, token) {
+    return new Promise(function (res) { setTimeout(function () { res(token === demoToken); }, ms); });
+  }
+  function runDemo(token) {
+    var photoIdx = Math.floor(Math.random() * frameObjs.length);
+    function step() {
+      if (token !== demoToken) return;
+      hidePhoto();
+      setExploded(false);
+      wait(2600, token).then(function (ok) {
+        if (!ok) return;
+        setExploded(true);
+        launchFireworks(3, true);
+        return wait(2100, token);
+      }).then(function (ok) {
+        if (!ok) return;
+        showPhoto(photoIdx, 0);
+        return wait(3000, token);
+      }).then(function (ok) {
+        if (!ok) return;
+        hidePhoto();
+        photoIdx = (photoIdx + 1) % frameObjs.length;
+        return wait(700, token);
+      }).then(function (ok) {
+        if (!ok) return;
+        showPhoto(photoIdx, 0);
+        photoIdx = (photoIdx + 1) % frameObjs.length;
+        return wait(3000, token);
+      }).then(function (ok) {
+        if (!ok) return;
+        hidePhoto();
+        return wait(600, token);
+      }).then(function (ok) { if (ok) step(); });
+    }
+    step();
+  }
+  function stopDemo(notify) {
+    if (!demoOn) return;
+    demoOn = false; demoToken++;
+    demoBtn.classList.remove("active");
+    demoBtn.textContent = "▶ 自动演示";
+    if (notify) toast("自动演示已停");
+  }
+  demoBtn.addEventListener("click", function () {
+    if (demoOn) { stopDemo(true); hidePhoto(); return; }
+    demoOn = true;
+    if (typeof stopHand === "function") stopHand(false); // demo and held gestures would fight over morphTo
+    demoBtn.classList.add("active");
+    demoBtn.textContent = "■ 停止演示";
+    toast("自动演示中，适合录屏");
+    runDemo(++demoToken);
+  });
+
+  /* ---------------- hand gesture control (MediaPipe Hands, local only) ----------------
+     Open palm = explode, fist = aggregate and, while held, moving /
+     tilting the fist steers yaw + pitch + roll (hand nearer the
+     camera zooms). Pinch opens the nearest photo. With the thumb
+     tucked away, 1 finger cycles the colour theme, 2 toggle snow,
+     3 launch fireworks — finger-count poses are classified strictly
+     (exact finger pattern + tucked thumb + thumb far from the index
+     tip) so they cannot be confused with pinch, fist or open palm.
+     Frames are processed on
+     device by the MediaPipe wasm model; nothing is uploaded. Recognition
+     is throttled to ~15fps with the lite model so the particle render
+     stays smooth on phones. Touch / mouse control keeps working throughout.
+
+     Loading reliability: the whole library (hands.js + wasm + packed
+     assets + lite model, ~13MB on first use) is self-hosted under
+     assets/mediapipe/ so it loads from the same origin as this page —
+     no external CDN is needed. If the local copy somehow fails, the
+     loader falls back through public mirrors (npmmirror, jsDelivr
+     Fastly edge, unpkg), with locateFile following whichever source is
+     being tried, and the preview window reports exactly which stage
+     and file it got stuck on. */
+  var HAND_SOURCES = [
+    { name: "本地", base: "assets/mediapipe", initTimeout: 45000 },
+    { name: "国内镜像", base: "https://cdn.npmmirror.com/packages/@mediapipe/hands/0.4.1675469240/files", initTimeout: 30000 },
+    { name: "jsDelivr备用", base: "https://fastly.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240", initTimeout: 25000 },
+    { name: "unpkg", base: "https://unpkg.com/@mediapipe/hands@0.4.1675469240", initTimeout: 25000 }
+  ];
+  var handBtn = document.getElementById("handBtn");
+  var handPreview = document.getElementById("handPreview");
+  var handVideo = document.getElementById("handVideo");
+  var handCanvas = document.getElementById("handCanvas");
+  var handCtx = handCanvas.getContext("2d");
+  var handLabel = document.getElementById("handLabel");
+  var handDetail = document.getElementById("handDetail");
+  var handDot = document.getElementById("handDot");
+  var handOn = false, handToken = 0;
+  var handStream = null, handsInst = null, handLoopId = null;
+  var handBusy = false, lastSendAt = 0, sendFails = 0, gotResult = false;
+  var handLastFile = "", handSourceName = "";
+  var prevPalm = null, smoothPalm = null;
+  var baseScale = 0, baseZoom = 1, baseSamples = 0, lastHandAt = 0;
+  var gestureHold = "", gestureHoldCount = 0, gestureMiss = 0, gestureApplied = "";
+  var pinchHold = 0, pinchActive = false, pinchMiss = 0;
+  var openCloseLatch = false, openCloseArmed = true;
+  var fingerHoldPose = "", fingerHoldCount = 0, fingerLatchPose = "";
+  var fingerReleaseCount = 0, lastFingerActionAt = -10000, lastFingerLabel = "";
+  var fingerSilent = false; // self-test suppresses toasts
+  var HAND_LINKS = [
+    [0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],
+    [9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]
+  ];
+
+  function setHandLabel(text, state) {
+    if (handLabel.textContent !== text) handLabel.textContent = text;
+    handDot.className = state || "";
+  }
+  function setHandDetail(text) {
+    if (handDetail.textContent !== text) handDetail.textContent = text;
+  }
+  function errText(err) {
+    var msg = err && err.message ? err.message : String(err || "未知错误");
+    return msg.length > 140 ? msg.slice(0, 140) + "…" : msg;
+  }
+  function withTimeout(promise, ms, timeoutMsg) {
+    return new Promise(function (resolve, reject) {
+      var timer = setTimeout(function () { reject(new Error(timeoutMsg)); }, ms);
+      Promise.resolve(promise).then(
+        function (v) { clearTimeout(timer); resolve(v); },
+        function (e) { clearTimeout(timer); reject(e); }
+      );
+    });
+  }
+  function loadScriptOnce(src, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      var timer = setTimeout(function () { reject(new Error("脚本加载超时")); }, timeoutMs);
+      s.src = src;
+      s.onload = function () { clearTimeout(timer); resolve(); };
+      s.onerror = function () { clearTimeout(timer); reject(new Error("脚本加载失败（网络或拦截）")); };
+      document.head.appendChild(s);
+    });
+  }
+  // Stage 1: hands.js itself. Tries local first, then each mirror.
+  async function loadHandsScript(token) {
+    if (window.Hands) return;
+    var errors = [];
+    for (var i = 0; i < HAND_SOURCES.length; i++) {
+      var source = HAND_SOURCES[i];
+      if (token !== handToken) throw new Error("cancelled");
+      setHandLabel("正在加载识别脚本（" + source.name + "）…", "");
+      setHandDetail(source.base + "/hands.js");
+      try {
+        await loadScriptOnce(source.base + "/hands.js", source.name === "本地" ? 10000 : 8000);
+        if (window.Hands) return;
+        errors.push(source.name + "：脚本已下载但 Hands 未定义");
+      } catch (e) {
+        errors.push(source.name + "：" + errText(e));
+      }
+    }
+    var err = new Error(errors.join("；"));
+    err.stage = "脚本";
+    throw err;
+  }
+  function createHands(source) {
+    var inst = new window.Hands({
+      locateFile: function (file) {
+        handLastFile = file; // remembered for stuck-at diagnostics
+        return source.base + "/" + file;
+      }
+    });
+    inst.setOptions({
+      maxNumHands: 1, modelComplexity: 0,
+      minDetectionConfidence: 0.6, minTrackingConfidence: 0.5
+    });
+    // Ignore results from an instance abandoned during fallback.
+    inst.onResults(function (results) { if (handsInst === inst) onHandResults(results); });
+    return inst;
+  }
+  function waitVideoReady(token) {
+    return new Promise(function (resolve, reject) {
+      var started = Date.now();
+      (function poll() {
+        if (token !== handToken) { reject(new Error("cancelled")); return; }
+        if (handVideo.readyState >= 2 && handVideo.videoWidth > 0) { resolve(); return; }
+        if (Date.now() - started > 8000) { reject(new Error("摄像头画面迟迟未就绪")); return; }
+        setTimeout(poll, 120);
+      })();
+    });
+  }
+  // Stage 3: first send() pulls the wasm + packed assets + model from
+  // `source` and starts the graph; resolving means that source works
+  // end to end. The ticker shows elapsed time and the file being fetched.
+  async function initHandsFrom(source, token) {
+    handLastFile = "";
+    var inst = createHands(source);
+    handsInst = inst;
+    await waitVideoReady(token);
+    var started = Date.now();
+    setHandLabel("正在加载识别模型（" + source.name + "）…", "");
+    setHandDetail("首次约13MB，请稍候");
+    var ticker = setInterval(function () {
+      if (token !== handToken) return;
+      var sec = Math.round((Date.now() - started) / 1000);
+      setHandLabel("正在加载识别模型（" + source.name + "）… " + sec + "s", "");
+      setHandDetail("当前文件：" + (handLastFile || "准备中") + " · 首次约13MB");
+    }, 500);
+    try {
+      await withTimeout(
+        inst.send({ image: handVideo }),
+        source.initTimeout,
+        "初始化超时（" + Math.round(source.initTimeout / 1000) + "s）"
+      );
+    } finally {
+      clearInterval(ticker);
+    }
+    if (token !== handToken) throw new Error("cancelled");
+    return inst;
+  }
+  function disposeHandsInst() {
+    if (handsInst) { try { handsInst.close(); } catch (e) {} handsInst = null; }
+  }
+  function cleanupHand() {
+    if (handLoopId) { cancelAnimationFrame(handLoopId); handLoopId = null; }
+    if (handStream) { handStream.getTracks().forEach(function (t) { t.stop(); }); handStream = null; }
+    handVideo.srcObject = null;
+    disposeHandsInst();
+    handBusy = false; prevPalm = null; smoothPalm = null;
+    baseScale = 0; baseSamples = 0;
+    gestureHold = ""; gestureHoldCount = 0; gestureMiss = 0; gestureApplied = "";
+    pinchHold = 0; pinchActive = false; pinchMiss = 0;
+    openCloseLatch = false; openCloseArmed = true;
+    fingerHoldPose = ""; fingerHoldCount = 0; fingerLatchPose = "";
+    fingerReleaseCount = 0; lastFingerLabel = "";
+    handRollTarget = 0;
+    handCtx.clearRect(0, 0, handCanvas.width, handCanvas.height);
+  }
+  function failHand(toastMsg, labelMsg, detailMsg) {
+    handOn = false; handToken++;
+    cleanupHand();
+    handBtn.classList.remove("active");
+    handPreview.classList.add("show");
+    setHandLabel(labelMsg, "err");
+    setHandDetail(detailMsg || "");
+    toast(toastMsg);
+    // Keep the diagnosis on screen long enough to read / screenshot.
+    setTimeout(function () { if (!handOn) handPreview.classList.remove("show"); }, 20000);
+  }
+  function stopHand(notify) {
+    if (!handOn) return;
+    handOn = false; handToken++;
+    cleanupHand();
+    handBtn.classList.remove("active");
+    handPreview.classList.remove("show");
+    setHandDetail("");
+    if (notify) toast("手势控制已关，摄像头已释放");
+  }
+  async function startHand(token) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      failHand("当前环境打不开摄像头", "当前环境不支持摄像头，请用浏览器打开再试",
+        "阶段：摄像头 · mediaDevices 不可用（内嵌预览可能拦截摄像头）· 触摸控制仍可用");
+      return;
+    }
+    try {
+      // Stage 1: script (local copy first, mirrors as fallback).
+      await loadHandsScript(token);
+      if (token !== handToken) return;
+      // Stage 2: camera.
+      setHandLabel("正在打开摄像头，请允许权限", "");
+      setHandDetail("");
+      var stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
+        audio: false
+      });
+      if (token !== handToken) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      handStream = stream;
+      handVideo.srcObject = stream;
+      try { await handVideo.play(); } catch (e) {}
+      if (token !== handToken) return;
+      // Stage 3: wasm + model init, source by source until one works.
+      var attempts = [];
+      var ready = false;
+      for (var i = 0; i < HAND_SOURCES.length; i++) {
+        var source = HAND_SOURCES[i];
+        if (token !== handToken) return;
+        try {
+          await initHandsFrom(source, token);
+          handSourceName = source.name;
+          ready = true;
+          break;
+        } catch (e) {
+          if (token !== handToken || errText(e) === "cancelled") return;
+          attempts.push(source.name + "：卡在 " + (handLastFile || "初始化") + "（" + errText(e) + "）");
+          disposeHandsInst();
+          if (i < HAND_SOURCES.length - 1) {
+            setHandLabel("该来源失败，换下一个重试…", "");
+            setHandDetail(attempts[attempts.length - 1]);
+          }
+        }
+      }
+      if (!ready) {
+        failHand("识别库加载失败，看预览窗详情", "识别模型加载失败，点「手势」可重试",
+          "阶段：wasm/模型初始化 · " + attempts.join("；"));
+        return;
+      }
+      sendFails = 0; lastHandAt = performance.now();
+      setHandLabel("把手掌对准镜头", "ok");
+      setHandDetail(handSourceName === "本地" ? "识别库：本地自托管" : "识别库：" + handSourceName);
+      toast("张手爆散 · 握拳聚合旋转 · 1/2/3指有惊喜");
+      handLoopId = requestAnimationFrame(handLoop);
+    } catch (err) {
+      if (token !== handToken || errText(err) === "cancelled") return;
+      var name = err && err.name;
+      if (err && err.stage === "脚本") {
+        failHand("识别库加载失败，看预览窗详情", "识别脚本加载失败，点「手势」可重试",
+          "阶段：脚本 hands.js · " + errText(err));
+      } else if (name === "NotAllowedError" || name === "SecurityError") {
+        failHand("摄像头权限被拒绝", "摄像头权限被拒绝，请允许后点「手势」重试",
+          "阶段：摄像头 · " + name + "（内嵌预览被拦时，用浏览器打开本页再试）");
+      } else if (name === "NotFoundError" || name === "OverconstrainedError") {
+        failHand("没找到可用摄像头", "没找到可用摄像头，触摸 / 鼠标控制仍可用",
+          "阶段：摄像头 · " + name);
+      } else if (name === "NotReadableError") {
+        failHand("摄像头被其他应用占用", "摄像头被其他应用占用，关掉占用它的应用后再试",
+          "阶段：摄像头 · " + name);
+      } else {
+        failHand("手势启动失败，看预览窗详情", "手势启动失败，点「手势」可重试",
+          "阶段：启动 · " + (name ? name + " · " : "") + errText(err));
+      }
+    }
+  }
+  function handLoop(ts) {
+    if (!handOn) return;
+    handLoopId = requestAnimationFrame(handLoop);
+    if (handBusy || !handsInst || ts - lastSendAt < 66) return; // ~15fps recognition
+    if (handVideo.readyState < 2) return;
+    handBusy = true; lastSendAt = ts;
+    handsInst.send({ image: handVideo }).then(function () {
+      handBusy = false;
+      sendFails = 0;
+    }).catch(function (err) {
+      handBusy = false;
+      // Init already succeeded before this loop starts, so repeated
+      // failures here are a runtime problem, reported with specifics.
+      if (++sendFails >= 8 && handOn) {
+        failHand("识别运行失败，看预览窗详情", "识别运行失败，点「手势」可重试",
+          "阶段：识别运行（来源：" + (handSourceName || "未知") + "）· " + errText(err));
+      }
+    });
+  }
+  handBtn.addEventListener("click", function () {
+    if (handOn) { stopHand(true); return; }
+    handOn = true;
+    handBtn.classList.add("active");
+    handPreview.classList.add("show");
+    stopDemo(false);
+    hidePhoto();
+    startHand(++handToken);
+  });
+
+  function lmDist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+  function fingerExtended(lm, tip, pip) {
+    // Tip clearly farther from the wrist than the middle joint.
+    return lmDist(lm[tip], lm[0]) > lmDist(lm[pip], lm[0]) * 1.12;
+  }
+  function fingerStates(lm) {
+    return {
+      index: fingerExtended(lm, 8, 6),
+      middle: fingerExtended(lm, 12, 10),
+      ring: fingerExtended(lm, 16, 14),
+      pinky: fingerExtended(lm, 20, 18),
+      // Thumb: tip swung away from the pinky base.
+      thumb: lmDist(lm[4], lm[17]) > lmDist(lm[3], lm[17]) * 1.18
+    };
+  }
+  function countExtended(lm) {
+    var st = fingerStates(lm);
+    return (st.index ? 1 : 0) + (st.middle ? 1 : 0) + (st.ring ? 1 : 0)
+      + (st.pinky ? 1 : 0) + (st.thumb ? 1 : 0);
+  }
+  // One pose per frame, by priority, so the gestures can never fight:
+  //   pinch  thumb+index touching, other fingers extended
+  //   one    index only, thumb tucked, thumb far from index tip
+  //   two    index+middle, thumb tucked, thumb far from index tip
+  //   three  index+middle+ring, thumb tucked, thumb far from index
+  //   open   4+ extended (a 3-finger pose with thumb out lands here)
+  //   fist   all four fingers curled (thumb may rest anywhere)
+  // The tucked-thumb + distance rules are what separate 1/2/3 from
+  // pinch (thumb touching index) and from open palm (thumb out);
+  // requiring the exact finger pattern separates 1 from fist (index
+  // curled there) and 2/3 from each other.
+  function classifyHandPose(lm, scale) {
+    if (isPinchPose(lm, scale)) return "pinch";
+    var st = fingerStates(lm);
+    var count4 = (st.index ? 1 : 0) + (st.middle ? 1 : 0)
+      + (st.ring ? 1 : 0) + (st.pinky ? 1 : 0);
+    var ratio = scale ? lmDist(lm[4], lm[8]) / scale : 9;
+    if (!st.thumb && ratio > 0.55 && st.index) {
+      if (!st.middle && !st.ring && !st.pinky) return "one";
+      if (st.middle && !st.ring && !st.pinky) return "two";
+      if (st.middle && st.ring && !st.pinky && ratio > 0.6) return "three";
+    }
+    if (count4 + (st.thumb ? 1 : 0) >= 4) return "open";
+    if (count4 === 0) return "fist";
+    return "";
+  }
+  // Pinch = thumb tip (4) meets index tip (8), distance normalised by
+  // hand size (wrist -> middle knuckle) so it works near or far.
+  // The other three fingers must stay extended (>=2 of middle/ring/
+  // pinky read as extended), which separates a pinch from a fist —
+  // in a fist thumb and index are also close, but those fingers curl.
+  // Hysteresis: enter below 0.38, stay "held" until past 0.55, so a
+  // held pinch fires once and must be released before the next one.
+  function isPinchPose(lm, scale) {
+    if (!scale) return false;
+    var ratio = lmDist(lm[4], lm[8]) / scale;
+    var threshold = (pinchActive || pinchHold > 0) ? 0.55 : 0.38;
+    if (ratio >= threshold) return false;
+    var others = 0;
+    if (fingerExtended(lm, 12, 10)) others++;
+    if (fingerExtended(lm, 16, 14)) others++;
+    if (fingerExtended(lm, 20, 18)) others++;
+    return others >= 2;
+  }
+  function nearestFrameIndex(palm) {
+    // Palm position (mirrored, 0..1) mapped onto the screen; nearest
+    // visible frame centre wins (frames behind the tree are skipped).
+    var px = (palm ? palm.x : 0.5) * W, py = (palm ? palm.y : 0.5) * H;
+    var best = 0, bestScore = Infinity;
+    for (var i = 0; i < frameObjs.length; i++) {
+      var f = frameObjs[i];
+      if (typeof f.sx !== "number") continue;
+      if (typeof f.front === "number" && f.front < 0.22) continue;
+      var d = Math.hypot(f.sx - px, f.sy - py);
+      if (d < bestScore) { bestScore = d; best = i; }
+    }
+    return best;
+  }
+  function drawHandSkeleton(lm) {
+    var w = handVideo.clientWidth, h = handVideo.clientHeight;
+    if (!w || !h) return;
+    if (handCanvas.width !== w || handCanvas.height !== h) { handCanvas.width = w; handCanvas.height = h; }
+    handCtx.clearRect(0, 0, w, h);
+    if (!lm) return;
+    handCtx.strokeStyle = "rgba(255,217,77,.85)";
+    handCtx.lineWidth = 1.6; handCtx.lineCap = "round";
+    handCtx.beginPath();
+    for (var i = 0; i < HAND_LINKS.length; i++) {
+      var a = lm[HAND_LINKS[i][0]], b = lm[HAND_LINKS[i][1]];
+      handCtx.moveTo((1 - a.x) * w, a.y * h); // mirror to match the preview
+      handCtx.lineTo((1 - b.x) * w, b.y * h);
+    }
+    handCtx.stroke();
+    handCtx.fillStyle = "#fffdf2";
+    for (i = 0; i < lm.length; i++) {
+      handCtx.beginPath();
+      handCtx.arc((1 - lm[i].x) * w, lm[i].y * h, 2, 0, 6.29);
+      handCtx.fill();
+    }
+  }
+  // Level-triggered gesture -> particle state. A gesture confirmed on
+  // 2 recognition frames drives the tree to that state, and every
+  // further frame holding the same gesture re-asserts it — so if the
+  // tree is exploded (opening flourish, button, click) while a fist is
+  // recognised, aggregation is triggered, never skipped as "already
+  // handled". Re-assertion is safe because setExploded is idempotent
+  // by target and does not restart an in-flight morph. One or two
+  // neutral frames (ext flickering to 2-3 mid-fist) don't reset the
+  // hold count, so a slightly noisy fist still confirms.
+  // Returns true once the gesture is confirmed and morphTo matches it.
+  function applyHandGesture(gesture) {
+    if (!gesture) {
+      gestureMiss++;
+      if (gestureMiss > 6) {
+        gestureHold = ""; gestureHoldCount = 0; gestureApplied = "";
+      }
+      return false;
+    }
+    gestureMiss = 0;
+    if (gesture === gestureHold) gestureHoldCount++;
+    else { gestureHold = gesture; gestureHoldCount = 1; }
+    if (gestureHoldCount >= 2) {
+      setExploded(gesture === "open");
+      gestureApplied = gesture;
+      return true;
+    }
+    return gestureApplied === gesture;
+  }
+
+  // Pinch edge trigger, debounced over 2 frames and latched while
+  // held: pinch opens the frame nearest the palm, pinching again
+  // closes it. Returns "open:<idx>", "close", or "" (no edge).
+  function applyPinchGesture(isPinch, palm) {
+    if (!isPinch) {
+      pinchMiss++;
+      if (pinchMiss > 3) { pinchHold = 0; pinchActive = false; }
+      return "";
+    }
+    pinchMiss = 0;
+    if (pinchActive) return ""; // still holding the same pinch
+    pinchHold++;
+    if (pinchHold < 2) return "";
+    pinchActive = true; pinchHold = 0;
+    if (popOpen) {
+      hidePhoto();
+      // Releasing this pinch into an open palm must not explode the
+      // tree: block open-palm explode until the hand leaves "open".
+      openCloseLatch = true;
+      return "close";
+    }
+    var idx = nearestFrameIndex(palm);
+    showPhoto(idx, 0);
+    // Releasing the pinch naturally opens the hand; that same open
+    // palm must not instantly close the photo. Open-to-close only
+    // arms after the hand has left "open" once (a fresh张手）.
+    openCloseArmed = false;
+    return "open:" + idx;
+  }
+
+  // 1/2/3-finger actions are edge-triggered: the pose must hold for
+  // 3 recognition frames (~200ms), fires once, then stays latched
+  // until the hand leaves that pose for a few frames (or moves
+  // straight to a different finger count, which re-confirms). A
+  // 900ms cooldown absorbs flicker between neighbouring counts, so
+  // holding 1 finger never cycles themes repeatedly.
+  function applyFingerGesture(pose, allowFire) {
+    var names = { one: "1指", two: "2指", three: "3指" };
+    if (!names[pose]) {
+      fingerHoldPose = ""; fingerHoldCount = 0;
+      if (fingerLatchPose) {
+        fingerReleaseCount++;
+        if (fingerReleaseCount > 3) {
+          fingerLatchPose = ""; fingerReleaseCount = 0; lastFingerLabel = "";
+        }
+      }
+      return "";
+    }
+    fingerReleaseCount = 0;
+    if (pose === fingerLatchPose) {
+      fingerHoldPose = pose;
+      return lastFingerLabel;
+    }
+    if (pose === fingerHoldPose) fingerHoldCount++;
+    else { fingerHoldPose = pose; fingerHoldCount = 1; }
+    if (!allowFire) return names[pose] + " · 大图打开中，先关照片";
+    if (fingerHoldCount < 3) return "识别到" + names[pose] + "…";
+    var now = performance.now();
+    if (now - lastFingerActionAt < 900) return names[pose] + " · 稍等一下";
+    lastFingerActionAt = now;
+    fingerLatchPose = pose;
+    if (pose === "one") {
+      lastFingerLabel = "1指 · 主题：" + cycleTheme(fingerSilent);
+    } else if (pose === "two") {
+      lastFingerLabel = "2指 · 飘雪" + (toggleSnow(true) ? "开" : "关");
+    } else {
+      launchFireworks(5, true);
+      lastFingerLabel = "3指 · 烟花绽放";
+    }
+    return lastFingerLabel;
+  }
+
+  // Routes one recognition frame to pinch / photo / explode-aggregate
+  // and returns the preview label ("" = fall through to zoom / move /
+  // idle hints). Priority: pinch first (never explodes or aggregates),
+  // then, while the big photo is open, explode/aggregate are paused
+  // and only a fresh open palm (or another pinch) closes it.
+  function routeHandGesture(gesture, pinch, palm, pose) {
+    pose = pose || "";
+    if (pinch) {
+      gestureHold = ""; gestureHoldCount = 0;
+      fingerHoldPose = ""; fingerHoldCount = 0;
+      var action = applyPinchGesture(true, palm);
+      if (action.indexOf("open:") === 0) return "捏合 · 打开照片";
+      if (action === "close") return "捏合 · 关闭照片";
+      if (pinchActive) return popOpen ? "捏合 · 照片打开中" : "捏合中，松开再捏合";
+      return "识别到捏合…";
+    }
+    applyPinchGesture(false, palm); // track pinch release
+    if (popOpen) {
+      applyFingerGesture(pose, false); // finger actions pause with the photo
+      if (gesture !== "open") {
+        openCloseArmed = true;
+        gestureHold = ""; gestureHoldCount = 0;
+        return "大图打开中 · 捏合或张手关闭";
+      }
+      if (!openCloseArmed) return "大图打开中 · 捏合或张手关闭";
+      if (gesture === gestureHold) gestureHoldCount++;
+      else { gestureHold = gesture; gestureHoldCount = 1; }
+      if (gestureHoldCount >= 2) {
+        hidePhoto();
+        gestureHold = ""; gestureHoldCount = 0;
+        openCloseLatch = true; // held-open palm must not then explode
+        return "张手 · 关闭照片";
+      }
+      return "识别到张手…";
+    }
+    if (openCloseLatch) {
+      if (gesture === "open") return "大图已关 · 收手后继续手势";
+      openCloseLatch = false;
+    }
+    if (pose === "one" || pose === "two" || pose === "three") {
+      gestureHold = ""; gestureHoldCount = 0;
+      return applyFingerGesture(pose, true);
+    }
+    applyFingerGesture(pose, false); // track finger-pose release
+    var confirmed = applyHandGesture(gesture);
+    if (gesture === "open" && confirmed) {
+      return morph > 0.98 ? "张开手掌 · 已爆散" : "张开手掌 · 爆散中";
+    }
+    if (gesture === "fist" && confirmed) {
+      return morph < 0.02 ? "握拳 · 已聚合" : "握拳 · 聚合中";
+    }
+    if (gesture === "open") return "识别到张手…";
+    if (gesture === "fist") return "识别到握拳…";
+    return "";
+  }
+
+  // Self-test: simulate gesture switching and assert the morph target
+  // actually changes — including that holding a gesture does not
+  // restart the morph (the original bug). Runs once at startup
+  // (synchronously, state fully restored, nothing flashes) and can be
+  // re-run anytime from the console: __christmasGestureSelfTest()
+  function runGestureSelfTest() {
+    var saved = {
+      exploded: exploded, morph: morph, morphFrom: morphFrom,
+      morphTo: morphTo, morphStart: morphStart,
+      gestureHold: gestureHold, gestureHoldCount: gestureHoldCount,
+      gestureMiss: gestureMiss, gestureApplied: gestureApplied,
+      pinchHold: pinchHold, pinchActive: pinchActive, pinchMiss: pinchMiss,
+      openCloseLatch: openCloseLatch, openCloseArmed: openCloseArmed,
+      themeIndex: themeIndex, themeFrom: themeFrom,
+      themeBlendStart: themeBlendStart, themePulse: themePulse,
+      snowOn: snowOn,
+      fingerHoldPose: fingerHoldPose, fingerHoldCount: fingerHoldCount,
+      fingerLatchPose: fingerLatchPose,
+      fingerReleaseCount: fingerReleaseCount,
+      lastFingerActionAt: lastFingerActionAt,
+      lastFingerLabel: lastFingerLabel,
+      fireworks: fireworks.slice(), fireworkFlashes: fireworkFlashes.slice(),
+      pendingFireworks: pendingFireworks.slice(),
+      fireworkLaunchCount: fireworkLaunchCount,
+      handRollTarget: handRollTarget,
+      popOpen: popOpen, popIndex: popIndex,
+      frames: frameObjs.map(function (f) {
+        return { sx: f.sx, sy: f.sy, front: f.front };
+      })
+    };
+    var results = [];
+    function check(name, pass) { results.push({ name: name, pass: !!pass }); }
+    function resetGesture() {
+      gestureHold = ""; gestureHoldCount = 0; gestureMiss = 0; gestureApplied = "";
+    }
+    try {
+      // Exploded and settled -> fist must aggregate.
+      exploded = true; morph = 1; morphFrom = 1; morphTo = 1; resetGesture();
+      applyHandGesture("fist");
+      applyHandGesture("fist");
+      check("fist aggregates an exploded tree (morphTo 1 -> 0)",
+        morphTo === 0 && exploded === false);
+      // Holding the fist re-asserts every frame; it must not restart
+      // the morph timer. Backdate morphStart so a restart is visible.
+      morphStart = performance.now() - 500;
+      var fistStart = morphStart;
+      morph = 0.6; // mid-flight
+      applyHandGesture("fist"); applyHandGesture("fist"); applyHandGesture("fist");
+      check("holding fist does not restart morph",
+        morphStart === fistStart && morphTo === 0);
+      // Aggregated -> open palm must explode.
+      exploded = false; morph = 0; morphFrom = 0; morphTo = 0; resetGesture();
+      applyHandGesture("open");
+      applyHandGesture("open");
+      check("open palm explodes an aggregated tree (morphTo 0 -> 1)",
+        morphTo === 1 && exploded === true);
+      morphStart = performance.now() - 500;
+      var openStart = morphStart;
+      morph = 0.4;
+      applyHandGesture("open"); applyHandGesture("open");
+      check("holding open palm does not restart morph",
+        morphStart === openStart && morphTo === 1);
+      // Noisy fist: a neutral frame between fist frames still confirms.
+      exploded = true; morph = 1; morphFrom = 1; morphTo = 1; resetGesture();
+      applyHandGesture("fist"); applyHandGesture(""); applyHandGesture("fist");
+      check("fist with one neutral frame still aggregates", morphTo === 0);
+      // Fist recognised while tree was exploded by something else
+      // (button / click) after the gesture was already applied:
+      // level-triggering must re-aggregate, not skip.
+      exploded = true; morph = 1; morphFrom = 1; morphTo = 1;
+      applyHandGesture("fist");
+      check("held fist re-aggregates after external explode", morphTo === 0);
+
+      // --- exploded state is an irregular ellipsoid nebula ---
+      function nebDist(p) {
+        return Math.hypot(p.x, p.y - SPH_CY, p.z);
+      }
+      var dists = treeP.map(function (p) { return nebDist(p.s); });
+      var dMin = Math.min.apply(null, dists), dMax = Math.max.apply(null, dists);
+      check("nebula has inner core and ragged halo (not a thin shell)",
+        dMin < SPH_R * 0.55 && dMax > SPH_R * 1.22);
+      var meanX = 0, meanY = 0;
+      treeP.forEach(function (p) {
+        meanX += Math.abs(p.s.x); meanY += Math.abs(p.s.y - SPH_CY);
+      });
+      check("nebula is an ellipsoid, wider than tall",
+        meanX / treeP.length > (meanY / treeP.length) * 1.15);
+      var ornSizes = ornP.map(function (p) { return p.size; });
+      var giftSizes = gifts.map(function (g) { return g.size; });
+      check("ornament and gift sizes vary widely",
+        Math.max.apply(null, ornSizes) > Math.min.apply(null, ornSizes) * 2.4 &&
+        Math.max.apply(null, giftSizes) > Math.min.apply(null, giftSizes) * 2.2);
+      check("light strip coils inside the nebula centre",
+        spiralP.every(function (p) {
+          return Math.hypot(p.sx, p.sy - SPH_CY, p.sz) < SPH_R * 1.15;
+        }) && spiralP.some(function (p) {
+          return Math.hypot(p.sx, p.sy - SPH_CY, p.sz) > SPH_R * 0.55;
+        }));
+      check("bells, canes and stockings orbit the scene",
+        trinkets.length === 9 &&
+        trinkets.some(function (t) { return t.kind === "bell"; }) &&
+        trinkets.some(function (t) { return t.kind === "cane"; }) &&
+        trinkets.some(function (t) { return t.kind === "stocking"; }));
+
+      // --- pinch: pose detection separates pinch from fist ---
+      function fakeHand(othersExtended) {
+        var lm = [];
+        for (var i = 0; i < 21; i++) lm.push({ x: 0.5, y: 0.9 });
+        lm[0] = { x: 0.5, y: 0.9 };            // wrist
+        lm[9] = { x: 0.5, y: 0.6 };            // middle knuckle (scale 0.3)
+        lm[4] = { x: 0.48, y: 0.45 };          // thumb tip
+        lm[8] = { x: 0.50, y: 0.45 };          // index tip, touching thumb
+        var pairs = [[12, 10], [16, 14], [20, 18]];
+        pairs.forEach(function (pr, k) {
+          if (othersExtended) {
+            lm[pr[1]] = { x: 0.44 + k * 0.06, y: 0.48 };
+            lm[pr[0]] = { x: 0.44 + k * 0.06, y: 0.26 };
+          } else {
+            lm[pr[1]] = { x: 0.44 + k * 0.06, y: 0.58 };
+            lm[pr[0]] = { x: 0.44 + k * 0.06, y: 0.66 }; // curled
+          }
+        });
+        return lm;
+      }
+      pinchHold = 0; pinchActive = false; pinchMiss = 0;
+      check("pinch pose detected (thumb+index close, others extended)",
+        isPinchPose(fakeHand(true), 0.3) === true);
+      check("fist is not a pinch (others curled)",
+        isPinchPose(fakeHand(false), 0.3) === false);
+
+      // --- pinch opens nearest frame, pauses explode/aggregate ---
+      frameObjs.forEach(function (f, i) {
+        f.sx = (i + 1) * W / 7; f.sy = H / 2; f.front = 1;
+      });
+      hidePhoto();
+      exploded = false; morph = 0; morphFrom = 0; morphTo = 0; resetGesture();
+      pinchHold = 0; pinchActive = false; pinchMiss = 0;
+      openCloseLatch = false; openCloseArmed = true;
+      var palmNear3 = { x: 4 / 7, y: 0.5 }; // nearest frame index 3
+      routeHandGesture("", true, palmNear3);
+      var pinchLabel = routeHandGesture("", true, palmNear3);
+      check("pinch opens nearest frame photo",
+        popOpen === true && popIndex === 3 && pinchLabel.indexOf("打开照片") >= 0);
+      routeHandGesture("", true, palmNear3); // held pinch: no re-toggle
+      check("held pinch does not toggle photo", popOpen === true);
+      // Releasing the pinch into an open palm must not close it yet.
+      routeHandGesture("open", false, palmNear3);
+      routeHandGesture("open", false, palmNear3);
+      check("pinch release into open palm keeps photo open", popOpen === true);
+      // Fist while photo open: aggregate paused.
+      exploded = true; morph = 1; morphFrom = 1; morphTo = 1;
+      routeHandGesture("fist", false, palmNear3);
+      routeHandGesture("fist", false, palmNear3);
+      routeHandGesture("fist", false, palmNear3);
+      check("fist paused while photo open (morphTo stays 1)", morphTo === 1);
+      // Fresh open palm (after neutral) closes; held open then must
+      // not explode the tree.
+      routeHandGesture("", false, palmNear3);
+      exploded = false; morph = 0; morphFrom = 0; morphTo = 0;
+      routeHandGesture("open", false, palmNear3);
+      routeHandGesture("open", false, palmNear3);
+      check("fresh open palm closes photo", popOpen === false);
+      routeHandGesture("open", false, palmNear3);
+      routeHandGesture("open", false, palmNear3);
+      check("held open after close does not explode", morphTo === 0);
+      routeHandGesture("", false, palmNear3);
+      routeHandGesture("open", false, palmNear3);
+      routeHandGesture("open", false, palmNear3);
+      check("open after neutral explodes again", morphTo === 1);
+      // Pinch again closes: open by pinch, release, pinch again.
+      hidePhoto(); resetGesture();
+      pinchHold = 0; pinchActive = false; pinchMiss = 0; openCloseLatch = false;
+      routeHandGesture("", true, palmNear3);
+      routeHandGesture("", true, palmNear3);
+      for (var r = 0; r < 5; r++) routeHandGesture("", false, palmNear3);
+      routeHandGesture("", true, palmNear3);
+      routeHandGesture("", true, palmNear3);
+      check("second pinch closes photo", popOpen === false);
+
+      // --- finger-count poses: strict patterns, no cross-trigger ---
+      function fakePose(index, middle, ring, pinky, thumb) {
+        var lm = [];
+        for (var i = 0; i < 21; i++) lm.push({ x: 0.5, y: 0.9 });
+        lm[0] = { x: 0.5, y: 0.9 };            // wrist
+        var bases = [5, 9, 13, 17], pips = [6, 10, 14, 18], tips = [8, 12, 16, 20];
+        var exts = [index, middle, ring, pinky];
+        bases.forEach(function (b, k) {
+          var x = 0.38 + k * 0.08;
+          lm[b] = { x: x, y: 0.6 };
+          if (exts[k]) {
+            lm[pips[k]] = { x: x, y: 0.46 };
+            lm[tips[k]] = { x: x, y: 0.24 };
+          } else {
+            lm[pips[k]] = { x: x, y: 0.55 };
+            lm[tips[k]] = { x: x, y: 0.68 };   // curled into the palm
+          }
+        });
+        if (thumb) { lm[3] = { x: 0.3, y: 0.62 }; lm[4] = { x: 0.16, y: 0.52 }; }
+        else { lm[3] = { x: 0.44, y: 0.7 }; lm[4] = { x: 0.52, y: 0.64 }; }
+        return lm;
+      }
+      pinchHold = 0; pinchActive = false; pinchMiss = 0;
+      check("1 finger (thumb tucked) classifies as one, not fist",
+        classifyHandPose(fakePose(true, false, false, false, false), 0.3) === "one");
+      check("2 fingers classify as two",
+        classifyHandPose(fakePose(true, true, false, false, false), 0.3) === "two");
+      check("3 fingers classify as three, not open",
+        classifyHandPose(fakePose(true, true, true, false, false), 0.3) === "three");
+      check("3 fingers with thumb out is open palm, not three",
+        classifyHandPose(fakePose(true, true, true, false, true), 0.3) === "open");
+      check("all fingers curled is fist even with thumb out",
+        classifyHandPose(fakePose(false, false, false, false, true), 0.3) === "fist");
+      check("open palm classifies as open",
+        classifyHandPose(fakePose(true, true, true, true, true), 0.3) === "open");
+      var pinchThree = fakePose(true, true, true, false, false);
+      pinchThree[4] = { x: 0.4, y: 0.26 };     // thumb tip on index tip
+      pinchThree[3] = { x: 0.34, y: 0.4 };
+      check("thumb touching index with 3 up is pinch, not three",
+        classifyHandPose(pinchThree, 0.3) === "pinch");
+
+      // --- finger actions fire once per hold, then latch ---
+      hidePhoto(); resetGesture();
+      pinchHold = 0; pinchActive = false; pinchMiss = 0;
+      openCloseLatch = false; fingerSilent = true;
+      function resetFinger() {
+        fingerHoldPose = ""; fingerHoldCount = 0; fingerLatchPose = "";
+        fingerReleaseCount = 0; lastFingerActionAt = -10000; lastFingerLabel = "";
+      }
+      resetFinger();
+      var themeBefore = themeIndex;
+      routeHandGesture("", false, palmNear3, "one");
+      routeHandGesture("", false, palmNear3, "one");
+      var oneLabel = routeHandGesture("", false, palmNear3, "one");
+      check("1 finger cycles theme once",
+        themeIndex === (themeBefore + 1) % THEMES.length
+        && oneLabel.indexOf("主题") >= 0);
+      routeHandGesture("", false, palmNear3, "one");
+      routeHandGesture("", false, palmNear3, "one");
+      check("holding 1 finger does not cycle again",
+        themeIndex === (themeBefore + 1) % THEMES.length);
+      themeBlendStart = performance.now() - 1000; // settle the blend
+      check("theme palette actually recolours particles",
+        roleColor("foliage", 3) !== mixRgb(
+          THEMES[themeBefore].rgb.foliage[3],
+          THEMES[themeBefore].rgb.foliage[3], 1) || THEMES.length < 2);
+      resetFinger();
+      var snowBefore = snowOn;
+      routeHandGesture("", false, palmNear3, "two");
+      routeHandGesture("", false, palmNear3, "two");
+      routeHandGesture("", false, palmNear3, "two");
+      check("2 fingers toggle snow once", snowOn === !snowBefore);
+      routeHandGesture("", false, palmNear3, "two");
+      check("holding 2 fingers does not toggle back", snowOn === !snowBefore);
+      resetFinger();
+      var launchBefore = fireworkLaunchCount;
+      routeHandGesture("", false, palmNear3, "three");
+      routeHandGesture("", false, palmNear3, "three");
+      var threeLabel = routeHandGesture("", false, palmNear3, "three");
+      check("3 fingers launch multi-layer fireworks",
+        fireworkLaunchCount === launchBefore + 1
+        && pendingFireworks.length >= 5
+        && threeLabel.indexOf("烟花") >= 0);
+      routeHandGesture("", false, palmNear3, "three");
+      check("holding 3 fingers does not relaunch",
+        fireworkLaunchCount === launchBefore + 1);
+      // Phyllotaxis + glow coverage of the rebuilt tree.
+      check("tree is dense and spark particles carry bloom glow",
+        treeP.length >= 3600
+        && treeP.some(function (q) { return q.glow && q.role === "spark"; })
+        && treeP.every(function (q) { return !!q.role; }));
+    } finally {
+      exploded = saved.exploded; morph = saved.morph;
+      morphFrom = saved.morphFrom; morphTo = saved.morphTo;
+      morphStart = saved.morphStart;
+      gestureHold = saved.gestureHold;
+      gestureHoldCount = saved.gestureHoldCount;
+      gestureMiss = saved.gestureMiss;
+      gestureApplied = saved.gestureApplied;
+      pinchHold = saved.pinchHold; pinchActive = saved.pinchActive;
+      pinchMiss = saved.pinchMiss;
+      openCloseLatch = saved.openCloseLatch;
+      openCloseArmed = saved.openCloseArmed;
+      themeIndex = saved.themeIndex; themeFrom = saved.themeFrom;
+      themeBlendStart = saved.themeBlendStart; themePulse = saved.themePulse;
+      buildGlowSprite(); syncThemeUI();
+      snowOn = saved.snowOn; syncSnowUI();
+      fingerHoldPose = saved.fingerHoldPose;
+      fingerHoldCount = saved.fingerHoldCount;
+      fingerLatchPose = saved.fingerLatchPose;
+      fingerReleaseCount = saved.fingerReleaseCount;
+      lastFingerActionAt = saved.lastFingerActionAt;
+      lastFingerLabel = saved.lastFingerLabel;
+      fingerSilent = false;
+      fireworks = saved.fireworks; fireworkFlashes = saved.fireworkFlashes;
+      pendingFireworks = saved.pendingFireworks;
+      fireworkLaunchCount = saved.fireworkLaunchCount;
+      handRollTarget = saved.handRollTarget;
+      frameObjs.forEach(function (f, i) {
+        f.sx = saved.frames[i].sx; f.sy = saved.frames[i].sy;
+        f.front = saved.frames[i].front;
+      });
+      if (saved.popOpen) showPhoto(saved.popIndex, 0); else hidePhoto();
+      syncBurstUI();
+    }
+    var ok = results.every(function (r) { return r.pass; });
+    if (window.console) {
+      (ok ? console.info : console.error)(
+        "[gesture-self-test] " + (ok ? "PASS" : "FAIL"), results);
+    }
+    return { ok: ok, results: results };
+  }
+  window.__christmasGestureSelfTest = runGestureSelfTest;
+
+  function onHandResults(results) {
+    if (!handOn) return;
+    gotResult = true;
+    var lm = results.multiHandLandmarks && results.multiHandLandmarks[0];
+    drawHandSkeleton(lm || null);
+    var now = performance.now();
+    if (!lm) {
+      prevPalm = null; smoothPalm = null;
+      gestureHold = ""; gestureHoldCount = 0; gestureMiss = 0; gestureApplied = "";
+      pinchHold = 0; pinchActive = false; pinchMiss = 0; openCloseLatch = false;
+      fingerHoldPose = ""; fingerHoldCount = 0;
+      handRollTarget = 0;
+      if (now - lastHandAt > 900) {
+        fingerLatchPose = ""; fingerReleaseCount = 0; lastFingerLabel = "";
+      }
+      if (now - lastHandAt > 1200) { baseScale = 0; baseSamples = 0; }
+      setHandLabel("把手掌对准镜头", "");
+      return;
+    }
+    lastHandAt = now;
+
+    // Classify the pose first: movement gains depend on it. A held
+    // fist is the steering grip — tighter smoothing (less lag),
+    // higher yaw/pitch gain, smaller deadzone, stronger inertia —
+    // while other poses keep the gentler tracking.
+    var scale = lmDist(lm[0], lm[9]);
+    var pose = classifyHandPose(lm, scale);
+    var isFist = pose === "fist";
+
+    // Palm centre (mirrored, so moving your hand right rotates right).
+    var px = 0, py = 0, idx = [0, 5, 9, 13, 17], i;
+    for (i = 0; i < idx.length; i++) { px += lm[idx[i]].x; py += lm[idx[i]].y; }
+    px = 1 - px / idx.length; py = py / idx.length;
+    if (!smoothPalm) smoothPalm = { x: px, y: py };
+    var smoothK = isFist ? 0.68 : 0.45;
+    smoothPalm.x += (px - smoothPalm.x) * smoothK;
+    smoothPalm.y += (py - smoothPalm.y) * smoothK;
+
+    var speed = 0;
+    if (prevPalm) {
+      var dx = smoothPalm.x - prevPalm.x, dy = smoothPalm.y - prevPalm.y;
+      speed = Math.hypot(dx, dy);
+      var dead = isFist ? 0.0008 : 0.0015;
+      if (Math.abs(dx) > dead) {
+        rotY += dx * (isFist ? 6.8 : 4.2);
+        rotVel = dx * (isFist ? 0.5 : 0.3);
+      }
+      if (Math.abs(dy) > dead) {
+        tilt = Math.min(0.6, Math.max(-0.12, tilt + dy * (isFist ? 1.7 : 1.1)));
+      }
+    }
+    prevPalm = { x: smoothPalm.x, y: smoothPalm.y };
+
+    // Fist roll: wrist -> middle-knuckle direction (mirrored) leans
+    // the whole scene; releasing the fist eases it back upright.
+    if (isFist) {
+      var roll = Math.atan2(lm[0].x - lm[9].x, lm[0].y - lm[9].y);
+      handRollTarget = Math.max(-0.5, Math.min(0.5, roll)) * 0.45;
+    } else {
+      handRollTarget = 0;
+    }
+
+    // Zoom from hand size: calibrate on the first frames after the hand
+    // appears, then nearer = bigger. Wrist-to-middle-knuckle is stable
+    // whether the palm is open or a fist.
+    var zooming = 0;
+    if (baseSamples < 8) {
+      if (baseSamples === 0) { baseScale = scale; baseZoom = zoom; }
+      else baseScale += (scale - baseScale) / (baseSamples + 1);
+      baseSamples++;
+    } else if (baseScale > 0) {
+      var ratio = scale / baseScale;
+      if (ratio > 1.08 || ratio < 0.92) {
+        var target = Math.min(1.9, Math.max(0.6, baseZoom * Math.pow(ratio, 1.6)));
+        zoom += (target - zoom) * 0.15;
+        zooming = ratio > 1.25 ? 1 : ratio < 0.8 ? -1 : 0;
+      }
+    }
+
+    // Pinch / finger-count / open palm / fist, routed by priority.
+    // The label only claims an action once the router has actually
+    // driven the scene to that state, so the preview text and the
+    // scene can never disagree.
+    var gesture = pose === "open" ? "open" : pose === "fist" ? "fist" : "";
+    var pinch = pose === "pinch";
+    var routed = routeHandGesture(gesture, pinch, smoothPalm, pose);
+    if (isFist && speed > 0.012 && morph < 0.02 && !popOpen) {
+      setHandLabel("握拳移动 · 旋转视角", "ok");
+    }
+    else if (routed) setHandLabel(routed, "ok");
+    else if (zooming > 0) setHandLabel("手靠近镜头 · 放大", "ok");
+    else if (zooming < 0) setHandLabel("手远离镜头 · 缩小", "ok");
+    else if (speed > 0.012) setHandLabel("移动手掌 · 旋转视角", "ok");
+    else setHandLabel("张手爆散 · 握拳聚合移动旋转", "ok");
+  }
+
+  /* ---------------- pointer: click toggle / drag rotate / pinch zoom ---------------- */
+  var pointers = new Map();
+  var dragging = false, dragMoved = 0, lastX = 0, lastY = 0, downTime = 0, pinchDist = 0;
+  canvas.addEventListener("pointerdown", function (e) {
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) {
+      dragging = true; dragMoved = 0; lastX = e.clientX; lastY = e.clientY; downTime = performance.now();
+      canvas.classList.add("dragging");
+    } else if (pointers.size === 2) {
+      var pts = Array.from(pointers.values());
+      pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      dragMoved = 999;
+    }
+  });
+  canvas.addEventListener("pointermove", function (e) {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2) {
+      var pts = Array.from(pointers.values());
+      var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (pinchDist > 0) zoom = Math.min(1.9, Math.max(0.6, zoom * d / pinchDist));
+      pinchDist = d;
+      return;
+    }
+    if (!dragging) return;
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    dragMoved += Math.abs(dx) + Math.abs(dy);
+    if (dragMoved > 6) {
+      rotY += dx * 0.008;
+      rotVel = dx * 0.0009;
+      tilt = Math.min(0.6, Math.max(-0.12, tilt + dy * 0.003));
+    }
+  });
+  function endPointer(e) {
+    var wasSingle = pointers.size === 1;
+    pointers.delete(e.pointerId);
+    if (pointers.size === 0) {
+      canvas.classList.remove("dragging");
+      if (wasSingle && dragging && dragMoved <= 6 && performance.now() - downTime < 450) {
+        stopDemo(false);
+        hidePhoto();
+        setExploded(!exploded);
+      }
+      dragging = false;
+    }
+  }
+  canvas.addEventListener("pointerup", endPointer);
+  canvas.addEventListener("pointercancel", endPointer);
+  canvas.addEventListener("wheel", function (e) {
+    e.preventDefault();
+    zoom = Math.min(1.9, Math.max(0.6, zoom * (e.deltaY < 0 ? 1.08 : 0.93)));
+  }, { passive: false });
+
+  /* ---------------- countdown to Dec 25 ---------------- */
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function tickCountdown() {
+    var now = new Date();
+    var year = now.getFullYear();
+    var target = new Date(year, 11, 25, 0, 0, 0);
+    var label = document.getElementById("countLabel");
+    if (now.getMonth() === 11 && now.getDate() === 25) {
+      label.textContent = "今天就是圣诞节";
+      document.getElementById("cdD").textContent = "00";
+      document.getElementById("cdH").textContent = "00";
+      document.getElementById("cdM").textContent = "00";
+      document.getElementById("cdS").textContent = "00";
+      return;
+    }
+    if (now > target) target = new Date(year + 1, 11, 25, 0, 0, 0);
+    var diff = Math.max(0, target - now);
+    var d = Math.floor(diff / 86400000);
+    var h = Math.floor(diff % 86400000 / 3600000);
+    var m = Math.floor(diff % 3600000 / 60000);
+    var s = Math.floor(diff % 60000 / 1000);
+    document.getElementById("cdD").textContent = pad(d);
+    document.getElementById("cdH").textContent = pad(h);
+    document.getElementById("cdM").textContent = pad(m);
+    document.getElementById("cdS").textContent = pad(s);
+  }
+  tickCountdown();
+  setInterval(tickCountdown, 1000);
+
+  /* blessing input: Enter to blur */
+  var blessing = document.getElementById("blessing");
+  blessing.addEventListener("keydown", function (e) { if (e.key === "Enter") blessing.blur(); });
+
+  /* ---------------- init ---------------- */
+  resize();
+  buildParticles();
+  var resizeTimer = null;
+  window.addEventListener("resize", function () {
+    resize();
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(buildParticles, 250);
+  });
+  requestAnimationFrame(frame);
+  runGestureSelfTest(); // asserts fist/open really flip morphTo; restores state
+
+  // opening flourish: explode once shortly after load, then come back together
+  if (!reduced) {
+    setTimeout(function () { if (!demoOn && !handOn) setExploded(true); }, 2200);
+    setTimeout(function () { if (!demoOn && !handOn && exploded) setExploded(false); }, 6400);
+  }
+})();
+</script>
+</body>
+</html>

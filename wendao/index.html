@@ -1371,7 +1371,7 @@ h += '<div style="font-family:\'Songti SC\',STSong,serif;font-size:22px;font-wei
 h += '<div style="font-size:12px;color:' + C.muted + ';margin-top:2px">天元历' + year + '年 · 第' + (g.month % 12 + 1) + '月' + (g.rebirths? ' · 第' + (g.rebirths + 1) + '世': '') + '</div></div>';
 h += '<div style="position:relative;flex:0 0 auto"><button data-act="menuToggle" style="' + C.btn + ';width:auto;padding:6px 14px;font-size:14px;border-radius:999px">≡ 菜单</button>' +
 (app.extra.menuView? '<div style="position:absolute;right:0;top:42px;z-index:40;background:#1E2220;border:1px solid rgba(199,160,89,.4);border-radius:12px;padding:6px;min-width:140px;box-shadow:0 12px 32px rgba(0,0,0,.6)">' +
-'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.10</button>' +
+'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.11</button>' +
 '<button data-act="help" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">玩法说明</button>' +
 '<button data-act="restart" style="display:block;width:100%;background:none;border:0;color:#c96a6a;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">重开</button></div>': '') + '</div></div>';
 var ratio = Math.min(100, Math.round(g.cult / st.need * 100));
@@ -1392,7 +1392,13 @@ h += '<div data-act="guideTap" style="border:1px dashed rgba(94,156,118,.55);bac
 '　弟子 ' + app.extra.disciples + '人　坊市行情 ×' + app.extra.trend + '</div></div>';
 h += '<div style="font-size:11px;color:#5c665f;letter-spacing:3px;margin:12px 0 4px">[ 修仙随记 ]</div>' +
 '<div id="wd-log" style="background:#141716;color:#D8DCD9;border:1px solid rgba(199,160,89,.14);border-radius:14px;padding:12px 14px 22px;flex:1;min-height:140px;overflow-y:auto;font-size:13px;line-height:1.8;box-shadow:inset 0 2px 12px rgba(0,0,0,.65);-webkit-mask-image:linear-gradient(to bottom,transparent 0,black 14%,black 78%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,black 14%,black 78%,transparent 100%)">' +
-g.log.map(function (e, i) { var last = i === g.log.length - 1; return '<p style="margin:0 0 14px' + (last? ';background:rgba(199,160,89,.07);border-left:2px solid #C7A059;padding:4px 8px;border-radius:0 8px 8px 0': '') + '">' + colorizeLog(e) + '</p>';}).join('') + '</div>';
+g.log.map(function (e, i) { var last = i === g.log.length - 1;
+var ts = (e.match(/^【[^】]*月·[初中末]】/) || [''])[0];
+var prevTs = i? ((g.log[i-1].match(/^【[^】]*月·[初中末]】/) || [''])[0]): '';
+if (ts && ts === prevTs && !last) e = e.slice(ts.length); return '<p style="margin:0 0 14px' + (last? ';background:rgba(199,160,89,.07);border-left:2px solid #C7A059;padding:6px 10px;border-radius:0 8px 8px 0;margin-top:4px': '') + '">' + colorizeLog(e) + '</p>';}).join('') + '</div>' +
+'<div style="display:flex;gap:6px;margin-top:8px;overflow-x:auto">' +
+[['meditate','打坐'],['exploreView','探索'],['farm','打理灵田'],['retreat','闭关']].map(function (a) { return '<button data-act="action" data-arg="' + a[0] + '" style="' + C.btn + ';flex:1;padding:9px 4px;font-size:13px;white-space:nowrap;border-radius:999px">' + a[1] + '</button>';}).join('') +
+'<button data-act="sheetOpen" style="' + C.btn + ';flex:1;padding:9px 4px;font-size:13px;white-space:nowrap;border-radius:999px;color:#e8cf8f;border:1px solid rgba(199,160,89,.5)">更多▾</button></div>';
 }
 
 if (app.tab === 'main' && app.extra.actionSheet) {
@@ -1613,8 +1619,8 @@ modalBtn('marketDeal', null, '确认' + (side === 'sell' ? '出售' : '购买') 
 
 if (app.tab !== 'main') h += '</div></div></div>';
 if (!app.extra.sectView) {
-h += '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:6px;margin-top:12px">';
-[['main', '日志'], ['action', '行动'], ['build', '洞府'], ['market', '坊市'], ['bag', '功法']].forEach(function (t) {
+h += '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-top:12px">';
+[['main', '日志'], ['build', '洞府'], ['market', '坊市'], ['bag', '功法']].forEach(function (t) {
 h += '<button data-act="tab" data-arg="' + t[0] + '" style="' + C.btn + (app.tab === t[0]? ';background:#3f7d6b;border-color:#3f7d6b;color:#fff': '') + '">' + t[1] + '</button>';
 });
 h += '</div>';
@@ -2011,6 +2017,7 @@ save(); toast(r.msg);
 }
 else if (act === 'goHome') { app.tab = 'main'; app.extra.actionSheet = false; save(); }
 else if (act === 'menuToggle') { ensureExtra(); app.extra.menuView = !app.extra.menuView; save(); }
+else if (act === 'sheetOpen') { app.extra.actionSheet = true; save(); }
 else if (act === 'sheetClose') { app.extra.actionSheet = false; save(); }
 else if (act === 'tab') { ensureExtra(); if (arg === 'action') { app.tab = 'main'; app.extra.actionSheet = !app.extra.actionSheet; } else if (arg === 'main') { app.tab = 'main'; app.extra.actionSheet = false; } else { if (arg!== 'market') app.extra.marketTrip = false; app.tab = arg; app.extra.actionSheet = false; } save();}
  else if (act === 'action') {
@@ -2304,7 +2311,7 @@ if (e.detail && e.detail.state) { app = e.detail.state; render();}
 checkOffline();
 maybeMorning();
 render();
-try { var lastV = localStorage.getItem('wendao-version'); if (lastV !== 'v0.10') { localStorage.setItem('wendao-version', 'v0.10'); toast('已更新至 v0.10'); } } catch (e) {}
+try { var lastV = localStorage.getItem('wendao-version'); if (lastV !== 'v0.11') { localStorage.setItem('wendao-version', 'v0.11'); toast('已更新至 v0.11'); } } catch (e) {}
 })();
 </script>
 

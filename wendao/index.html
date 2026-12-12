@@ -1371,7 +1371,7 @@ h += '<div style="border:1px solid #b7791f;border-radius:12px;padding:9px 12px;m
 '<span style="color:#d9a441;font-weight:700">' + guideText(g) + '</span>' +
 '<div style="color:' + C.muted + ';font-size:12px">功法 ' + techName + (app.extra.shentong? ' · 神通已悟': '') +
 '　弟子 ' + app.extra.disciples + '人　坊市行情 ×' + app.extra.trend + (app.extra.sectJoined? '　宗门·' + SECT_RANKS[app.extra.sectRank || 1] + ' 贡献' + (app.extra.contrib || 0): '') + '</div></div>';
-h += '<div id="wd-log" style="background:#f3ead8;color:#2b2620;border-radius:14px;padding:12px 14px;height:104px;overflow-y:auto;font-size:13px;line-height:1.65;margin:12px 0">' +
+h += '<div id="wd-log" style="background:#232a27;color:#d8d8d8;border:1px solid #333d37;border-radius:14px;padding:12px 14px;height:104px;overflow-y:auto;font-size:13px;line-height:1.65;margin:12px 0">' +
 g.log.map(function (e) { return '<p style="margin:0 0 8px">' + esc(e) + '</p>';}).join('') + '</div>';
 
 if (app.tab === 'action') {

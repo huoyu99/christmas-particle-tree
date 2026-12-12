@@ -1370,12 +1370,12 @@ var injuryStyle = [
 ][g.injury];
 var h = '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div>';
 h += '<div style="font-family:\'Songti SC\',STSong,serif;font-size:22px;font-weight:700;letter-spacing:2px">' + esc(g.playerName || '沈青') + '<span style="font-size:13px;color:' + C.muted + '">（' + (g.playerGender || '男') + '）</span></div>' +
-'<div style="font-family:\'Songti SC\',STSong,serif;font-size:17px;font-weight:700;color:#C7A059;margin-top:1px;letter-spacing:3px">' + st.name +
+'<div style="font-family:\'Songti SC\',STSong,serif;font-size:17px;font-weight:700;color:#C7A059;margin-top:1px;letter-spacing:3px">' + st.name + '<span style="font-size:13px;letter-spacing:1px;color:#e0a458"> · ⏳寿元 ' + lifeText(g) + '</span>' +
 (app.extra.sectJoined? ' <button data-act="sectOpen" style="font:inherit;font-size:12px;letter-spacing:1px;background:rgba(199,160,89,.12);border:1px solid #C7A059;color:#e8cf8f;border-radius:999px;padding:2px 10px;cursor:pointer;vertical-align:2px">太玄剑宗·' + SECT_RANKS[app.extra.sectRank || 1] + '</button>': '') + '</div>';
 h += '<div style="font-size:12px;color:' + C.muted + ';margin-top:2px">天元历' + year + '年 · 第' + (g.month % 12 + 1) + '月' + (g.rebirths? ' · 第' + (g.rebirths + 1) + '世': '') + '</div></div>';
 h += '<div style="position:relative;flex:0 0 auto"><button data-act="menuToggle" style="' + C.btn + ';width:auto;padding:6px 14px;font-size:14px;border-radius:999px">≡ 菜单</button>' +
 (app.extra.menuView? '<div style="position:absolute;right:0;top:42px;z-index:40;background:#1E2220;border:1px solid rgba(199,160,89,.4);border-radius:12px;padding:6px;min-width:140px;box-shadow:0 12px 32px rgba(0,0,0,.6)">' +
-'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.19</button>' +
+'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.20</button>' +
 '<button data-act="help" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">玩法说明</button>' +
 '<button data-act="restart" style="display:block;width:100%;background:none;border:0;color:#c96a6a;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">重开</button></div>': '') + '</div></div>';
 var ratio = Math.min(100, Math.round(g.cult / st.need * 100));
@@ -1385,7 +1385,7 @@ h += '<div style="display:flex;gap:8px;align-items:center;margin:10px 0 6px"><di
 '<em style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;color:#D8DCD9">修为 ' + g.cult + ' / ' + st.need + (cultFull? ' · 已至瓶颈': '') + '</em></div>' +
 (cultFull? '<button class="wd-breathe" data-act="action" data-arg="breakthrough" style="flex:0 0 auto;background:linear-gradient(180deg,#e8cf8f,#C7A059);color:#8B1E1E;border:1px solid ' + (info.isMajor? '#c96a5a': '#C7A059') + ';border-radius:999px;padding:7px 18px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 0 14px ' + (info.isMajor? 'rgba(201,106,90,.55)': 'rgba(199,160,89,.5)') + '">' + (info.isMajor? '强行突破': '突破') + (info.ready? ' ' + info.rate + '%': '') + ' <span class="wd-bounce">❗</span></button>': '') +
 '</div>';
-h += '<div style="font-size:12px;line-height:1.7;color:#8a948e;white-space:nowrap;overflow:hidden">⌛寿元 <b style="color:#C7A059;font-size:14px">' + lifeText(g) + '</b>　◆灵石 <b style="color:#C7A059;font-size:14px">' + g.stones + '</b>　❀草药 <b style="color:#D8DCD9;font-size:14px">' + g.herbs + '</b>　⬢矿石 <b style="color:#D8DCD9;font-size:14px">' + (g.ore || 0) + '</b>　●聚气丹 <b style="color:#D8DCD9;font-size:14px">' + g.pills + '</b></div>';
+h += '<div style="font-size:13px;line-height:1.7;color:#8a948e;white-space:nowrap;overflow:hidden">💎<b style="color:#C7A059;font-size:15px">' + g.stones + '</b>　🌿<b style="color:#D8DCD9;font-size:15px">' + g.herbs + '</b>　🪨<b style="color:#D8DCD9;font-size:15px">' + (g.ore || 0) + '</b>　💊<b style="color:#D8DCD9;font-size:15px">' + g.pills + '</b></div>';
 h += '<div style="font-size:11px;color:#5c665f;margin-top:1px">根骨' + g.root + ' 悟性' + g.insight + ' 气运' + g.luck + ' 道心' + g.dao + ' 因果' + g.karma + (g.injury? ' <span style="color:#e8a0a0;border:1px solid rgba(201,106,106,.65);border-radius:999px;padding:0 8px;font-size:11px">气息紊乱</span>': '') +
  (g.foundationPill? ' 筑基丹×' + g.foundationPill: '') + (g.goldenItem? ' 结丹灵物×' + g.goldenItem: '') + '</div>';
 if (app.tab === 'main') {
@@ -2347,7 +2347,7 @@ if (e.detail && e.detail.state) { app = e.detail.state; render();}
 checkOffline();
 maybeMorning();
 render();
-try { var lastV = localStorage.getItem('wendao-version'); if (lastV !== 'v0.19') { localStorage.setItem('wendao-version', 'v0.19'); toast('已更新至 v0.19'); } } catch (e) {}
+try { var lastV = localStorage.getItem('wendao-version'); if (lastV !== 'v0.20') { localStorage.setItem('wendao-version', 'v0.20'); toast('已更新至 v0.20'); } } catch (e) {}
 })();
 </script>
 

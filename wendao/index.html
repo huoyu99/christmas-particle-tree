@@ -532,6 +532,19 @@ if (!unseen.length) return;
 g.pendingEvent = 'gender:' + unseen[Math.floor(Math.random() * unseen.length)];
 }
 
+var EVENT_POOLS = {
+daily: ['妖兽袭田','邻里求助','贵人路过','灵泉涌现','仇家上门','顿悟','丹炉异动','凡人少年','瘴气弥漫','故人来信','天降陨铁','狐妖报恩','古井异响','灵气潮汐','心魔低语'],
+explore: ['古洞遗蜕','受伤的散修','走火征兆'],
+market: ['坊市老道','秘境传闻','黑市邀约','拍卖会','商队过境','宗门招募']};
+function pickPoolEvent(g, poolName) {
+var titles = EVENT_POOLS[poolName] || EVENT_POOLS.daily, cands = [];
+Logic.EVENTS.forEach(function (e, i) {
+if (titles.indexOf(e.title) < 0) return;
+if (ONE_TIME[e.title] && app.extra.seen[e.title]) return;
+if (e.title === '宗门招募' && (g.originId === 'sect' || app.extra.sectJoined)) return;
+cands.push(i);});
+return cands.length? cands[Math.floor(Math.random() * cands.length)]: null;
+}
 function sanitizeEvent(g) {
 if (typeof g.pendingEvent === 'string') return;
 var guard = 0;
@@ -1031,6 +1044,10 @@ if ((x.sectRank || 1) >= 3) g.herbs += months;
 }
 genCommissions(g);
 maybeGenderEvent(g);
+if (typeof g.pendingEvent === 'number') {
+var poolName = actionId === 'explore'? 'explore': (actionId === 'market'? 'market': 'daily');
+if (EVENT_POOLS[poolName].indexOf(Logic.EVENTS[g.pendingEvent].title) < 0) g.pendingEvent = pickPoolEvent(g, poolName);
+}
 sanitizeEvent(g);
 maybeChainEvent(g);
 checkProgress(g);
@@ -1041,7 +1058,7 @@ if (g.lifeMonths <= 0 &&!g.over) {
 g.over = true;
 g.ending = '寿元耗尽，身死道消。长生之路，止步于' + Logic.stageOf(g).name + '。';
 } else if (Math.random() < 0.4) {
-g.pendingEvent = Math.floor(Math.random() * Logic.EVENTS.length);
+g.pendingEvent = pickPoolEvent(g, 'market');
 sanitizeEvent(g);
 }
 }
@@ -1144,7 +1161,7 @@ if (g.lifeMonths <= 0 &&!g.over) { g.over = true; g.ending = '寿元耗尽，身
 var evRate = 0.30 + g.luck * 0.03 + 0.25;
 var evHit = false;
 if (!g.over && Math.random() < evRate) {
-g.pendingEvent = Math.floor(Math.random() * Logic.EVENTS.length);
+g.pendingEvent = pickPoolEvent(g, 'explore');
 sanitizeEvent(g);
 evHit = g.pendingEvent!== null && g.pendingEvent!== undefined;
 }
@@ -1374,7 +1391,7 @@ h += '<div style="font-family:\'Songti SC\',STSong,serif;font-size:22px;font-wei
 h += '<div style="font-size:12px;color:' + C.muted + ';margin-top:2px">天元历' + year + '年 · ' + (g.month % 12 + 1) + '月' + (app.extra.yearTag? ' <span style="color:' + (/旱|兽潮/.test(app.extra.yearTag)? '#e08a8a;border:1px solid rgba(201,106,106,.6)': /丰|潮汐/.test(app.extra.yearTag)? '#8fceA6;border:1px solid rgba(94,156,118,.6)': '#e3c98f;border:1px solid rgba(199,160,89,.6)') + ';border-radius:999px;padding:0 8px;font-size:11px">' + app.extra.yearTag + '</span>': '') + (g.rebirths? ' · 第' + (g.rebirths + 1) + '世': '') + '</div></div>';
 h += '<div style="position:relative;flex:0 0 auto"><button data-act="menuToggle" style="' + C.btn + ';width:auto;padding:6px 14px;font-size:14px;border-radius:999px">≡ 菜单</button>' +
 (app.extra.menuView? '<div style="position:absolute;right:0;top:42px;z-index:40;background:#1E2220;border:1px solid rgba(199,160,89,.4);border-radius:12px;padding:6px;min-width:140px;box-shadow:0 12px 32px rgba(0,0,0,.6)">' +
-'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.22</button>' +
+'<button data-act="forceRefresh" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">刷新 v0.23</button>' +
 '<button data-act="help" style="display:block;width:100%;background:none;border:0;color:#D8DCD9;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">玩法说明</button>' +
 '<button data-act="restart" style="display:block;width:100%;background:none;border:0;color:#c96a6a;font:inherit;font-size:14px;text-align:left;padding:9px 10px;cursor:pointer">重开</button></div>': '') + '</div></div>';
 var ratio = Math.min(100, Math.round(g.cult / st.need * 100));
@@ -2368,7 +2385,7 @@ if (e.detail && e.detail.state) { app = e.detail.state; render();}
 checkOffline();
 maybeMorning();
 render();
-try { var lastV = localStorage.getItem('wendao-version'); if (lastV !== 'v0.22') { localStorage.setItem('wendao-version', 'v0.22'); toast('已更新至 v0.22'); } } catch (e) {}
+try { var lastV = localStorage.getItem('wendao-version'); if (lastV !== 'v0.23') { localStorage.setItem('wendao-version', 'v0.23'); toast('已更新至 v0.23'); } } catch (e) {}
 })();
 </script>
 

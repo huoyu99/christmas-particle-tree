@@ -415,7 +415,7 @@ breakChoice: false, introChoice: null, pendingOrigin: null, playerName: '', gend
 techLevel: 1, techExp: 0, treasures: [], equipped: null, pet: null, petEggs: 0,
 lastSeen: 0, offline: null, morning: null, lastMorning: '', legacySel: [], discipleList: [],
 marketSide: 'sell', marketDetail: null, marketTrip: false, techEvent: null, techBuff: false,
-petDex: {}, petPity: 0, dexReward: 0, exploreView: false, regionProg: {}, regionPity: {}, chains: {}, chainEvent: null, sectRank: 0, contrib: 0, commissions: [], commYear: -1, commDone: 0, clues: 0, specialEggs: 0, lastAlchemyMonth: -1, breakNotified: -1, sectView: false};
+petDex: {}, petPity: 0, dexReward: 0, exploreView: false, regionProg: {}, regionPity: {}, chains: {}, chainEvent: null, sectRank: 0, contrib: 0, commissions: [], commYear: -1, commDone: 0, clues: 0, specialEggs: 0, lastAlchemyMonth: -1, breakNotified: -1, sectView: false, sectExchangeView: false};
 }
 var defaults = { game: null, tab: 'action', legacy: null, carry: null, confirmRestart: false, toast: '', phase: 'origin', extra: defaultExtra()};
 var app = window.hatchWidget.getState(defaults);
@@ -1415,14 +1415,22 @@ h += '<div style="display:flex;justify-content:space-between;align-items:center;
 '<span style="color:' + C.subInk + '">（报酬灵石' + c.stones + '，贡献+' + c.contrib + '）</span></span>' +
 '<button data-act="commission" data-arg="' + i + '"' + (c.done? ' disabled': '') + ' style="' + C.btn + ';width:78px;flex:0 0 78px;padding:7px 0;font-size:13px;white-space:nowrap' + (c.done? ';opacity:.45': '') + '">' + (c.done? '已完成': '交付') + '</button></div>';
 });
-h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px">' +
-'<button data-act="sectRankUp" style="' + C.btn + ';padding:8px 6px;font-size:13px' + (rankBlock? ';opacity:.55': '') + '">申请晋升</button>' +
+if (app.extra.sectExchangeView) {
+h += '<div style="margin-top:12px;border-top:1px solid #d8c9a3;padding-top:10px"><b style="font-size:15px">贡献兑换</b>' +
+'<span style="font-size:12px;color:' + C.subInk + '">　现有贡献 ' + app.extra.contrib + '</span>' +
+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">' +
 '<button data-act="sectExchange" data-arg="ore" style="' + C.btn + ';padding:8px 6px;font-size:13px">贡献10换矿石×3</button>' +
 '<button data-act="sectExchange" data-arg="tech" style="' + C.btn + ';padding:8px 6px;font-size:13px">贡献15换功法线索</button>' +
 '<button data-act="sectExchange" data-arg="clue" style="' + C.btn + ';padding:8px 6px;font-size:13px">贡献20换机缘线索</button>' +
 '<button data-act="sectExchange" data-arg="dao" style="' + C.btn + ';padding:8px 6px;font-size:13px">贡献25换传承感悟</button>' +
 '<button data-act="sectExchange" data-arg="foundation" style="' + C.btn + ';padding:8px 6px;font-size:13px">贡献60换筑基丹（内门）</button>' +
 '<button data-act="sectExchange" data-arg="golden" style="' + C.btn + ';padding:8px 6px;font-size:13px">贡献150换结丹灵物（真传）</button></div>' +
+'<button data-act="sectExchangeClose" style="' + C.btn + ';margin-top:8px;padding:9px">收起兑换</button></div>';
+} else {
+h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px">' +
+'<button data-act="sectRankUp" style="' + C.btn + ';padding:10px 6px;font-size:14px' + (rankBlock? ';opacity:.55': '') + '">申请晋升</button>' +
+'<button data-act="sectExchangeOpen" style="' + C.btn + ';padding:10px 6px;font-size:14px">贡献兑换</button></div>';
+}
 '<div style="font-size:12px;color:' + C.subInk + ';margin-top:6px">' + (rankBlock || '已满足晋升条件') + '。</div>' +
 '<div style="font-size:12px;color:' + C.subInk + ';margin-top:6px">身份待遇：月俸灵石' + [0,5,10,20,35][app.extra.sectRank] + (app.extra.sectRank >= 3? '、草药1/月': '') + '；突破护法成功率+' + Math.max(0, (app.extra.sectRank - 1) * 4) + '%；委托报酬随身份上浮。晋升另有灵石赏赐。</div>' +
 '<button data-act="sectClose" style="' + C.btn + ';margin-top:10px">返回行动</button></div></div>';
@@ -2014,6 +2022,8 @@ commit(r5);
 }
 }
 }
+else if (act === 'sectExchangeOpen') { app.extra.sectExchangeView = true; save(); }
+else if (act === 'sectExchangeClose') { app.extra.sectExchangeView = false; save(); }
 else if (act === 'sectOpen') { app.extra.sectView = true; save(); }
 else if (act === 'sectClose') { app.extra.sectView = false; save(); }
 else if (act === 'exploreClose') { app.extra.exploreView = false; save();}

@@ -1344,7 +1344,7 @@ return h;
 }
 
 function modal(title, body, buttonsHtml) {
-return '<div style="position:absolute;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:5;border-radius:16px">' +
+return '<div style="position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:80">' +
 '<div style="background:#1E2220;color:#D8DCD9;border:1px solid rgba(199,160,89,.45);border-radius:18px;padding:20px;width:100%;max-width:430px;box-sizing:border-box;box-shadow:0 0 24px rgba(199,160,89,.18),0 12px 40px rgba(0,0,0,.5)">' +
 '<div style="font-family:\'Songti SC\',STSong,serif;font-size:19px;font-weight:700;text-align:center;color:#C7A059;letter-spacing:1px;margin-bottom:10px">' + title + '</div>' +
 '<p style="font-size:14px;line-height:1.7;margin:0 0 8px">' + body + '</p>' + buttonsHtml + '</div></div>';
@@ -1689,7 +1689,7 @@ return '<button data-act="breakMode" data-arg="' + mode + '"' + (dis? ' disabled
 '<span style="text-align:right;flex:0 0 auto"><b style="display:block;font-size:22px;color:' + numColor + '">' + rate + '%</b>' +
 '<span style="display:block;font-size:12px;color:' + numColor + ';opacity:.75">(' + (delta >= 0? '+': '') + delta + '%)</span></span></button>';
 }
-h += '<div style="position:absolute;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:5;border-radius:16px">' +
+h += '<div style="position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:80">' +
 '<div style="position:relative;background:#1E2220;color:#D8DCD9;border:1px solid ' + (info.rate < 20? 'rgba(168,75,75,.7)': (info.rate + 16 + sectBonus >= 95? '#e8cf8f': 'rgba(199,160,89,.45)')) + ';border-radius:18px;padding:20px;width:100%;max-width:430px;box-sizing:border-box;box-shadow:0 0 24px ' + (info.rate < 20? 'rgba(168,75,75,.35)': (info.rate + 16 + sectBonus >= 95? 'rgba(232,207,143,.45)': 'rgba(199,160,89,.18)')) + ',0 12px 40px rgba(0,0,0,.5);overflow:hidden">' +
 '<span class="' + (info.isMajor? 'wd-ring-spin': '') + '" style="position:absolute;top:-26px;left:-26px;width:92px;height:92px;border:1px solid rgba(199,160,89,.14);border-radius:50%;pointer-events:none"></span>' +
 '<span class="' + (info.isMajor? 'wd-ring-spin-r': '') + '" style="position:absolute;top:-14px;left:-14px;width:68px;height:68px;border:1px dashed rgba(199,160,89,.12);border-radius:50%;pointer-events:none"></span>' +
@@ -1730,7 +1730,7 @@ var techCards = [
 ['jian', '太玄剑典', '杀伐 / 探索', '剑走轻灵，以战养战。', '探索额外获灵石 <b style="color:#FFD700">+30</b>', '适合喜欢到处跑图碰机缘的修士', 'rgba(201,106,90,.45)', '#c96a5a'],
 ['danxin', '丹霞心经', '丹道 / 经营', '炉火纯青，灵田丰产。', '炼丹多产 <b style="color:#FFD700">1枚</b> · 灵田多产草药', '适合经营洞府、靠丹药生财的修士', 'rgba(199,160,89,.5)', '#C7A059']
 ];
-h += '<div style="position:absolute;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:5;border-radius:16px">' +
+h += '<div style="position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:80">' +
 '<div style="background:#1E2220;color:#D8DCD9;border:1px solid rgba(199,160,89,.45);border-radius:18px;padding:20px;width:100%;max-width:430px;box-sizing:border-box;box-shadow:0 0 24px rgba(199,160,89,.18),0 12px 40px rgba(0,0,0,.5)">' +
 '<div style="font-family:\'Songti SC\',STSong,serif;font-size:20px;font-weight:700;text-align:center;color:#e8cf8f;letter-spacing:2px">【功法抉择 · 传法】</div>' +
 '<p style="font-size:13px;text-align:center;color:#8a948e;margin:6px 0 12px">引气入体已成，前路漫漫，你决意主修——</p>' +
@@ -1748,7 +1748,7 @@ return '<button data-act="techPick" data-arg="' + c[0] + '" style="width:100%;bo
 : '<button disabled style="width:100%;background:#232826;color:#5c665f;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:13px;margin-top:14px;font:inherit;cursor:default">请选择一部主修功法</button>') +
 '</div></div>';
 if (app.extra.techConfirm && app.extra.techPick) {
-h += '<div style="position:absolute;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:24px;z-index:6;border-radius:16px">' +
+h += '<div style="position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:24px;z-index:85">' +
 '<div style="background:#1E2220;color:#D8DCD9;border:1px solid rgba(201,106,90,.5);border-radius:18px;padding:22px 20px;width:100%;max-width:380px;box-sizing:border-box;box-shadow:0 0 24px rgba(168,75,75,.25),0 12px 40px rgba(0,0,0,.6);text-align:center">' +
 '<div style="font-family:\'Songti SC\',STSong,serif;font-size:20px;font-weight:700;color:#e8cf8f;letter-spacing:3px">【立下道誓】</div>' +
 '<p style="font-size:14px;line-height:1.8;color:#D8DCD9;margin:14px 0 4px">大道无情，修法难改。<br>你确定要以《' + { changchun: '长春功', jian: '太玄剑典', danxin: '丹霞心经'}[app.extra.techPick] + '》为基，<br>踏上这漫漫长生路吗？</p>' +
